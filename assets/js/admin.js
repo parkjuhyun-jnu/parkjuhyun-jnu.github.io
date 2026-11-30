@@ -76,6 +76,7 @@
     initPassword(admin);
     ActivitiesEditor.init();
     MaterialsAdmin.init();
+    ReviewAdmin.init();
     load();
   }
 

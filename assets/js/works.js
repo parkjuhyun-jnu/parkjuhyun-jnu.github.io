@@ -62,6 +62,7 @@ function openButton(row) {
  * @param {boolean} [opt.admin]  관리자 조작 단추를 함께 그릴지
  * @param {boolean} [opt.selfDelete] 올린 본인이 지울 수 있는 단추를 붙일지
  * @param {string}  [opt.courseTitle] 과목 이름을 함께 보여 줄 때
+ * @param {string}  [opt.extra] 카드 아래에 덧붙일 HTML(동료평가 칸 등)
  */
 function workCard(row, opt = {}) {
   const gone = Boolean(row.deleted_at);
@@ -126,6 +127,7 @@ function workCard(row, opt = {}) {
           : ''}
       </div>
       ${selfDelete}
+      ${opt.extra || ''}
       ${adminControls}
     </div>
   </article>`;

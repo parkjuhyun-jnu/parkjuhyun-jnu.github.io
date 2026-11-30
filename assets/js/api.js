@@ -332,6 +332,12 @@ const API = (() => {
   /** 권한 오류를 '수업 코드를 다시 확인해 주세요'로 바꾸고, 브라우저의 해제 기억도 지웁니다. */
   function friendly(err, courseId) {
     const msg = String((err && err.message) || err || '');
+    if (/개인 코드를 먼저/.test(msg)) {
+      const e = new Error('개인 코드 확인이 풀렸습니다. 수업 시간에 받은 개인 코드를 다시 넣은 뒤 제출해 주세요.');
+      e.needsCode = true;
+      e.needsStudent = true;
+      return e;
+    }
     if (/row-level security|수업 코드를 먼저/i.test(msg)) {
       lock(courseId);
       const e = new Error('수업 코드 확인이 풀렸습니다. 수업 코드를 다시 입력한 뒤 제출해 주세요. (관리자 로그인·로그아웃을 하면 다시 확인해야 합니다.)');
@@ -640,6 +646,172 @@ const API = (() => {
     if (error) throw error;
   }
 
+  /* ---------- 동료평가와 개인 코드 (supabase/5-peer-review.sql) ---------- */
+  // 점수는 관리자만 봅니다. 학생은 자기가 매긴 점수만 돌려받습니다.
+  // 자기 결과물 평가 막기, 점수 범위 확인은 모두 서버가 합니다.
+
+  const NO_REVIEW = { has_roster: false, rating_open: false, criteria: [] };
+
+  /** 이 과목에 명단이 있는지, 평가가 열려 있는지, 평가 항목. 서버 설정 전이면 '없음'. */
+  async function reviewInfo(courseId) {
+    if (MODE === 'demo') return { ...NO_REVIEW };
+    try {
+      const supa = await getClient();
+      const { data, error } = await supa.rpc('review_info', { p_course_id: courseId });
+      if (error || !data) return { ...NO_REVIEW };
+      return { ...NO_REVIEW, ...data, criteria: data.criteria || [] };
+    } catch {
+      return { ...NO_REVIEW };
+    }
+  }
+
+  /** 개인 코드 확인. 맞으면 {id, name, student_no}, 틀리면 null. 수업 공개 결과물도 함께 열립니다. */
+  async function unlockStudent(courseId, code) {
+    const clean = String(code || '').replace(/[\s-]/g, '').toUpperCase();
+    if (!clean) return null;
+    const supa = await getClient();
+    const { data, error } = await supa.rpc('unlock_student', { p_course_id: courseId, p_code: clean });
+    if (error) throw error;
+    if (data) rememberUnlock(courseId);
+    return data || null;
+  }
+
+  /** 이 브라우저가 이 과목에서 누구로 확인되어 있는지. 없으면 null. */
+  async function myStudent(courseId) {
+    if (MODE === 'demo') return null;
+    try {
+      const supa = await getClient();
+      const { data, error } = await supa.rpc('my_student', { p_course_id: courseId });
+      if (error) return null;
+      return data || null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** 평가하기(같은 결과물에 다시 하면 고치기). scores 는 항목 순서대로 1~10. */
+  async function rateSubmission(submissionId, scores, comment) {
+    const supa = await getClient();
+    const { error } = await supa.rpc('rate_submission', {
+      p_submission_id: submissionId,
+      p_scores: scores.map((n) => Number(n)),
+      p_comment: String(comment || '').trim() || null,
+    });
+    if (error) throw new Error(error.message || String(error));
+  }
+
+  /** 내가 이 과목에서 매긴 점수 { 결과물 id: {scores, comment, updated_at} } */
+  async function myRatings(courseId) {
+    if (MODE === 'demo') return {};
+    const supa = await getClient();
+    const { data, error } = await supa.rpc('my_ratings', { p_course_id: courseId });
+    if (error) return {};
+    const out = {};
+    (data || []).forEach((r) => { out[r.submission_id] = r; });
+    return out;
+  }
+
+  /** (관리자) 한 과목의 평가 설정. 서버 설정 전이면 notSetUp 오류. */
+  async function getReviewSettings(courseId) {
+    const supa = await getClient();
+    const { data, error } = await supa
+      .from('courses')
+      .select('id, title, term, is_open, rating_open, rating_criteria')
+      .eq('id', courseId)
+      .maybeSingle();
+    if (error) {
+      if (notSetUp(error)) { const e = new Error('서버 설정 전'); e.notSetUp = true; throw e; }
+      throw error;
+    }
+    return data;
+  }
+
+  /** (관리자) 평가 열기·닫기, 항목 바꾸기 */
+  async function setReviewSettings(courseId, { open, criteria }) {
+    const supa = await getClient();
+    const patch = {};
+    if (open !== undefined) patch.rating_open = !!open;
+    if (criteria) patch.rating_criteria = criteria;
+    const { error } = await supa.from('courses').update(patch).eq('id', courseId);
+    if (error) throw error;
+  }
+
+  /** (관리자) 명단과 개인 코드 */
+  async function listStudents(courseId) {
+    const supa = await getClient();
+    const { data, error } = await supa
+      .from('course_students')
+      .select('id, name, student_no, code, created_at')
+      .eq('course_id', courseId)
+      .order('student_no', { ascending: true });
+    if (error) {
+      if (notSetUp(error)) { const e = new Error('서버 설정 전'); e.notSetUp = true; throw e; }
+      throw error;
+    }
+    return data || [];
+  }
+
+  /** (관리자) 명단 넣기 [{name, student_no}] — 이미 있는 학번은 이름만 고치고 코드는 그대로 */
+  async function addStudents(courseId, rows) {
+    const supa = await getClient();
+    const { data, error } = await supa.rpc('admin_add_students', { p_course_id: courseId, p_rows: rows });
+    if (error) throw error;
+    return data;
+  }
+
+  /** (관리자) 개인 코드 새로 뽑기. 새 코드를 돌려줍니다. */
+  async function resetStudentCode(studentId) {
+    const supa = await getClient();
+    const { data, error } = await supa.rpc('admin_reset_student_code', { p_student_id: studentId });
+    if (error) throw error;
+    return data;
+  }
+
+  /** (관리자) 명단에서 빼기. 그 학생이 매긴 점수도 함께 지워집니다. */
+  async function deleteStudent(studentId) {
+    const supa = await getClient();
+    const { error } = await supa.from('course_students').delete().eq('id', studentId);
+    if (error) throw error;
+  }
+
+  /** (관리자) 결과물과 평가 점수 전부. 결과물의 올린 사람(student_id) 포함. */
+  async function ratingResults(courseId) {
+    const supa = await getClient();
+    const { data: subs, error } = await supa
+      .from('submissions')
+      .select('id, title, author_name, student_no, student_id, visibility, deleted_at, created_at')
+      .eq('course_id', courseId)
+      .order('created_at', { ascending: true });
+    if (error) throw error;
+    const ids = (subs || []).map((r) => r.id);
+    let ratings = [];
+    for (let i = 0; i < ids.length; i += 80) {          // 주소가 너무 길어지지 않게 나눠서
+      const { data, error: rErr } = await supa
+        .from('peer_ratings')
+        .select('submission_id, rater_id, scores, comment, updated_at')
+        .in('submission_id', ids.slice(i, i + 80));
+      if (rErr) throw rErr;
+      ratings = ratings.concat(data || []);
+    }
+    return { submissions: subs || [], ratings };
+  }
+
+  /** (관리자) 결과물을 명단의 학생과 잇기(예전 결과물). studentId 가 null 이면 끊기. */
+  async function linkSubmission(submissionId, studentId) {
+    const supa = await getClient();
+    const { error } = await supa.from('submissions')
+      .update({ student_id: studentId || null }).eq('id', submissionId);
+    if (error) throw error;
+  }
+
+  /** (관리자) 평가 하나 지우기 */
+  async function deleteRating(submissionId, raterId) {
+    const supa = await getClient();
+    const { error } = await supa.from('peer_ratings').delete()
+      .eq('submission_id', submissionId).eq('rater_id', raterId);
+    if (error) throw error;
+  }
+
   /* ---------- 사이트 설정 (관리자가 켜고 끄는 값) ---------- */
 
   /** 읽기는 settings.js 의 readSetting() 이 맡습니다. 여기서는 저장만 합니다. */
@@ -669,6 +841,9 @@ const API = (() => {
     listMaterials, openMaterial,
     listMaterialGroups, createMaterialGroup, setGroupCode, setGroupOpen,
     listMaterialsAdmin, createMaterial, removeMaterial,
+    reviewInfo, unlockStudent, myStudent, rateSubmission, myRatings,
+    getReviewSettings, setReviewSettings, listStudents, addStudents, resetStudentCode,
+    deleteStudent, ratingResults, linkSubmission, deleteRating,
     clearDemo,
   };
 })();

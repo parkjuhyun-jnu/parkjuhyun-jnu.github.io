@@ -62,7 +62,7 @@
 
         <!-- 2. 수업 코드 -->
         <div class="field" id="code-field" style="display:none">
-          <label for="code">수업 코드 <span style="color:var(--danger)">*</span></label>
+          <label for="code"><span id="code-label">수업 코드</span> <span style="color:var(--danger)">*</span></label>
           <div class="row" style="flex-wrap:nowrap">
             <input type="text" id="code" autocomplete="off" placeholder="수업 시간에 안내된 코드">
             <button class="btn btn--ghost" type="button" id="code-check" style="flex:none">확인</button>
@@ -71,6 +71,7 @@
         </div>
 
         <div id="rest" style="display:none">
+          <div class="notice notice--info notice--plain" id="who" style="display:none; margin-bottom:1rem"></div>
           <hr>
 
           <!-- 3. 제출 방식 -->

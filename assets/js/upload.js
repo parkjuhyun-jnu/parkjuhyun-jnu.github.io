@@ -12,6 +12,8 @@
     code: document.getElementById('code'),
     codeCheck: document.getElementById('code-check'),
     codeMsg: document.getElementById('code-msg'),
+    codeLabel: document.getElementById('code-label'),
+    who: document.getElementById('who'),
     rest: document.getElementById('rest'),
     fileField: document.getElementById('file-field'),
     linkField: document.getElementById('link-field'),
@@ -29,6 +31,10 @@
   };
 
   let courses = [];
+  // 명단이 있는 과목은 수업 코드 대신 개인 코드로 확인하고, 이름·학번은 명단 그대로 씁니다.
+  const reviewCache = {};
+  let student = null;          // 지금 과목에서 확인된 학생 {id, name, student_no}
+  let usesRoster = false;      // 지금 과목이 명단을 쓰는지
 
   if (API.mode === 'demo') document.getElementById('demo-banner').style.display = '';
 
@@ -76,14 +82,31 @@
     el.form.addEventListener('submit', onSubmit);
   }
 
-  function onCourseChange() {
+  async function onCourseChange() {
     const id = el.course.value;
     el.msg.innerHTML = '';
+    student = null;
+    usesRoster = false;
+    setWho();
     if (!id) {
       el.codeField.style.display = 'none';
       el.rest.style.display = 'none';
       return;
     }
+
+    if (!(id in reviewCache)) reviewCache[id] = await API.reviewInfo(id);
+    if (el.course.value !== id) return;                 // 기다리는 동안 과목을 바꿨으면 그만
+    usesRoster = !!reviewCache[id].has_roster;
+    setCodeLabel();
+
+    if (usesRoster) {
+      const me = await API.myStudent(id);
+      if (el.course.value !== id) return;
+      if (me) { useStudent(me); return; }
+      askFresh();
+      return;
+    }
+
     if (API.isUnlocked(id)) {
       el.codeField.style.display = 'none';
       el.rest.style.display = '';
@@ -94,12 +117,55 @@
         }
       });
     } else {
-      el.codeField.style.display = '';
-      el.rest.style.display = 'none';
-      el.code.value = '';
-      el.codeMsg.textContent = '코드를 확인해야 제출할 수 있습니다.';
-      el.codeMsg.style.color = '';
+      askFresh();
     }
+  }
+
+  function askFresh() {
+    el.codeField.style.display = '';
+    el.rest.style.display = 'none';
+    el.code.value = '';
+    el.codeMsg.textContent = usesRoster
+      ? '이 과목은 수업 시간에 받은 개인 코드(6자리)로 올립니다. 이름과 학번은 명단에서 자동으로 들어갑니다.'
+      : '코드를 확인해야 제출할 수 있습니다.';
+    el.codeMsg.style.color = '';
+  }
+
+  function setCodeLabel() {
+    el.codeLabel.textContent = usesRoster ? '개인 코드' : '수업 코드';
+    el.code.placeholder = usesRoster ? '예) K7M2QX' : '수업 시간에 안내된 코드';
+  }
+
+  // 명단의 학생으로 확인되면 이름·학번 칸을 채우고 잠급니다.
+  function useStudent(me) {
+    student = me;
+    el.author.value = me.name;
+    el.studentno.value = me.student_no || '';
+    el.codeField.style.display = 'none';
+    el.rest.style.display = '';
+    setWho();
+  }
+
+  function setWho() {
+    const locked = !!student;
+    el.author.readOnly = locked;
+    el.studentno.readOnly = locked;
+    if (!locked) {
+      el.who.style.display = 'none';
+      el.who.innerHTML = '';
+      return;
+    }
+    el.who.style.display = '';
+    el.who.innerHTML = `<strong>${esc(student.name)}</strong> 님(${esc(student.student_no || '')})으로 올립니다.
+      내가 아니면 <button class="btn btn--ghost btn--sm" type="button" id="who-reset">개인 코드 다시 넣기</button>`;
+    document.getElementById('who-reset').addEventListener('click', () => {
+      student = null;
+      el.author.value = '';
+      el.studentno.value = '';
+      setWho();
+      askFresh();
+      el.code.focus();
+    });
   }
 
   function askCode(message) {
@@ -119,6 +185,19 @@
     el.codeMsg.textContent = '확인 중…';
     el.codeMsg.style.color = '';
     try {
+      if (usesRoster) {
+        const me = await API.unlockStudent(id, el.code.value);
+        if (me) {
+          el.codeMsg.textContent = '확인되었습니다.';
+          el.codeMsg.style.color = 'var(--ok)';
+          useStudent(me);
+          el.title.focus();
+        } else {
+          el.codeMsg.textContent = '개인 코드가 맞지 않습니다. 대소문자는 상관없습니다.';
+          el.codeMsg.style.color = 'var(--danger)';
+        }
+        return;
+      }
       const ok = await API.unlock(id, el.code.value);
       if (ok) {
         el.codeMsg.textContent = '확인되었습니다.';
@@ -226,6 +305,12 @@
       el.submit.textContent = '제출하기';
       if (err && err.needsCode) {
         // 적어 둔 제목·이름 등은 그대로 두고 코드만 다시 받습니다.
+        if (err.needsStudent) {
+          student = null;
+          usesRoster = true;
+          setCodeLabel();
+          setWho();
+        }
         askCode(err.message);
         return;
       }

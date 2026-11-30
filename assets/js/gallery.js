@@ -10,12 +10,19 @@
   const lockEl    = document.getElementById('lock-area');
   const lockBtn   = document.getElementById('lock-btn');
   const uploadEl  = document.getElementById('upload-link');
+  const reviewEl  = document.getElementById('review-area');
 
   const themeEl   = document.getElementById('theme-filters');
 
   let courses = [];
   let current = param('course');
   let activeTheme = param('theme') || 'all';
+
+  // 동료평가(supabase/5-peer-review.sql). 명단이 있는 과목에서만 나타납니다.
+  // info: {has_roster, rating_open, criteria}, me: 이 브라우저의 학생, mine: 내가 매긴 점수
+  let review = { info: { has_roster: false, rating_open: false, criteria: [] }, me: null, mine: {} };
+  let shownRows = [];
+  let askAgain = false;       // '개인 코드 다시 넣기'를 눌렀는지
 
   // 과목의 theme(data/courses.json)으로 결과물을 주제별로 묶습니다.
   const THEME_LABEL = {
@@ -77,12 +84,16 @@
       load();
     });
 
+    bindReview();
+
     load();
   }
 
   async function load() {
     lockEl.innerHTML = '';
+    reviewEl.innerHTML = '';
     worksEl.innerHTML = '';
+    review = { info: { has_roster: false, rating_open: false, criteria: [] }, me: null, mine: {} };
     statusEl.innerHTML = '<span class="spinner"></span> 불러오는 중…';
 
     uploadEl.href = current ? `upload.html?course=${encodeURIComponent(current)}` : 'upload.html';
@@ -101,16 +112,22 @@
 
       themeEl.hidden = true;
       const course = courses.find((c) => c.id === current);
-      const unlocked = await API.verifyUnlock(current);
-      lockBtn.style.display = unlocked ? '' : 'none';
+      review.info = await API.reviewInfo(current);
+      if (review.info.has_roster) review.me = await API.myStudent(current);
+      const unlocked = review.me ? true : await API.verifyUnlock(current);
+      lockBtn.style.display = unlocked && !review.me ? '' : 'none';
+      if (review.info.rating_open && review.me) review.mine = await API.myRatings(current);
 
       const rows = await API.listSubmissions(current);
-      statusEl.textContent = unlocked
-        ? `${course.title} — 수업 코드로 열람 중 · ${rows.length}건`
-        : `${course.title} — 모두 공개된 결과물만 보입니다 · ${rows.length}건`;
+      statusEl.textContent = review.me
+        ? `${course.title} — ${review.me.name} 님으로 열람 중 · ${rows.length}건`
+        : unlocked
+          ? `${course.title} — 수업 코드로 열람 중 · ${rows.length}건`
+          : `${course.title} — 모두 공개된 결과물만 보입니다 · ${rows.length}건`;
 
       if (!unlocked) renderLock(course);
       renderRows(rows, false);
+      renderReviewBar(unlocked);
     } catch (err) {
       statusEl.textContent = '';
       worksEl.innerHTML = '';
@@ -119,16 +136,20 @@
   }
 
   function renderLock(course) {
+    const roster = review.info.has_roster;
     lockEl.innerHTML = `
       <div class="lock">
         <div class="lock__icon">🔐</div>
-        <h2 style="font-size:1.15rem; margin-bottom:.4rem">수업 코드를 입력하세요</h2>
-        <p class="small muted">${esc(course.title)} 수강생에게 안내된 코드를 넣으면
-           수업 안에서만 공개된 결과물까지 볼 수 있습니다.</p>
+        <h2 style="font-size:1.15rem; margin-bottom:.4rem">${roster ? '개인 코드를 입력하세요' : '수업 코드를 입력하세요'}</h2>
+        <p class="small muted">${roster
+          ? `${esc(course.title)} 수강생은 수업 시간에 받은 <strong>개인 코드</strong>를 넣으면
+             수업 안에서만 공개된 결과물까지 보고${review.info.rating_open ? ', 동료평가도 할 수 있습니다' : ' 결과물을 올릴 수 있습니다'}.`
+          : `${esc(course.title)} 수강생에게 안내된 코드를 넣으면
+             수업 안에서만 공개된 결과물까지 볼 수 있습니다.`}</p>
         <form id="code-form" style="margin-top:1.2rem">
           <div class="field">
             <label class="sr-only" for="code">수업 코드</label>
-            <input type="text" id="code" autocomplete="off" placeholder="수업 코드" required>
+            <input type="text" id="code" autocomplete="off" placeholder="${roster ? '개인 코드 (예: K7M2QX)' : '수업 코드'}" required>
           </div>
           <button class="btn" type="submit" style="width:100%">열어 보기</button>
           <p class="small" id="code-msg" style="margin:.7rem 0 0; min-height:1.2em"></p>
@@ -144,7 +165,10 @@
       msg.textContent = '';
       msg.className = 'small';
       try {
-        const ok = await API.unlock(current, document.getElementById('code').value);
+        const code = document.getElementById('code').value;
+        // 명단이 있는 과목은 개인 코드를 먼저 보고, 아니면 수업 코드로 봅니다.
+        if (roster && await API.unlockStudent(current, code)) { load(); return; }
+        const ok = await API.unlock(current, code);
         if (ok) { load(); return; }
         msg.textContent = '코드가 맞지 않습니다. 다시 확인해 주세요.';
         msg.className = 'small';
@@ -207,15 +231,186 @@
         </div>`;
       return;
     }
+    shownRows = rows;
     const titleOf = (id) => (courses.find((c) => c.id === id) || {}).title || '';
     worksEl.innerHTML = rows
       .map((r) => workCard(r, {
         courseTitle: showCourse ? titleOf(r.course_id) : '',
         selfDelete: true,
+        extra: showCourse ? '' : reviewHtml(r),
       }))
       .join('');
     bindSelfDelete();
     bindVisibility();
+  }
+
+  /* ---------- 동료평가 ---------- */
+  // 자기 결과물 막기와 점수 범위 확인은 서버가 다시 합니다. 여기서는 단추만 알맞게 보여 줍니다.
+
+  const normName = (x) => String(x || '').toLowerCase().replace(/\s+/g, '');
+
+  function isSelf(r) {
+    const me = review.me;
+    if (!me) return false;
+    if (r.student_id) return r.student_id === me.id;
+    return Boolean(r.student_no && me.student_no && r.student_no.trim() === me.student_no.trim())
+      || normName(r.author_name) === normName(me.name);
+  }
+
+  const rateable = (r) => !r.deleted_at && r.visibility !== 'private';
+
+  function reviewHtml(r) {
+    if (!review.info.rating_open || !review.me || !rateable(r)) return '';
+    if (isSelf(r)) {
+      return `<div class="review" data-id="${esc(r.id)}"><span class="review__self">내 결과물 · 평가하지 않습니다</span></div>`;
+    }
+    const crit = review.info.criteria;
+    const mine = review.mine[r.id];
+    const opts = (v) => `<option value="">고르기</option>` +
+      Array.from({ length: 10 }, (_, i) => 10 - i)
+        .map((n) => `<option value="${n}" ${Number(v) === n ? 'selected' : ''}>${n}점</option>`).join('');
+    return `
+      <div class="review" data-id="${esc(r.id)}">
+        ${mine ? `<span class="review__done">✓ 내가 매긴 점수 · ${crit.map((c, i) => `${esc(c)} ${mine.scores[i]}`).join(' · ')}</span>` : ''}
+        <div><button class="btn btn--sm ${mine ? 'btn--ghost' : ''} review-open" type="button">${mine ? '평가 고치기' : '평가하기'}</button></div>
+        <form class="review__form" hidden>
+          <p class="small muted mb-0">항목마다 1점(아쉬움)부터 10점(아주 뛰어남)까지 고르세요. 점수와 의견은 담당 교수만 봅니다.</p>
+          <div class="review__grid">
+            ${crit.map((c, i) => `
+              <label>${esc(c)}
+                <select name="s${i}" required>${opts(mine ? mine.scores[i] : '')}</select>
+              </label>`).join('')}
+          </div>
+          <label class="sr-only" for="rc-${esc(r.id)}">의견</label>
+          <textarea id="rc-${esc(r.id)}" name="comment" maxlength="500" placeholder="한두 줄 의견 (선택)">${esc(mine && mine.comment ? mine.comment : '')}</textarea>
+          <div class="selfdel__row">
+            <button class="btn btn--sm" type="submit">${mine ? '고친 점수 저장' : '점수 저장'}</button>
+            <button class="btn btn--ghost btn--sm review-cancel" type="button">취소</button>
+          </div>
+          <p class="small review__msg" role="status"></p>
+        </form>
+      </div>`;
+  }
+
+  function reviewCounts() {
+    const targets = shownRows.filter((r) => rateable(r) && !isSelf(r));
+    return { total: targets.length, done: targets.filter((r) => review.mine[r.id]).length };
+  }
+
+  function renderReviewBar(unlocked) {
+    const { info, me } = review;
+    reviewEl.innerHTML = '';
+    if (!info.has_roster || !unlocked) return;      // 잠겨 있으면 위 잠금 칸이 개인 코드를 받습니다
+
+    if (me && !askAgain) {
+      const lead = info.rating_open
+        ? (() => {
+          const { total, done } = reviewCounts();
+          return `<strong>동료평가 중</strong> · <strong>${esc(me.name)}</strong> 님으로 평가합니다.
+            평가한 결과물 <strong>${done}</strong> / ${total}건.
+            항목(${info.criteria.map(esc).join('·')})마다 10점 만점이며, 점수와 의견은 담당 교수만 봅니다. 자기 결과물은 평가하지 않습니다.`;
+        })()
+        : `<strong>${esc(me.name)}</strong> 님으로 확인되어 있습니다. 동료평가는 담당 교수가 열면 이 화면에서 할 수 있습니다.`;
+      reviewEl.innerHTML = `
+        <div class="notice notice--info review-bar">
+          <span style="flex:1 1 320px">${lead}</span>
+          <button class="btn btn--ghost btn--sm" type="button" id="review-switch">내가 아니면: 개인 코드 다시 넣기</button>
+        </div>`;
+      document.getElementById('review-switch').addEventListener('click', () => {
+        askAgain = true;
+        renderReviewBar(unlocked);
+      });
+      return;
+    }
+
+    if (!info.rating_open && !askAgain) return;
+    reviewEl.innerHTML = `
+      <div class="notice notice--info review-bar">
+        <span style="flex:1 1 300px">${info.rating_open
+          ? '<strong>동료평가 중</strong> · 수업 시간에 받은 <strong>개인 코드</strong>를 넣으면 다른 수강생의 결과물을 평가할 수 있습니다.'
+          : '수업 시간에 받은 <strong>개인 코드</strong>를 넣어 주세요.'}</span>
+        <form id="review-code-form">
+          <label class="sr-only" for="review-code">개인 코드</label>
+          <input type="text" id="review-code" autocomplete="off" placeholder="개인 코드" required>
+          <button class="btn btn--sm" type="submit">확인</button>
+          ${askAgain ? '<button class="btn btn--ghost btn--sm" type="button" id="review-code-cancel">취소</button>' : ''}
+        </form>
+        <p class="small mb-0" id="review-code-msg" style="flex-basis:100%; min-height:0"></p>
+      </div>`;
+    const form = document.getElementById('review-code-form');
+    const msg = document.getElementById('review-code-msg');
+    const cancel = document.getElementById('review-code-cancel');
+    if (cancel) cancel.addEventListener('click', () => { askAgain = false; renderReviewBar(unlocked); });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      msg.textContent = '확인 중…';
+      msg.style.color = '';
+      try {
+        const me2 = await API.unlockStudent(current, document.getElementById('review-code').value);
+        if (me2) { askAgain = false; load(); return; }
+        msg.textContent = '개인 코드가 맞지 않습니다. 대소문자는 상관없습니다.';
+        msg.style.color = 'var(--danger)';
+      } catch (err) {
+        msg.textContent = err.message || '확인 중 문제가 생겼습니다.';
+        msg.style.color = 'var(--danger)';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  /** 카드의 평가 칸 단추와 저장. 카드를 새로 그려도 되도록 목록 전체에 한 번만 겁니다. */
+  function bindReview() {
+    worksEl.addEventListener('click', (e) => {
+      const box = e.target.closest('.review');
+      if (!box) return;
+      const form = box.querySelector('.review__form');
+      const openBtn = box.querySelector('.review-open');
+      if (e.target.closest('.review-open')) {
+        form.hidden = false;
+        openBtn.parentElement.style.display = 'none';
+        const first = form.querySelector('select');
+        if (first) first.focus();
+      } else if (e.target.closest('.review-cancel')) {
+        box.outerHTML = reviewHtml(shownRows.find((r) => r.id === box.dataset.id) || {});
+      }
+    });
+
+    worksEl.addEventListener('submit', async (e) => {
+      const form = e.target.closest('.review__form');
+      if (!form) return;
+      e.preventDefault();
+      const box = form.closest('.review');
+      const id = box.dataset.id;
+      const msg = form.querySelector('.review__msg');
+      const scores = [...form.querySelectorAll('select')].map((x) => x.value);
+      if (scores.some((v) => !v)) {
+        msg.textContent = '모든 항목에 점수를 골라 주세요.';
+        msg.style.color = 'var(--danger)';
+        return;
+      }
+      const comment = form.querySelector('textarea').value;
+      const btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      msg.textContent = '저장하는 중…';
+      msg.style.color = '';
+      try {
+        await API.rateSubmission(id, scores, comment);
+        review.mine[id] = { scores: scores.map(Number), comment: comment.trim() || null };
+        box.outerHTML = reviewHtml(shownRows.find((r) => r.id === id));
+        const done = worksEl.querySelector(`.review[data-id="${CSS.escape(id)}"] .review__done`);
+        if (done) done.textContent += ' · 저장했습니다';
+        renderReviewBar(true);
+      } catch (err) {
+        const text = err.message || '저장하지 못했습니다.';
+        msg.textContent = text;
+        msg.style.color = 'var(--danger)';
+        btn.disabled = false;
+        if (/개인 코드를 먼저|평가 기간이 아닙니다/.test(text)) setTimeout(load, 1800);
+      }
+    });
   }
 
   /* ---------- 올린 본인이 지우기 ---------- */

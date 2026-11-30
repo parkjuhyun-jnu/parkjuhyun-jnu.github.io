@@ -461,6 +461,35 @@ textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
 .work--gone { opacity: .62; }
 .work--gone:hover { opacity: 1; }
 
+/* 동료평가 — 카드 아래 평가 칸과 과목 위 안내 줄 */
+.review { border-top: 1px solid var(--line-soft); margin-top: .5rem; padding-top: .6rem; display: flex; flex-direction: column; gap: .45rem; }
+.review__done { font-size: .82rem; color: var(--ok); font-weight: 600; }
+.review__self { font-size: .82rem; color: var(--ink-faint); }
+.review__form { display: flex; flex-direction: column; gap: .5rem; }
+.review__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem .6rem; }
+.review__grid label { display: flex; flex-direction: column; gap: .15rem; font-size: .8rem; font-weight: 600; color: var(--ink-soft); }
+.review__grid select { padding: .3rem .45rem; font-size: .88rem; }
+.review__form textarea { font-size: .85rem; min-height: 3.2rem; padding: .4rem .5rem; }
+.review__msg { margin: 0; min-height: 1.1em; }
+.review-bar strong, .notice--plain strong { display: inline; margin: 0; }
+.review-bar { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; margin-bottom: 1rem; }
+.review-bar form { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+.review-bar input { width: 9.5rem; padding: .34rem .55rem; font-size: .9rem; text-transform: uppercase; letter-spacing: .08em; }
+
+/* 관리 화면 — 동료평가 표 */
+.rev-box { border-top: 1px solid var(--line); padding: .8rem 0 .4rem; margin-top: .4rem; }
+.rev-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.rev-table { border-collapse: collapse; width: 100%; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.rev-table th, .rev-table td { padding: .4rem .55rem; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
+.rev-table th { font-size: .78rem; color: var(--ink-faint); font-weight: 700; white-space: nowrap; }
+.rev-table .num { text-align: right; white-space: nowrap; }
+.rev-table select { width: auto; max-width: 13rem; padding: .25rem .4rem; font-size: .82rem; }
+.rev-table .rev-actions { white-space: nowrap; text-align: right; }
+.rev-table tr.rev-detail td { border-bottom: 1px solid var(--line); padding-top: 0; }
+.rev-table details ul { margin: .4rem 0 .2rem; padding-left: 1.1rem; }
+.rev-table details li { margin: .2rem 0; }
+.rev-code { font-size: .95rem; letter-spacing: .1em; font-weight: 700; }
+
 /* 올린 본인이 지울 때 쓰는 작은 칸 */
 .selfdel {
   border-top: 1px solid var(--line-soft); margin-top: .5rem; padding-top: .6rem;

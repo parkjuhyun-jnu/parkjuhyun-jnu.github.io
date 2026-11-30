@@ -204,6 +204,68 @@
         </details>
       </div>
 
+      <!-- 결과물 동료평가 -->
+      <div class="card" style="margin-bottom:1.8rem" id="rev-card">
+        <h3 style="font-size:1rem; margin-bottom:.2rem">결과물 동료평가 (10점 척도)</h3>
+        <p class="small muted" style="margin:0 0 .9rem">
+          과목에 수강생 명단을 넣으면 학생마다 <strong>개인 코드</strong>가 생깁니다.
+          명단이 있는 과목은 결과물을 올릴 때 수업 코드 대신 개인 코드를 넣고, 이름·학번은 명단 그대로 기록됩니다.
+          평가를 열면 수강생이 <a href="gallery.html" target="_blank" rel="noopener">결과물 갤러리</a>에서 다른 사람의 결과물을
+          항목마다 1~10점으로 평가합니다. <strong>자기 결과물은 서버가 거절</strong>하고, 점수와 의견은 이 화면에서만 봅니다.</p>
+        <div id="rev-setup"></div>
+
+        <div id="rev-body">
+          <div class="field" style="max-width:420px">
+            <label for="rev-course">과목</label>
+            <select id="rev-course"></select>
+          </div>
+
+          <div class="rev-box">
+            <p class="small" id="rev-state" style="margin:0 0 .5rem"></p>
+            <div class="row" style="gap:.5rem; align-items:flex-end">
+              <button class="btn btn--sm" type="button" id="rev-toggle" style="flex:none">평가 열기</button>
+              <form id="rev-crit-form" class="row" style="gap:.4rem; align-items:flex-end; flex:1 1 320px">
+                <div class="field" style="flex:1 1 240px; margin:0">
+                  <label for="rev-crit">평가 항목 (쉼표로 나눔, 항목마다 10점)</label>
+                  <input type="text" id="rev-crit" placeholder="내용, 창의성, 완성도, 활용가능성">
+                </div>
+                <button class="btn btn--ghost btn--sm" type="submit" style="flex:none">항목 저장</button>
+              </form>
+            </div>
+            <p class="small" id="rev-set-msg" style="margin:.5rem 0 0; min-height:1.1em"></p>
+          </div>
+
+          <details class="rev-box" open>
+            <summary style="cursor:pointer; font-weight:600; font-size:.92rem">명단과 개인 코드 <span class="small muted" id="rev-count"></span></summary>
+            <form id="rev-add-form" style="margin-top:.7rem; max-width:640px">
+              <div class="field">
+                <label for="rev-roster">명단 붙여 넣기 — 한 줄에 한 명, "이름, 학번" (엑셀에서 두 칸을 복사해 붙여도 됩니다)</label>
+                <textarea id="rev-roster" style="min-height:90px" placeholder="김전남, 2026123456&#10;이용봉, 2026123457"></textarea>
+              </div>
+              <button class="btn btn--sm" type="submit">명단에 넣기</button>
+              <p class="small" id="rev-add-msg" style="margin:.5rem 0 0; min-height:1.1em"></p>
+            </form>
+            <div class="row" style="gap:.4rem; margin:.4rem 0 .6rem">
+              <button class="btn btn--ghost btn--sm" type="button" id="rev-codes-print">코드 쪽지 인쇄</button>
+              <button class="btn btn--ghost btn--sm" type="button" id="rev-codes-csv">코드 CSV</button>
+            </div>
+            <div id="rev-students"></div>
+          </details>
+
+          <details class="rev-box" open>
+            <summary style="cursor:pointer; font-weight:600; font-size:.92rem">평가 결과 <span class="small muted" id="rev-res-count"></span></summary>
+            <p class="small muted" style="margin:.6rem 0">
+              평균이 높은 순입니다. 명단을 넣기 전에 올라온 결과물은 '올린 학생'에서 골라 이어 주세요.
+              이어 두어야 그 학생이 자기 결과물을 평가하지 못합니다(학번·이름이 같으면 이미 막습니다).</p>
+            <div class="row" style="gap:.4rem; margin-bottom:.6rem">
+              <button class="btn btn--ghost btn--sm" type="button" id="rev-csv-summary">요약 CSV</button>
+              <button class="btn btn--ghost btn--sm" type="button" id="rev-csv-detail">전체 점수 CSV</button>
+            </div>
+            <div id="rev-results"></div>
+          </details>
+        </div>
+      </div>
+
       <!-- 소개 페이지 내용 편집 -->
       <div class="card" style="margin-bottom:1.8rem">
         <div class="row" style="justify-content:space-between; align-items:flex-start">
@@ -277,6 +339,7 @@
 <script src="assets/js/works.js"></script>
 <script src="assets/js/admin-activities.js"></script>
 <script src="assets/js/admin-materials.js"></script>
+<script src="assets/js/admin-review.js"></script>
 <script src="assets/js/admin.js"></script>
 </body>
 </html>
