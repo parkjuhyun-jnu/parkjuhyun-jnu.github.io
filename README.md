@@ -215,6 +215,18 @@ supabase: {
 
 파일을 GitHub에 올리면 실제 저장으로 바뀝니다.
 
+### 자료실 잠금 (2026. 12. 추가)
+
+자료실 목록(`resources.html`, `data/resources.json`)은 누구나 보고, 자료 페이지(`resources-*.html`, `booklists.html`)와
+첨부 파일·그림은 **자료실 접근코드**를 넣어야 열립니다. 본문과 파일은 저장소에 암호화되어 들어갑니다
+(`data/locked/`, `locked/`). 화면 동작은 `assets/js/locked.js`, 잠그기는 `tools/lock-resources.py` 입니다.
+
+- 원본은 `제공 자료/자료실 원본/` 에 둡니다(GitHub에 올라가지 않음). 새 자료 페이지나 파일은 거기에 사이트와 같은 경로로 넣고
+  `python3 tools/lock-resources.py lock` 을 돌립니다. 코드는 실행할 때 묻습니다(저장소에 적지 마세요).
+- 원본 폴더가 없는 컴퓨터에서는 `python3 tools/lock-resources.py unlock` 으로 원본을 되살린 뒤 고칩니다.
+- 코드를 바꾸려면 새 코드로 `lock` 을 다시 돌립니다. 예전 코드를 기억한 브라우저는 새 코드를 다시 묻습니다.
+- 잠그기 전에 공개로 올렸던 파일은 GitHub 기록(커밋 내역)에는 남아 있습니다.
+
 ### 4-7. 자료실 수강생 전용 자료 (2026. 11. 23. 추가)
 
 SQL Editor 에 `supabase/4-class-materials.sql` 을 붙여 넣고 한 번 실행합니다.

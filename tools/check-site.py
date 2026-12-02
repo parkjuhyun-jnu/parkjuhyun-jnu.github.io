@@ -72,8 +72,8 @@ def check_internal_links() -> list[str]:
             if not is_local(ref):
                 continue
             path = ref.split("#")[0].split("?")[0].lstrip("/")   # '/assets/…' 는 사이트 뿌리 기준
-            if path and not (ROOT / path).exists():
-                err(f"{page.name}: 없는 파일을 가리킴 → {ref}")
+            if path and not (ROOT / path).exists() and not (ROOT / "locked" / (path + ".enc")).exists():
+                err(f"{page.name}: 없는 파일을 가리킴 → {ref}")   # 잠근 자료는 locked/<경로>.enc 로 있음
     # 스크립트 안에서 부르는 자료 파일과 페이지
     for js in [*ROOT.glob("assets/js/*.js"), *ROOT.glob("*.html")]:
         text = js.read_text(encoding="utf-8")

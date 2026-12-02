@@ -1205,3 +1205,8 @@ textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
 }
 .res-tabs a:hover { border-color: var(--navy); color: var(--ink); }
 .res-tabs a[aria-current="page"] { background: var(--navy); border-color: var(--navy); color: var(--paper); }
+
+/* 자료실 잠금 화면 (tools/lock-resources.py, assets/js/locked.js) */
+.lock-card { max-width: 40rem; }
+.lock-card__badge { margin: 0; font-weight: 700; color: var(--ink); }
+.res-lock { font-size: .78rem; color: var(--ink-soft); margin-left: .35rem; }
