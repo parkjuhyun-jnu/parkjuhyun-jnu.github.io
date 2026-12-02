@@ -428,12 +428,14 @@
       });
 
       btn.addEventListener('click', () => openForm(card, 'delete'));
+      const packBtn = card.querySelector('.selfpack-open');
+      if (packBtn) packBtn.addEventListener('click', () => openForm(card, 'pack'));
 
       form.querySelector('[data-cancel]').addEventListener('click', () => {
         form.reset();
         form.querySelector('.selfdel__msg').textContent = '';
         form.hidden = true;
-        card.querySelectorAll('.selfdel-open, .selfvis-open').forEach((b) => { b.style.display = ''; });
+        card.querySelectorAll('.selfdel-open, .selfvis-open, .selfpack-open').forEach((b) => { b.style.display = ''; });
       });
 
       form.addEventListener('submit', (e) => onSelfDelete(e, form));
@@ -446,7 +448,14 @@
     const vis = card.querySelector('.selfvis-open');
     form.dataset.mode = mode;
     const go = form.querySelector('button[type="submit"]');
-    if (mode === 'visibility') {
+    form.querySelector('.selfdel__file').hidden = mode !== 'pack';
+    if (mode === 'pack') {
+      go.textContent = '꾸러미 올리기';
+      go.className = 'btn btn--sm';
+      form.querySelector('.selfdel__lead').textContent =
+        `실연 꾸러미(zip 하나, ${window.SITE_CONFIG.packMaxMB}MB까지)를 고르고, 올릴 때 적은 이름과 삭제 암호를 넣어 주세요.` +
+        (card.querySelector('.work__pack') ? ' 새로 올리면 예전 꾸러미를 바꿉니다.' : '');
+    } else if (mode === 'visibility') {
       const toPublic = vis.dataset.to === 'public';
       go.textContent = toPublic ? '모두 공개로 바꾸기' : '수업 공개로 바꾸기';
       go.className = 'btn btn--sm';
@@ -460,8 +469,8 @@
     }
     form.querySelector('.selfdel__msg').textContent = '';
     form.hidden = false;
-    card.querySelectorAll('.selfdel-open, .selfvis-open').forEach((b) => { b.style.display = 'none'; });
-    form.querySelector('input[name="name"]').focus();
+    card.querySelectorAll('.selfdel-open, .selfvis-open, .selfpack-open').forEach((b) => { b.style.display = 'none'; });
+    (mode === 'pack' ? form.querySelector('input[name="pack"]') : form.querySelector('input[name="name"]')).focus();
   }
 
   function bindVisibility() {
@@ -493,18 +502,38 @@
 
     if (!name.trim() || !/^\d{4}$/.test(pin)) { fail('이름과 삭제 암호(숫자 4자리)를 넣어 주세요.'); return; }
 
+    let packFile = null;
+    if (form.dataset.mode === 'pack') {
+      packFile = form.querySelector('input[name="pack"]').files[0] || null;
+      if (!packFile) { fail('올릴 zip 파일을 골라 주세요.'); return; }
+      if (!/\.zip$/i.test(packFile.name)) { fail('꾸러미는 zip 파일 하나로 묶어서 올려 주세요.'); return; }
+      const max = window.SITE_CONFIG.packMaxMB;
+      if (packFile.size > max * 1024 * 1024) {
+        fail(`꾸러미가 너무 큽니다(${fmtSize(packFile.size)}). 최대 ${max}MB까지입니다. 설치 폴더(node_modules 등)나 큰 영상은 빼 주세요.`);
+        return;
+      }
+    }
+
     go.disabled = true;
     msg.style.color = '';
-    msg.textContent = '확인 중…';
+    msg.textContent = packFile ? '확인하고 올리는 중… (파일이 크면 시간이 걸립니다)' : '확인 중…';
     try {
       const card = form.closest('.work');
-      const ok = form.dataset.mode === 'visibility'
-        ? await API.setOwnVisibility(form.dataset.id, name, pin, card.querySelector('.selfvis-open').dataset.to)
-        : await API.deleteOwn(form.dataset.id, name, pin);
+      const ok = form.dataset.mode === 'pack'
+        ? await API.attachPack(shownRows.find((r) => r.id === form.dataset.id), name, pin, packFile)
+        : form.dataset.mode === 'visibility'
+          ? await API.setOwnVisibility(form.dataset.id, name, pin, card.querySelector('.selfvis-open').dataset.to)
+          : await API.deleteOwn(form.dataset.id, name, pin);
       if (ok) { load(); return; }
       fail('이름이나 삭제 암호가 맞지 않습니다.');
     } catch (err) {
-      fail(err.message || (form.dataset.mode === 'visibility' ? '바꾸지 못했습니다.' : '지우지 못했습니다.'));
+      if (err && err.needsCode && form.dataset.mode === 'pack') {
+        fail(current
+          ? '수업 코드(개인 코드) 확인이 풀렸습니다. 위에서 코드를 다시 넣은 뒤 올려 주세요.'
+          : '위에서 이 결과물의 과목을 고르고 수업 코드(개인 코드)를 넣은 뒤 올려 주세요.');
+        return;
+      }
+      fail(err.message || ({ visibility: '바꾸지 못했습니다.', pack: '올리지 못했습니다.' }[form.dataset.mode] || '지우지 못했습니다.'));
     } finally {
       go.disabled = false;
     }

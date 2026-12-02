@@ -458,6 +458,7 @@ textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
   background: color-mix(in srgb, var(--danger) 13%, transparent); color: var(--danger);
 }
 /* 학생이 지운 결과물 — 관리 화면에서만 보입니다. */
+.work__pack { margin-top: 0; }
 .work--gone { opacity: .62; }
 .work--gone:hover { opacity: 1; }
 

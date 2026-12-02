@@ -30,6 +30,9 @@ window.SITE_CONFIG = {
   /** 한 번에 올릴 수 있는 파일 최대 크기 (MB) */
   maxFileMB: 20,
 
+  /** 결과물에 덧붙이는 실연 꾸러미(zip) 최대 크기 (MB, 6-submission-pack.sql 과 같아야 합니다) */
+  packMaxMB: 50,
+
   /** 올릴 수 있는 파일 확장자 */
   allowedExt: [
     'pdf', 'hwp', 'hwpx', 'doc', 'docx', 'txt', 'md',

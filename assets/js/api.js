@@ -200,14 +200,24 @@ const API = (() => {
   }
 
   async function withFileUrl(row) {
-    if (!row.file_path) return row;
+    if (!row.file_path && !row.pack_path) return row;
+    const out = { ...row };
     try {
       const supa = await getClient();
-      const { data } = await supa.storage.from(CFG.bucket).createSignedUrl(row.file_path, 60 * 60);
-      return { ...row, file_url: data?.signedUrl || null };
+      if (row.file_path) {
+        const { data } = await supa.storage.from(CFG.bucket).createSignedUrl(row.file_path, 60 * 60);
+        out.file_url = data?.signedUrl || null;
+      }
+      // 실연 꾸러미는 받을 때 올린 파일 이름 그대로 내려받게 합니다.
+      if (row.pack_path) {
+        const { data } = await supa.storage.from(CFG.bucket)
+          .createSignedUrl(row.pack_path, 60 * 60, { download: row.pack_name || true });
+        out.pack_url = data?.signedUrl || null;
+      }
     } catch {
-      return { ...row, file_url: null };
+      /* 주소를 못 받으면 단추만 빠집니다 */
     }
+    return out;
   }
 
   /* ---------- 결과물 올리기 ---------- */
@@ -380,6 +390,44 @@ const API = (() => {
       p_id: id, p_name: String(name || ''), p_password: String(password || ''),
     });
     if (error) throw error;
+    return data === true;
+  }
+
+  /* ---------- 올린 본인이 실연 꾸러미(zip) 덧붙이기 (supabase/6-submission-pack.sql) ---------- */
+
+  /**
+   * 이름과 삭제 암호가 맞으면 zip 을 올려 결과물에 붙입니다. 이미 있으면 바꿉니다.
+   * 암호부터 확인하고 파일을 올리므로, 틀린 사람의 파일은 저장소에 남지 않습니다.
+   * @returns {Promise<boolean>} 이름이나 암호가 맞지 않으면 false
+   */
+  async function attachPack(row, name, password, file) {
+    if (MODE === 'demo') throw new Error('데모 모드에서는 꾸러미를 올릴 수 없습니다.');
+    const notReady = (error) => (/verify_own_submission|attach_own_pack|could not find the function/i.test(error.message || '')
+      ? new Error('아직 서버에 이 기능이 켜지지 않았습니다. 담당 교수에게 말씀해 주세요.')
+      : error);
+    const supa = await getClient();
+    const who = { p_id: row.id, p_name: String(name || ''), p_password: String(password || '') };
+
+    const { data: ok, error } = await supa.rpc('verify_own_submission', who);
+    if (error) throw notReady(error);
+    if (ok !== true) return false;
+
+    const rand = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+    const path = `${row.course_id}/pack-${rand}.zip`;
+    const { error: upErr } = await supa.storage
+      .from(CFG.bucket)
+      .upload(path, file, { cacheControl: '3600', upsert: false, contentType: 'application/zip' });
+    if (upErr) {
+      if (/exceeded the maximum allowed size|payload too large|413/i.test(upErr.message || '')) {
+        throw new Error(`꾸러미가 너무 큽니다. 최대 ${CFG.packMaxMB}MB까지 올릴 수 있습니다.`);
+      }
+      throw friendly(upErr, row.course_id);
+    }
+
+    const { data, error: atErr } = await supa.rpc('attach_own_pack', {
+      ...who, p_path: path, p_file_name: file.name, p_size: file.size,
+    });
+    if (atErr) throw notReady(atErr);
     return data === true;
   }
 
@@ -779,7 +827,7 @@ const API = (() => {
     const supa = await getClient();
     const { data: subs, error } = await supa
       .from('submissions')
-      .select('id, title, author_name, student_no, student_id, visibility, deleted_at, created_at')
+      .select('id, title, author_name, student_no, student_id, visibility, deleted_at, created_at, pack_name')
       .eq('course_id', courseId)
       .order('created_at', { ascending: true });
     if (error) throw error;
@@ -834,7 +882,7 @@ const API = (() => {
     mode: MODE,
     listCourses, getCourse,
     isUnlocked, verifyUnlock, unlock, lock,
-    listSubmissions, listPublic, createSubmission, deleteOwn,
+    listSubmissions, listPublic, createSubmission, deleteOwn, attachPack,
     signIn, signOut, currentAdmin, changePassword, listAll, setVisibility, setOwnVisibility,
     removeSubmission, restoreSubmission,
     setSetting,

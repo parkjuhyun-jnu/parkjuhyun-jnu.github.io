@@ -313,7 +313,7 @@ const ReviewAdmin = (() => {
         <tbody>${rows.map(({ sub, st }) => `
           <tr data-id="${esc(sub.id)}">
             <td><strong>${esc(sub.title)}</strong>
-              <span class="small muted" style="display:block">${esc(sub.author_name)}${sub.student_no ? ' · ' + esc(sub.student_no) : ''}${sub.visibility === 'private' ? ' · 비공개' : ''}</span></td>
+              <span class="small muted" style="display:block">${esc(sub.author_name)}${sub.student_no ? ' · ' + esc(sub.student_no) : ''}${sub.visibility === 'private' ? ' · 비공개' : ''}${sub.pack_name ? ' · 📦 꾸러미' : ''}</span></td>
             <td>${students.length ? `<select class="rev-link" aria-label="올린 학생">${studentOptions(sub)}</select>` : '<span class="small muted">명단 없음</span>'}
               ${!sub.student_id && guessOwner(sub) ? '<span class="small" style="display:block; color:var(--gold)">아직 잇지 않음</span>' : ''}</td>
             <td class="num">${st.rs.length}${st.selfN ? ` <span class="small" style="color:var(--danger)" title="본인 점수는 평균에서 뺐습니다">(+본인 ${st.selfN})</span>` : ''}</td>

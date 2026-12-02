@@ -75,6 +75,15 @@ function workCard(row, opt = {}) {
 
   const size = row.file_size ? ` · ${fmtSize(row.file_size)}` : '';
 
+  // 실연 꾸러미(zip). 볼 수 있는 사람만 내려받기 주소를 받습니다.
+  const pack = row.pack_path ? `
+      <div class="work__foot work__pack" style="padding-top:.3rem">
+        ${row.pack_url
+          ? `<a class="btn btn--ghost btn--sm" href="${esc(row.pack_url)}" download>📦 꾸러미 받기</a>`
+          : '<span class="small muted">📦 꾸러미 있음</span>'}
+        <span class="small muted">${esc(row.pack_size ? fmtSize(row.pack_size) : '')}${row.pack_at ? ' · ' + esc(fmtDate(row.pack_at)) : ''}</span>
+      </div>` : '';
+
   const adminControls = opt.admin ? `
     <div class="work__foot" style="border-top:1px solid var(--line-soft); margin-top:.5rem">
       <select class="vis-select" data-id="${esc(row.id)}" aria-label="공개 범위 바꾸기"
@@ -91,6 +100,10 @@ function workCard(row, opt = {}) {
   const selfDelete = (opt.selfDelete && !gone) ? `
     <form class="selfdel" data-id="${esc(row.id)}" hidden>
       <p class="small muted mb-0 selfdel__lead">올릴 때 적은 이름과 삭제 암호(숫자 4자리)를 넣어 주세요.</p>
+      <div class="selfdel__row selfdel__file" hidden>
+        <label class="sr-only" for="pack-${esc(row.id)}">실연 꾸러미 zip 파일</label>
+        <input type="file" id="pack-${esc(row.id)}" name="pack" accept=".zip,application/zip">
+      </div>
       <div class="selfdel__row">
         <input type="text" name="name" placeholder="이름" autocomplete="off">
         <input type="text" name="pin" class="pin" inputmode="numeric"
@@ -116,11 +129,15 @@ function workCard(row, opt = {}) {
         ${gone ? `<span class="badge-gone">학생이 지움 · ${esc(fmtDate(row.deleted_at))}</span>` : ''}
         <span class="small muted">${esc(row.file_name || (row.link_url ? '링크' : ''))}${esc(size)}</span>
       </div>
+      ${pack}
       <div class="work__foot" style="padding-top:.3rem">
         ${openButton(row)}
         ${(opt.selfDelete && !gone && row.visibility !== 'private')
           ? `<button class="btn btn--ghost btn--sm selfvis-open" data-id="${esc(row.id)}" type="button"
                      data-to="${row.visibility === 'public' ? 'class' : 'public'}">${row.visibility === 'public' ? '수업 공개로' : '모두 공개로'}</button>`
+          : ''}
+        ${(opt.selfDelete && !gone && row.visibility !== 'private')
+          ? `<button class="btn btn--ghost btn--sm selfpack-open" data-id="${esc(row.id)}" type="button">${row.pack_path ? '꾸러미 바꾸기' : '꾸러미 덧붙이기'}</button>`
           : ''}
         ${(opt.selfDelete && !gone)
           ? `<button class="btn btn--ghost btn--sm selfdel-open" data-id="${esc(row.id)}" type="button">지우기</button>`

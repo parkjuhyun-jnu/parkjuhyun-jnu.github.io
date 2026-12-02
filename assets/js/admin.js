@@ -280,14 +280,14 @@
 
   el.exportBtn.addEventListener('click', () => {
     const list = filtered();
-    const head = ['과목', '제목', '이름', '학번', '설명', '공개범위', '상태', '파일명', '링크', '제출일시'];
+    const head = ['과목', '제목', '이름', '학번', '설명', '공개범위', '상태', '파일명', '링크', '실연 꾸러미', '제출일시'];
     const titleOf = (id) => (courses.find((c) => c.id === id) || {}).title || id;
     const q = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`;
     const lines = [head.map(q).join(',')].concat(
       list.map((r) => [
         titleOf(r.course_id), r.title, r.author_name, r.student_no, r.description,
         r.visibility, r.deleted_at ? '학생이 지움' : '정상',
-        r.file_name, r.link_url, r.created_at,
+        r.file_name, r.link_url, r.pack_name || '', r.created_at,
       ].map(q).join(','))
     );
     // 엑셀에서 한글이 깨지지 않도록 BOM 을 붙입니다.
