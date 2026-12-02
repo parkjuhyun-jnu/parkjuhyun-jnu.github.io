@@ -262,6 +262,8 @@ SQL Editor 에 `supabase/5-peer-review.sql` 을 붙여 넣고 한 번 실행합�
 
 ### 4-9. 결과물에 실연 꾸러미(zip) 덧붙이기 (2026. 12. 2. 추가)
 
+이 파일을 실행해야 결과물 파일 하나의 상한이 50MB 가 됩니다(실행 전 서버 상한은 20MB).
+
 SQL Editor 에 `supabase/6-submission-pack.sql` 을 붙여 넣고 한 번 실행합니다.
 결과 한 줄의 세 칸이 모두 `true` 면 끝입니다. 여러 번 실행해도 안전합니다.
 

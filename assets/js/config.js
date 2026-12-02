@@ -27,8 +27,8 @@ window.SITE_CONFIG = {
   materialsBucket: 'class-materials',
   materialsMaxMB: 50,
 
-  /** 한 번에 올릴 수 있는 파일 최대 크기 (MB) */
-  maxFileMB: 20,
+  /** 한 번에 올릴 수 있는 파일 최대 크기 (MB). 서버 상한(6-submission-pack.sql, 50MB)을 넘기면 안 됩니다. */
+  maxFileMB: 50,
 
   /** 결과물에 덧붙이는 실연 꾸러미(zip) 최대 크기 (MB, 6-submission-pack.sql 과 같아야 합니다) */
   packMaxMB: 50,
