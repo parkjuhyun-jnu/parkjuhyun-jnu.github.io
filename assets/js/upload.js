@@ -39,7 +39,16 @@
   if (API.mode === 'demo') document.getElementById('demo-banner').style.display = '';
 
   el.fileHint.textContent =
-    `최대 ${CFG.maxFileMB}MB · ${CFG.allowedExt.join(', ')} · 영상은 '링크로 제출'을 골라 유튜브 주소로 올려 주세요.`;
+    `최대 ${CFG.maxFileMB}MB · ${CFG.allowedExt.join(', ')} · 영상은 '링크로 제출'을 골라 유튜브 주소로 올려 주세요.` +
+    (CFG.bigFileEmail ? ` ${CFG.maxFileMB}MB보다 큰 파일은 ${CFG.bigFileEmail} 으로 보내 주세요.` : '');
+
+  // 맨 위 용량 안내를 설정값에 맞춥니다.
+  document.querySelectorAll('[data-max-mb]').forEach((x) => { x.textContent = CFG.maxFileMB; });
+  document.querySelectorAll('[data-pack-mb]').forEach((x) => { x.textContent = CFG.packMaxMB || CFG.maxFileMB; });
+  document.querySelectorAll('[data-big-mail]').forEach((a) => {
+    a.textContent = CFG.bigFileEmail;
+    a.href = 'mailto:' + CFG.bigFileEmail;
+  });
   el.file.accept = CFG.allowedExt.map((e) => '.' + e).join(',');
 
   // 삭제 암호 칸에는 숫자만, 네 자리까지만 들어가게 합니다.
@@ -250,7 +259,9 @@
         return `올릴 수 없는 형식입니다(.${ext}). 허용: ${CFG.allowedExt.join(', ')}`;
       }
       if (f.size > CFG.maxFileMB * 1024 * 1024) {
-        return `파일이 너무 큽니다(${fmtSize(f.size)}). 최대 ${CFG.maxFileMB}MB까지 올릴 수 있습니다. 영상은 유튜브에 올린 뒤 링크로 제출해 주세요.`;
+        return `파일이 너무 큽니다(${fmtSize(f.size)}). 최대 ${CFG.maxFileMB}MB까지 올릴 수 있습니다. ` +
+          (CFG.bigFileEmail ? `더 큰 파일은 ${CFG.bigFileEmail} 으로 보내 주세요(제목: [과목명] 학번_이름_결과물 제목). ` : '') +
+          '영상은 유튜브에 올린 뒤 링크로 제출해 주세요.';
       }
     } else {
       const u = el.link.value.trim();

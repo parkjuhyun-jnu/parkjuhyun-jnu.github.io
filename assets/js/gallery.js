@@ -454,6 +454,7 @@
       go.className = 'btn btn--sm';
       form.querySelector('.selfdel__lead').textContent =
         `실연 꾸러미(zip 하나, ${window.SITE_CONFIG.packMaxMB}MB까지)를 고르고, 올릴 때 적은 이름과 삭제 암호를 넣어 주세요.` +
+        (window.SITE_CONFIG.bigFileEmail ? ` 더 크면 ${window.SITE_CONFIG.bigFileEmail} 으로 보내 주세요.` : '') +
         (card.querySelector('.work__pack') ? ' 새로 올리면 예전 꾸러미를 바꿉니다.' : '');
     } else if (mode === 'visibility') {
       const toPublic = vis.dataset.to === 'public';
@@ -509,7 +510,8 @@
       if (!/\.zip$/i.test(packFile.name)) { fail('꾸러미는 zip 파일 하나로 묶어서 올려 주세요.'); return; }
       const max = window.SITE_CONFIG.packMaxMB;
       if (packFile.size > max * 1024 * 1024) {
-        fail(`꾸러미가 너무 큽니다(${fmtSize(packFile.size)}). 최대 ${max}MB까지입니다. 설치 폴더(node_modules 등)나 큰 영상은 빼 주세요.`);
+        fail(`꾸러미가 너무 큽니다(${fmtSize(packFile.size)}). 최대 ${max}MB까지입니다. 설치 폴더(node_modules 등)나 큰 영상은 빼 주세요.` +
+          (window.SITE_CONFIG.bigFileEmail ? ` 그래도 크면 ${window.SITE_CONFIG.bigFileEmail} 으로 보내 주세요.` : ''));
         return;
       }
     }

@@ -355,7 +355,9 @@ const API = (() => {
       return e;
     }
     if (/exceeded the maximum allowed size|payload too large|413/i.test(msg)) {
-      return new Error(`파일이 너무 큽니다. 최대 ${CFG.maxFileMB}MB까지 올릴 수 있습니다. 영상은 유튜브에 올린 뒤 링크로 제출해 주세요.`);
+      return new Error(`파일이 너무 큽니다. 최대 ${CFG.maxFileMB}MB까지 올릴 수 있습니다. ` +
+        (CFG.bigFileEmail ? `더 큰 파일은 ${CFG.bigFileEmail} 으로 보내 주세요. ` : '') +
+        '영상은 유튜브에 올린 뒤 링크로 제출해 주세요.');
     }
     return err;
   }
@@ -419,7 +421,8 @@ const API = (() => {
       .upload(path, file, { cacheControl: '3600', upsert: false, contentType: 'application/zip' });
     if (upErr) {
       if (/exceeded the maximum allowed size|payload too large|413/i.test(upErr.message || '')) {
-        throw new Error(`꾸러미가 너무 큽니다. 최대 ${CFG.packMaxMB}MB까지 올릴 수 있습니다.`);
+        throw new Error(`꾸러미가 너무 큽니다. 최대 ${CFG.packMaxMB}MB까지 올릴 수 있습니다.` +
+          (CFG.bigFileEmail ? ` 더 큰 꾸러미는 ${CFG.bigFileEmail} 으로 보내 주세요.` : ''));
       }
       throw friendly(upErr, row.course_id);
     }
