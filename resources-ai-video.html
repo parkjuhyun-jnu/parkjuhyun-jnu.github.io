@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도서관 이용교육 1분 세로 영상: 자막과 화면 해설, 네 가지 도구 견주기 | 박주현</title>
+<meta name="description" content="책 찾기와 가짜 정보 가려내기를 다룬 도서관 이용교육 1분 세로 영상을 노트북 무료 도구로 만들고, 자막과 화면 해설로 접근성을 높인 기록입니다. 같은 대본을 캔바, 미리캔버스 무료판, 힉스필드로도 만들어 견주었습니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f3a5f'/%3E%3Cpath d='M9 8h6.2c.9 0 1.8.7 1.8 1.7V24c0-.9-.8-1.6-1.8-1.6H9z' fill='%23fbfaf6'/%3E%3Cpath d='M23 8h-6.2c-.9 0-1.8.7-1.8 1.7V24c0-.9.8-1.6 1.8-1.6H23z' fill='%23a8742f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+/* 이 페이지만 쓰는 부품. 색은 모두 사이트 공통 변수(assets/css/style.css :root)에서 가져옵니다. */
+.la-back { font-size: .9rem; }
+.la-method { font-size: .88rem; color: var(--ink-soft); border-left: 3px solid var(--line); padding-left: .9rem; max-width: 70ch; margin-top: 1rem; }
+.la-toc { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.4rem; }
+.la-toc a { font-size: .88rem; padding: .32rem .85rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.la-toc a:hover { border-color: var(--navy); color: var(--navy); }
+.la-sec { scroll-margin-top: 90px; }
+
+.la-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.1rem; }
+.la-two .card h3 { font-family: var(--font-serif); font-size: 1.05rem; margin-top: 0; }
+.la-two .card ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .35rem; font-size: .93rem; }
+.la-two .card p { font-size: .94rem; margin: .3rem 0 0; }
+
+.la-table-box { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.la-table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.la-table th, .la-table td { border-bottom: 1px solid var(--line-soft); padding: .65rem .85rem; text-align: left; vertical-align: top; }
+.la-table thead th { font-size: .8rem; font-weight: 600; color: var(--ink-soft); background: var(--navy-wash); }
+.la-table tbody th { font-weight: 700; white-space: nowrap; }
+.la-table tbody tr:last-child th, .la-table tbody tr:last-child td { border-bottom: 0; }
+.la-table.wide { min-width: 720px; }
+.la-table td.num { white-space: nowrap; }
+
+.la-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; counter-reset: s; max-width: 860px; }
+.la-steps li { counter-increment: s; display: grid; grid-template-columns: 2.4rem 1fr; gap: .2rem .8rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.la-steps li::before { content: counter(s); grid-row: span 2; font-family: var(--font-serif); font-size: 1.5rem; font-weight: 700; color: var(--gold); line-height: 1.1; }
+.la-steps b { font-size: 1rem; }
+.la-steps span { font-size: .92rem; color: var(--ink-soft); }
+
+.la-prompt { font-size: .88rem; background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: .8rem 1rem; margin: .6rem 0 0; white-space: pre-wrap; word-break: keep-all; line-height: 1.7; max-width: 860px; }
+.la-note { font-size: .92rem; background: var(--gold-wash); border-radius: var(--radius-sm); padding: .8rem 1rem; margin-top: 1rem; max-width: 860px; }
+.la-list { margin: 0; padding-left: 1.15rem; display: grid; gap: .55rem; max-width: 860px; }
+.la-list li { font-size: .96rem; }
+.la-h3 { font-family: var(--font-serif); font-size: 1.12rem; margin: 2rem 0 .8rem; }
+
+.la-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; margin: 0 0 1rem; }
+.la-gallery figure { margin: 0; display: grid; gap: .45rem; align-content: start; }
+.la-gallery img { width: 100%; height: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); }
+.la-gallery figcaption { font-size: .84rem; color: var(--ink-soft); line-height: 1.5; }
+.la-gallery figcaption b { color: var(--ink); }
+.la-gallery .wide { grid-column: span 2; }
+@media (max-width: 520px) { .la-gallery .wide { grid-column: auto; } }
+.la-figure { margin: 0 0 1rem; max-width: 980px; display: grid; gap: .5rem; }
+.la-figure img, .la-figure video { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); }
+.la-figure figcaption { font-size: .86rem; color: var(--ink-soft); line-height: 1.6; }
+.la-video { max-width: 520px; }
+
+.la-audio { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: .9rem; margin: 0 0 1rem; }
+.la-audio figure { margin: 0; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); display: grid; gap: .45rem; }
+.la-audio figcaption { font-size: .88rem; line-height: 1.55; }
+.la-audio figcaption small { display: block; color: var(--ink-faint); font-size: .8rem; }
+.la-audio audio { width: 100%; }
+
+.la-tag { display: inline-block; font-size: .74rem; font-weight: 600; padding: .05rem .45rem; border-radius: 999px; background: var(--navy-wash); color: var(--navy); margin-left: .3rem; vertical-align: 1px; }
+.la-tag.web { background: var(--gold-wash); color: var(--gold); }
+
+.sd-details { max-width: 860px; margin-top: 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); padding: .7rem 1rem; }
+.sd-details summary { cursor: pointer; font-weight: 600; font-size: .94rem; }
+.sd-small { font-size: .85rem; color: var(--ink-soft); }
+.sd-transcript, .sd-script { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .3rem; font-size: .92rem; line-height: 1.65; }
+.sd-t { display: inline-block; min-width: 3.2rem; font-variant-numeric: tabular-nums; color: var(--ink-faint); font-size: .82rem; }
+.sd-script b { display: inline-block; min-width: 1.6rem; color: var(--navy); }
+.sd-text { white-space: pre-line; font-size: .95rem; line-height: 1.8; margin: .6rem 0 0; }
+.vd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; margin: 0 0 1rem; max-width: 980px; }
+.vd-grid figure { margin: 0; display: grid; gap: .45rem; align-content: start; }
+.vd-grid video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: contain; background: #111; border-radius: var(--radius-sm); border: 1px solid var(--line); }
+.vd-grid figcaption { font-size: .85rem; color: var(--ink-soft); line-height: 1.55; }
+.vd-grid figcaption b { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="index.html">박주현<small>전남대학교 문헌정보학과</small></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="메뉴 열기">☰</button>
+    <nav class="nav" id="nav">
+      <a href="about.html">소개</a>
+      <a href="research.html">연구</a>
+      <a href="courses.html">수업</a>
+      <a href="media.html">미디어</a>
+      <a href="gallery.html">결과물</a>
+      <a href="surveys.html">설문</a>
+      <a href="resources.html" aria-current="page">자료실</a>
+      <a href="bk21.html">BK21</a>
+      <a href="en.html" class="nav-en" lang="en" aria-label="English">EN</a>
+      <button class="theme-toggle" type="button"></button>
+    </nav>
+  </div>
+</header>
+
+
+<main>
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">RESOURCES</p>
+      <h1 style="font-family:var(--font-serif)">도서관 이용교육 1분 세로 영상: 자막과 화면 해설, 네 가지 도구 견주기</h1>
+      
+      <p style="max-width:58ch; font-size:1.05rem; color:var(--ink-soft)">책 찾기와 가짜 정보 가려내기를 다룬 도서관 이용교육 1분 세로 영상을 노트북 무료 도구로 만들고, 자막과 화면 해설로 접근성을 높인 기록입니다. 같은 대본을 캔바, 미리캔버스 무료판, 힉스필드로도 만들어 견주었습니다.</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="card lock-card" id="lock-card" data-page="resources-ai-video">
+        <p class="lock-card__badge">🔒 접근코드가 필요한 자료</p>
+        <p class="small" style="margin:.2rem 0 1rem; color:var(--ink-soft)">수업이나 연수에서 안내받은 자료실 접근코드를 넣으면 내용이 열립니다. 한 번 넣으면 이 브라우저가 기억합니다.</p>
+        <form id="lock-form" style="display:flex; gap:.5rem; max-width:26rem">
+          <label class="sr-only" for="lock-code">자료실 접근코드</label>
+          <input type="password" id="lock-code" autocomplete="off" placeholder="자료실 접근코드" required style="flex:1; min-width:0">
+          <button class="btn btn--sm" type="submit" style="flex:none">열기</button>
+        </form>
+        <p class="small" id="lock-msg" role="status" style="margin:.6rem 0 0; min-height:1.2em"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/layout.js"></script>
+<script src="assets/js/locked.js"></script>
+</body>
+</html>

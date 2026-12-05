@@ -58,7 +58,7 @@
   }
 
   const MIME = { pdf: 'application/pdf', mp4: 'video/mp4', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
-    webp: 'image/webp', json: 'application/json', html: 'text/html', js: 'text/javascript',
+    webp: 'image/webp', mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', vtt: 'text/vtt', json: 'application/json', html: 'text/html', js: 'text/javascript',
     pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
     docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
@@ -85,8 +85,15 @@
     return getFile(p).then((blob) => new Response(blob, { status: 200, headers: { 'Content-Type': blob.type } }));
   };
 
-  // 그림·영상: src 를 풀어 낸 blob 주소로 바꿉니다.
+  // 그림·영상·소리·자막: src(영상 표지는 poster)를 풀어 낸 blob 주소로 바꿉니다.
+  async function fixPoster(el) {
+    const p = lockedPath(el.getAttribute('data-lposter') || el.getAttribute('poster'));
+    if (!p) return;
+    el.removeAttribute('data-lposter');
+    try { el.setAttribute('poster', URL.createObjectURL(await getFile(p))); } catch (e) { /* 표지 없어도 재생은 됨 */ }
+  }
   async function fixMedia(el) {
+    if (el.tagName === 'VIDEO' && (el.hasAttribute('data-lposter') || el.hasAttribute('poster'))) fixPoster(el);
     const attr = el.hasAttribute('data-lsrc') ? 'data-lsrc' : 'src';
     const p = lockedPath(el.getAttribute(attr));
     if (!p) return;
@@ -94,12 +101,13 @@
     try {
       const url = URL.createObjectURL(await getFile(p));
       el.setAttribute('src', url);
-      const v = el.tagName === 'SOURCE' ? el.closest('video, audio') : null;
-      if (v) v.load();
+      const v = (el.tagName === 'SOURCE' || el.tagName === 'TRACK') ? el.closest('video, audio') : null;
+      if (v && el.tagName === 'SOURCE') v.load();
     } catch (e) { /* 그림 하나 못 풀어도 나머지는 보이게 */ }
   }
+  const MEDIA = 'img, source, video, audio, track';
   function scan(root) {
-    root.querySelectorAll('img[src], img[data-lsrc], source[src], source[data-lsrc], video[src], video[data-lsrc]').forEach(fixMedia);
+    root.querySelectorAll('img[src], img[data-lsrc], source[src], source[data-lsrc], video[src], video[data-lsrc], video[poster], video[data-lposter], audio[src], audio[data-lsrc], track[src], track[data-lsrc]').forEach(fixMedia);
   }
 
   // 링크: 누르면 풀어서 열거나 내려받습니다.
@@ -157,14 +165,16 @@
     }
     const body = JSON.parse(new TextDecoder().decode(plain));
     // 그림 주소는 넣기 전에 바꿔 둡니다(잠긴 경로를 헛되이 부르지 않게).
-    const html = body.main.replace(/(<(?:img|source|video)\b[^>]*?)\ssrc="([^"]+)"/g, (m, pre, src) =>
-      lockedPath(src) ? `${pre} data-lsrc="${src}"` : m);
+    const html = body.main.replace(/(<(?:img|source|video|audio|track)\b[^>]*?)\ssrc="([^"]+)"/g, (m, pre, src) =>
+      lockedPath(src) ? `${pre} data-lsrc="${src}"` : m)
+      .replace(/(<video\b[^>]*?)\sposter="([^"]+)"/g, (m, pre, src) =>
+        lockedPath(src) ? `${pre} data-lposter="${src}"` : m);
     const main = document.querySelector('main');
     main.innerHTML = html;
     scan(main);
     new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
       if (n.nodeType !== 1) return;
-      if (n.matches('img, source, video')) fixMedia(n);
+      if (n.matches(MEDIA)) fixMedia(n);
       scan(n);
     }))).observe(main, { childList: true, subtree: true });
     await runScripts(body.scripts || []);
