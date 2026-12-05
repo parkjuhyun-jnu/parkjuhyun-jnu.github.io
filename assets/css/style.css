@@ -1211,3 +1211,9 @@ textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
 .lock-card { max-width: 40rem; }
 .lock-card__badge { margin: 0; font-weight: 700; color: var(--ink); }
 .res-lock { font-size: .78rem; color: var(--ink-soft); margin-left: .35rem; }
+/* 자료실 매체 탭과 카드의 매체 표시 */
+.res-media-tabs { margin-bottom: 1rem; }
+.res-count { font-weight: 500; opacity: .7; margin-left: .15rem; }
+.res-media-list { display: flex; flex-wrap: wrap; gap: .3rem; margin: .1rem 0 .35rem; }
+.res-media { font-size: .74rem; font-weight: 600; padding: .05rem .5rem; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-soft); }
+.res-media--main { background: var(--navy-wash); border-color: transparent; color: var(--navy); }

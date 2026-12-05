@@ -43,14 +43,17 @@
         <a href="booklists.html">권장도서목록</a>
       </nav>
       <p style="max-width:58ch; font-size:1.05rem; color:var(--ink-soft)">
-        문헌정보학 교육과 학과 운영에 참고할 분석 자료를 모아 둡니다.
-        새 자료가 위에 옵니다. 목록은 누구나 볼 수 있고, 자료 내용은 안내받은 자료실 접근코드를 넣어야 열립니다.
+        문헌정보학 교육과 학과 운영에 참고할 분석 자료와 AI로 매체를 만들어 본 기록을 모아 둡니다.
+        아래에서 매체 종류를 고르면 그 매체를 다룬 자료만 보입니다. 새 자료가 위에 옵니다.
+        목록은 누구나 볼 수 있고, 자료 내용은 안내받은 자료실 접근코드를 넣어야 열립니다.
       </p>
     </div>
   </section>
 
   <section class="section" style="padding-top:0">
     <div class="wrap">
+      <div class="pub-toolbar res-media-tabs" id="res-media" role="group" aria-label="매체 종류로 보기"></div>
+      <p class="small muted" id="res-media-note" style="margin:-.6rem 0 1.2rem" aria-live="polite"></p>
       <div class="grid grid-2" id="res-list"><p class="muted">불러오는 중…</p></div>
     </div>
   </section>
@@ -82,24 +85,63 @@
     return m ? `${+m[1]}. ${+m[2]}. ${+m[3]}.` : '';
   };
 
+  // 매체 탭: 수업(AI독서리터러시) 단원 이름과 같게 둡니다. 자료의 media 첫째가 대표 매체입니다.
+  const MEDIA = ['글과 문서', '이미지', '소리', '영상', '게임', '웹과 앱', '공통', '독서 자료'];
+  const listEl = document.getElementById('res-list');
+  const tabsEl = document.getElementById('res-media');
+  const noteEl = document.getElementById('res-media-note');
+  let all = [];
+
   fetch('data/resources.json')
     .then((r) => r.json())
     .then((data) => {
-      const list = (data.resources || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      document.getElementById('res-list').innerHTML = list.length
-        ? list.map(card).join('')
-        : '<p class="muted">아직 올린 자료가 없습니다.</p>';
+      all = (data.resources || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      drawTabs();
+      show(fromHash());
+      window.addEventListener('hashchange', () => show(fromHash()));
     })
     .catch(() => {
-      document.getElementById('res-list').innerHTML = '<p class="muted">자료 목록을 불러오지 못했습니다.</p>';
+      listEl.innerHTML = '<p class="muted">자료 목록을 불러오지 못했습니다.</p>';
     });
+
+  function fromHash() {
+    const h = decodeURIComponent(location.hash.slice(1));
+    return MEDIA.includes(h) ? h : 'all';
+  }
+
+  function drawTabs() {
+    const count = (m) => all.filter((r) => (r.media || []).includes(m)).length;
+    const chips = [['all', '전체', all.length]].concat(MEDIA.map((m) => [m, m, count(m)]));
+    tabsEl.innerHTML = chips.map(([key, label, n]) =>
+      `<button type="button" class="chip" data-media="${esc(key)}" aria-pressed="false">${esc(label)} <span class="res-count">${n}</span></button>`
+    ).join('');
+    tabsEl.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-media]');
+      if (!b) return;
+      const key = b.dataset.media;
+      history.replaceState(null, '', key === 'all' ? location.pathname : '#' + encodeURIComponent(key));
+      show(key);
+    });
+  }
+
+  function show(key) {
+    tabsEl.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.media === key)));
+    const list = key === 'all' ? all : all.filter((r) => (r.media || []).includes(key));
+    noteEl.textContent = key === 'all' ? '' : `${key}: 자료 ${list.length}건. 여러 매체를 함께 다룬 자료도 들어 있습니다.`;
+    listEl.innerHTML = list.length
+      ? list.map(card).join('')
+      : '<p class="muted">이 갈래에는 아직 자료가 없습니다.</p>';
+  }
 
   function card(r) {
     const outside = /^https?:/.test(r.url || '');
+    const media = (r.media || []).map((m, i) =>
+      `<span class="res-media${i === 0 ? ' res-media--main' : ''}">${esc(m)}</span>`).join('');
     return `
     <article class="card course-card">
       <span class="course-card__term">${esc(r.category || '자료')}${r.locked === false ? '' : '<span class="res-lock">🔒 접근코드 필요</span>'}</span>
       <h3 class="course-card__title">${esc(r.title)}</h3>
+      ${media ? `<p class="res-media-list" aria-label="다루는 매체">${media}</p>` : ''}
       <p class="small muted" style="margin:0">${esc(fmtDate(r.date))}</p>
       <p class="small" style="margin:.4rem 0 0; color:var(--ink-soft)">${esc(r.summary || '')}</p>
       <div class="course-card__links">
