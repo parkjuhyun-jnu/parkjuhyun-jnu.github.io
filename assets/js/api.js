@@ -863,6 +863,49 @@ const API = (() => {
     if (error) throw error;
   }
 
+  /* ---------- 수업 자료 페이지의 '이해가 안 돼요' 의견 (supabase/7-page-feedback.sql) ---------- */
+
+  /** 의견 보내기. 의견은 관리자만 읽습니다. */
+  async function submitFeedback({ page, section, sectionTitle, question, understood, name }) {
+    if (MODE === 'demo') throw new Error('데모 모드에서는 보낼 수 없습니다.');
+    const supa = await getClient();
+    const { error } = await supa.rpc('submit_page_feedback', {
+      p_page: page, p_section: section || null, p_section_title: sectionTitle || null,
+      p_question: question, p_understood: understood || null, p_name: name || null,
+    });
+    if (error) {
+      if (notSetUp(error)) throw new Error('아직 의견 받기가 켜지지 않았습니다. 담당 교수에게 직접 말씀해 주세요.');
+      throw new Error(error.message || String(error));
+    }
+  }
+
+  /** (관리자) 의견 목록 */
+  async function listFeedback() {
+    const supa = await getClient();
+    const { data, error } = await supa.from('page_feedback')
+      .select('id, page, section, section_title, question, understood, name, status, memo, created_at')
+      .order('created_at', { ascending: false });
+    if (error) {
+      if (notSetUp(error)) { const e = new Error('서버 설정 전'); e.notSetUp = true; throw e; }
+      throw error;
+    }
+    return data || [];
+  }
+
+  /** (관리자) 상태·메모 바꾸기 */
+  async function updateFeedback(id, patch) {
+    const supa = await getClient();
+    const { error } = await supa.from('page_feedback').update(patch).eq('id', id);
+    if (error) throw error;
+  }
+
+  /** (관리자) 의견 지우기 */
+  async function deleteFeedback(id) {
+    const supa = await getClient();
+    const { error } = await supa.from('page_feedback').delete().eq('id', id);
+    if (error) throw error;
+  }
+
   /* ---------- 사이트 설정 (관리자가 켜고 끄는 값) ---------- */
 
   /** 읽기는 settings.js 의 readSetting() 이 맡습니다. 여기서는 저장만 합니다. */
@@ -892,6 +935,7 @@ const API = (() => {
     listMaterials, openMaterial,
     listMaterialGroups, createMaterialGroup, setGroupCode, setGroupOpen,
     listMaterialsAdmin, createMaterial, removeMaterial,
+    submitFeedback, listFeedback, updateFeedback, deleteFeedback,
     reviewInfo, unlockStudent, myStudent, rateSubmission, myRatings,
     getReviewSettings, setReviewSettings, listStudents, addStudents, resetStudentCode,
     deleteStudent, ratingResults, linkSubmission, deleteRating,

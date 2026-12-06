@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<records xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <record>
+    <dc:identifier>PL-BK-001</dc:identifier>
+    <dc:title>기소영의 친구들</dc:title>
+    <dc:creator>정은주</dc:creator>
+    <dc:contributor>해랑</dc:contributor>
+    <dc:publisher>사계절</dc:publisher>
+    <dc:date>2022</dc:date>
+    <dc:type>단행본</dc:type>
+    <dc:format>152쪽</dc:format>
+    <dc:language>kor</dc:language>
+    <dc:subject>한국 동화</dc:subject>
+    <dc:subject>우정</dc:subject>
+    <dc:subject>KDC 813.8</dc:subject>
+    <dc:description>(사)어린이도서연구회 추천 도서(11세부터)</dc:description>
+  </record>
+  <record>
+    <dc:identifier>PL-BK-002</dc:identifier>
+    <dc:title>100만 번 산 고양이</dc:title>
+    <dc:creator>사노 요코</dc:creator>
+    <dc:contributor>사노 요코</dc:contributor>
+    <dc:contributor>김난주</dc:contributor>
+    <dc:publisher>비룡소</dc:publisher>
+    <dc:date>2002</dc:date>
+    <dc:type>단행본</dc:type>
+    <dc:format>31쪽</dc:format>
+    <dc:language>kor</dc:language>
+    <dc:subject>그림책</dc:subject>
+    <dc:subject>일본 그림책</dc:subject>
+    <dc:subject>KDC 833.8</dc:subject>
+    <dc:description>원작은 일본어 그림책</dc:description>
+  </record>
+  <record>
+    <dc:identifier>PL-MF-001</dc:identifier>
+    <dc:title>한빛일보</dc:title>
+    <dc:contributor>한빛시립도서관</dc:contributor>
+    <dc:publisher>한빛일보사</dc:publisher>
+    <dc:date>1960</dc:date>
+    <dc:type>마이크로자료</dc:type>
+    <dc:format>1릴, 35mm</dc:format>
+    <dc:language>kor</dc:language>
+    <dc:subject>한빛시</dc:subject>
+    <dc:subject>신문</dc:subject>
+    <dc:subject>KDC 071.1</dc:subject>
+    <dc:description>가상 자료. 원본 신문을 마이크로필름으로 찍은 것</dc:description>
+    <dc:source>한빛일보 1960.1.1–1960.6.30</dc:source>
+  </record>
+  <record>
+    <dc:identifier>PL-MF-002</dc:identifier>
+    <dc:title>한빛군 행정 문서철 : 1950년대</dc:title>
+    <dc:contributor>한빛시립도서관</dc:contributor>
+    <dc:publisher>한빛군청</dc:publisher>
+    <dc:date>1958</dc:date>
+    <dc:type>마이크로자료</dc:type>
+    <dc:format>24매, 105x148mm</dc:format>
+    <dc:language>kor</dc:language>
+    <dc:subject>한빛시</dc:subject>
+    <dc:subject>행정 기록</dc:subject>
+    <dc:subject>KDC 359.1</dc:subject>
+    <dc:description>가상 자료. 원본은 시 기록관 소장</dc:description>
+    <dc:source>한빛군청 행정 문서철 1955–1959</dc:source>
+  </record>
+  <record>
+    <dc:identifier>PL-MP-001</dc:identifier>
+    <dc:title>한빛시 관광 안내도</dc:title>
+    <dc:contributor>한빛시청 관광과</dc:contributor>
+    <dc:publisher>한빛시청</dc:publisher>
+    <dc:date>2025</dc:date>
+    <dc:type>지도자료</dc:type>
+    <dc:format>지도 1매, 60x84cm</dc:format>
+    <dc:language>kor</dc:language>
+    <dc:subject>한빛시</dc:subject>
+    <dc:subject>관광</dc:subject>
+    <dc:subject>KDC 981.1</dc:subject>
+    <dc:description>가상 자료</dc:description>
+    <dc:coverage>한빛시 시가지</dc:coverage>
+  </record>
+  <record>
+    <dc:identifier>PL-MP-002</dc:identifier>
+    <dc:title>한빛시 주변 지형도</dc:title>
+    <dc:contributor>한빛지리정보원</dc:contributor>
+    <dc:publisher>한빛지리정보원</dc:publisher>
+    <dc:date>2019</dc:date>
+    <dc:type>지도자료</dc:type>
+    <dc:format>지도 1매, 46x58cm</dc:format>
+    <dc:language>kor</dc:language>
+    <dc:subject>한빛시</dc:subject>
+    <dc:subject>지형</dc:subject>
+    <dc:subject>KDC 981.1</dc:subject>
+    <dc:description>가상 자료. 등고선 지형도</dc:description>
+    <dc:coverage>한빛시와 주변</dc:coverage>
+  </record>
+  <record>
+    <dc:identifier>PL-SE-001</dc:identifier>
+    <dc:title>계간 한빛문학</dc:title>
+    <dc:creator>한빛문학회</dc:creator>
+    <dc:publisher>한빛문학회</dc:publisher>
+    <dc:date>2026</dc:date>
+    <dc:type>연속간행자료</dc:type>
+    <dc:format>1책(180쪽), 23cm</dc:format>
+    <dc:language>kor</dc:language>
+    <dc:subject>한국 문학</dc:subject>
+    <dc:subject>한빛시</dc:subject>
+    <dc:subject>KDC 810.5</dc:subject>
+    <dc:description>가상 자료. 2026년 겨울호를 기술</dc:description>
+  </record>
+  <record>
+    <dc:identifier>PL-SE-002</dc:identifier>
+    <dc:title>한빛시 소식 : 시민과 함께 만드는 시정 소식지</dc:title>
+    <dc:publisher>한빛시청</dc:publisher>
+    <dc:date>2026</dc:date>
+    <dc:type>연속간행자료</dc:type>
+    <dc:format>1책(24쪽), 26cm</dc:format>
+    <dc:language>kor</dc:language>
+    <dc:subject>한빛시</dc:subject>
+    <dc:subject>시정 소식</dc:subject>
+    <dc:subject>KDC 350.5</dc:subject>
+    <dc:description>가상 자료. 2026년 12월호를 기술</dc:description>
+  </record>
+  <record>
+    <dc:identifier>PL-VM-001</dc:identifier>
+    <dc:title>한빛시 사람들 : 골목에서 만난 이웃 이야기</dc:title>
+    <dc:contributor>한빛시청</dc:contributor>
+    <dc:publisher>한빛시청</dc:publisher>
+    <dc:date>2024</dc:date>
+    <dc:type>영상자료</dc:type>
+    <dc:format>비디오디스크 1매(52분), 12cm</dc:format>
+    <dc:language>kor</dc:language>
+    <dc:subject>한빛시</dc:subject>
+    <dc:subject>지역 공동체</dc:subject>
+    <dc:subject>KDC 688.6</dc:subject>
+    <dc:description>가상 자료. 다큐멘터리</dc:description>
+  </record>
+  <record>
+    <dc:identifier>PL-VM-002</dc:identifier>
+    <dc:title>책 읽는 마을</dc:title>
+    <dc:creator>김하늘</dc:creator>
+    <dc:contributor>하늘필름</dc:contributor>
+    <dc:publisher>하늘필름</dc:publisher>
+    <dc:date>2023</dc:date>
+    <dc:type>영상자료</dc:type>
+    <dc:format>비디오디스크 1매(88분), 12cm</dc:format>
+    <dc:language>kor</dc:language>
+    <dc:subject>독서</dc:subject>
+    <dc:subject>지역 공동체</dc:subject>
+    <dc:subject>KDC 688.4</dc:subject>
+    <dc:description>가상 자료. 극영화</dc:description>
+  </record>
+</records>

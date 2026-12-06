@@ -274,6 +274,15 @@ SQL Editor 에 `supabase/6-submission-pack.sql` 을 붙여 넣고 한 번 실행
   (수업 공개 → 코드를 넣은 사람, 모두 공개 → 누구나, 관리자는 언제나).
 - 관리 화면 제출물 CSV 에 '실연 꾸러미' 칸, 동료평가 결과 표에 📦 표시가 붙습니다.
 
+### 4-10. 과제 페이지 '이해가 안 돼요' 의견 (2026. 12. 6. 추가)
+
+SQL Editor 에 `supabase/7-page-feedback.sql` 을 붙여 넣고 한 번 실행합니다(결과 두 칸이 모두 `true`).
+기말 과제 안내와 SQL 따라하기의 절 제목마다 **이해가 안 돼요** 단추가 붙고, 페이지 맨 아래에도 칸이 있습니다.
+의견은 관리자만 읽습니다. `/admin.html` → **과제 페이지 의견** 에서 상태(새 의견·답함·반영함·보류)와 메모를 적고,
+**새 의견 모두 복사**(이름은 빠짐)로 Claude에게 붙여 넣어 고칠 문장과 답 초안을 받습니다. 답은 교수가 고른 것만
+그 절 아래 '질문과 답'(`<dl class="qa">`)과 페이지 위 '고친 내용'(`<div class="changes">`)에 이름 없이 싣습니다.
+다른 페이지에 붙이려면 config.js, api.js 다음에 `assets/js/page-feedback.js` 를 넣습니다.
+
 ---
 
 ## 5. 방학 중 잠김 막기
@@ -359,6 +368,7 @@ tools/import-timetable.py 강의시간표 PDF → 강의 이력
 supabase/schema.sql    데이터베이스 설계 (한 번 실행)
 supabase/5-peer-review.sql 동료평가 추가분 (이미 쓰던 DB에 한 번 실행)
 supabase/6-submission-pack.sql 실연 꾸러미 덧붙이기 추가분 (한 번 실행)
+supabase/7-page-feedback.sql 과제 페이지 의견 받기 (한 번 실행)
 ```
 
 ## 운영 원칙 — 멈춘 것처럼 보이지 않게

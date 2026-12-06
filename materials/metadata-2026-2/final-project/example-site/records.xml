@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<records library="한빛시립도서관(가상)">
+  <record id="PL-BK-001" type="단행본">
+    <title>기소영의 친구들</title>
+    <responsibility>정은주 글 ; 해랑 그림</responsibility>
+    <publication>
+      <place>파주</place>
+      <publisher>사계절</publisher>
+      <year>2022</year>
+    </publication>
+    <extent>152쪽</extent>
+    <language>kor</language>
+    <audience>아동</audience>
+    <kdc>813.8</kdc>
+    <note>(사)어린이도서연구회 추천 도서(11세부터)</note>
+    <agents>
+      <agent role="지은이">정은주</agent>
+      <agent role="그린이">해랑</agent>
+    </agents>
+    <subjects>
+      <subject>우정</subject>
+      <subject>한국 동화</subject>
+    </subjects>
+    <typeSpecific>
+      <pages>152</pages>
+      <illustrations>있음</illustrations>
+    </typeSpecific>
+    <holdings>
+      <holding regNo="HB0000101" callNo="아 813.8-정" room="어린이자료실" status="대출중"/>
+      <holding regNo="HB0000102" callNo="아 813.8-정 c.2" room="어린이자료실" status="대출가능"/>
+    </holdings>
+  </record>
+  <record id="PL-BK-002" type="단행본">
+    <title>100만 번 산 고양이</title>
+    <responsibility>사노 요코 글, 그림 ; 김난주 옮김</responsibility>
+    <publication>
+      <place>서울</place>
+      <publisher>비룡소</publisher>
+      <year>2002</year>
+    </publication>
+    <extent>31쪽</extent>
+    <language>kor</language>
+    <audience>아동</audience>
+    <kdc>833.8</kdc>
+    <note>원작은 일본어 그림책</note>
+    <agents>
+      <agent role="지은이">사노 요코</agent>
+      <agent role="그린이">사노 요코</agent>
+      <agent role="옮긴이">김난주</agent>
+    </agents>
+    <subjects>
+      <subject>그림책</subject>
+      <subject>일본 그림책</subject>
+    </subjects>
+    <typeSpecific>
+      <pages>31</pages>
+      <illustrations>있음</illustrations>
+    </typeSpecific>
+    <holdings>
+      <holding regNo="HB0000103" callNo="아 833.8-사" room="어린이자료실" status="대출가능"/>
+    </holdings>
+  </record>
+  <record id="PL-MF-001" type="마이크로자료">
+    <title>한빛일보</title>
+    <publication>
+      <place>한빛시</place>
+      <publisher>한빛일보사</publisher>
+      <year>1960</year>
+    </publication>
+    <extent>1릴</extent>
+    <dimensions>35mm</dimensions>
+    <language>kor</language>
+    <audience>일반</audience>
+    <kdc>071.1</kdc>
+    <note>가상 자료. 원본 신문을 마이크로필름으로 찍은 것</note>
+    <agents>
+      <agent role="발행">한빛일보사</agent>
+      <agent role="제작">한빛시립도서관</agent>
+    </agents>
+    <subjects>
+      <subject>신문</subject>
+      <subject>한빛시</subject>
+    </subjects>
+    <typeSpecific>
+      <form>릴</form>
+      <polarity>음화</polarity>
+      <original>한빛일보 1960.1.1–1960.6.30</original>
+    </typeSpecific>
+    <holdings>
+      <holding regNo="HB0000301" callNo="MF 071.1-한빛 1960" room="지역자료실" status="열람만"/>
+    </holdings>
+  </record>
+  <record id="PL-MF-002" type="마이크로자료">
+    <title>한빛군 행정 문서철</title>
+    <subtitle>1950년대</subtitle>
+    <responsibility>한빛군청</responsibility>
+    <publication>
+      <place>한빛군</place>
+      <publisher>한빛군청</publisher>
+      <year>1958</year>
+    </publication>
+    <extent>24매</extent>
+    <dimensions>105x148mm</dimensions>
+    <language>kor</language>
+    <audience>일반</audience>
+    <kdc>359.1</kdc>
+    <note>가상 자료. 원본은 시 기록관 소장</note>
+    <agents>
+      <agent role="발행">한빛군청</agent>
+      <agent role="제작">한빛시립도서관</agent>
+    </agents>
+    <subjects>
+      <subject>한빛시</subject>
+      <subject>행정 기록</subject>
+    </subjects>
+    <typeSpecific>
+      <form>피시</form>
+      <polarity>양화</polarity>
+      <original>한빛군청 행정 문서철 1955–1959</original>
+    </typeSpecific>
+    <holdings>
+      <holding regNo="HB0000302" callNo="MF 359.1-한빛" room="지역자료실" status="보존"/>
+    </holdings>
+  </record>
+  <record id="PL-MP-001" type="지도자료">
+    <title>한빛시 관광 안내도</title>
+    <responsibility>한빛시청 관광과</responsibility>
+    <edition>2025년판</edition>
+    <publication>
+      <place>한빛시</place>
+      <publisher>한빛시청</publisher>
+      <year>2025</year>
+    </publication>
+    <extent>지도 1매</extent>
+    <dimensions>60x84cm</dimensions>
+    <language>kor</language>
+    <audience>일반</audience>
+    <kdc>981.1</kdc>
+    <note>가상 자료</note>
+    <agents>
+      <agent role="제작">한빛시청 관광과</agent>
+    </agents>
+    <subjects>
+      <subject>관광</subject>
+      <subject>한빛시</subject>
+    </subjects>
+    <typeSpecific>
+      <scale>1:20,000</scale>
+      <scaleDenominator>20000</scaleDenominator>
+      <area>한빛시 시가지</area>
+    </typeSpecific>
+    <holdings>
+      <holding regNo="HB0000401" callNo="지 981.1-한빛" room="지역자료실" status="대출가능"/>
+    </holdings>
+  </record>
+  <record id="PL-MP-002" type="지도자료">
+    <title>한빛시 주변 지형도</title>
+    <responsibility>한빛지리정보원</responsibility>
+    <publication>
+      <place>한빛시</place>
+      <publisher>한빛지리정보원</publisher>
+      <year>2019</year>
+    </publication>
+    <extent>지도 1매</extent>
+    <dimensions>46x58cm</dimensions>
+    <language>kor</language>
+    <audience>일반</audience>
+    <kdc>981.1</kdc>
+    <note>가상 자료. 등고선 지형도</note>
+    <agents>
+      <agent role="제작">한빛지리정보원</agent>
+    </agents>
+    <subjects>
+      <subject>지형</subject>
+      <subject>한빛시</subject>
+    </subjects>
+    <typeSpecific>
+      <scale>1:50,000</scale>
+      <scaleDenominator>50000</scaleDenominator>
+      <projection>횡축 메르카토르 도법</projection>
+      <area>한빛시와 주변</area>
+    </typeSpecific>
+    <holdings>
+      <holding regNo="HB0000402" callNo="지 981.1-한빛 지형" room="지역자료실" status="열람만"/>
+    </holdings>
+  </record>
+  <record id="PL-SE-001" type="연속간행자료">
+    <title>계간 한빛문학</title>
+    <responsibility>한빛문학회 엮음</responsibility>
+    <publication>
+      <place>한빛시</place>
+      <publisher>한빛문학회</publisher>
+      <year>2026</year>
+    </publication>
+    <extent>1책(180쪽)</extent>
+    <dimensions>23cm</dimensions>
+    <language>kor</language>
+    <audience>일반</audience>
+    <kdc>810.5</kdc>
+    <note>가상 자료. 2026년 겨울호를 기술</note>
+    <agents>
+      <agent role="엮은이">한빛문학회</agent>
+    </agents>
+    <subjects>
+      <subject>한국 문학</subject>
+      <subject>한빛시</subject>
+    </subjects>
+    <typeSpecific>
+      <frequency>계간</frequency>
+      <issue>2026년 겨울호(통권 48호)</issue>
+      <firstYear>2014</firstYear>
+    </typeSpecific>
+    <holdings>
+      <holding regNo="HB0000201" callNo="810.5-한빛" room="연속간행물실" status="열람만"/>
+    </holdings>
+  </record>
+  <record id="PL-SE-002" type="연속간행자료">
+    <title>한빛시 소식</title>
+    <subtitle>시민과 함께 만드는 시정 소식지</subtitle>
+    <responsibility>한빛시청</responsibility>
+    <publication>
+      <place>한빛시</place>
+      <publisher>한빛시청</publisher>
+      <year>2026</year>
+    </publication>
+    <extent>1책(24쪽)</extent>
+    <dimensions>26cm</dimensions>
+    <language>kor</language>
+    <audience>일반</audience>
+    <kdc>350.5</kdc>
+    <note>가상 자료. 2026년 12월호를 기술</note>
+    <agents>
+      <agent role="발행">한빛시청</agent>
+    </agents>
+    <subjects>
+      <subject>시정 소식</subject>
+      <subject>한빛시</subject>
+    </subjects>
+    <typeSpecific>
+      <frequency>월간</frequency>
+      <issue>2026년 12월호(통권 312호)</issue>
+      <firstYear>2001</firstYear>
+    </typeSpecific>
+    <holdings>
+      <holding regNo="HB0000202" callNo="지 350.5-한빛" room="지역자료실" status="대출가능"/>
+    </holdings>
+  </record>
+  <record id="PL-VM-001" type="영상자료">
+    <title>한빛시 사람들</title>
+    <subtitle>골목에서 만난 이웃 이야기</subtitle>
+    <responsibility>한빛시청 제작</responsibility>
+    <publication>
+      <place>한빛시</place>
+      <publisher>한빛시청</publisher>
+      <year>2024</year>
+    </publication>
+    <extent>비디오디스크 1매(52분)</extent>
+    <dimensions>12cm</dimensions>
+    <language>kor</language>
+    <audience>일반</audience>
+    <kdc>688.6</kdc>
+    <note>가상 자료. 다큐멘터리</note>
+    <agents>
+      <agent role="제작">한빛시청</agent>
+    </agents>
+    <subjects>
+      <subject>지역 공동체</subject>
+      <subject>한빛시</subject>
+    </subjects>
+    <typeSpecific>
+      <minutes>52</minutes>
+      <medium>DVD</medium>
+      <rating>전체</rating>
+      <captions>한국어</captions>
+    </typeSpecific>
+    <holdings>
+      <holding regNo="HB0000501" callNo="DVD 688.6-한빛" room="멀티미디어실" status="대출가능"/>
+    </holdings>
+  </record>
+  <record id="PL-VM-002" type="영상자료">
+    <title>책 읽는 마을</title>
+    <responsibility>김하늘 감독</responsibility>
+    <publication>
+      <place>서울</place>
+      <publisher>하늘필름</publisher>
+      <year>2023</year>
+    </publication>
+    <extent>비디오디스크 1매(88분)</extent>
+    <dimensions>12cm</dimensions>
+    <language>kor</language>
+    <audience>청소년</audience>
+    <kdc>688.4</kdc>
+    <note>가상 자료. 극영화</note>
+    <agents>
+      <agent role="감독">김하늘</agent>
+      <agent role="제작">하늘필름</agent>
+    </agents>
+    <subjects>
+      <subject>독서</subject>
+      <subject>지역 공동체</subject>
+    </subjects>
+    <typeSpecific>
+      <minutes>88</minutes>
+      <medium>DVD</medium>
+      <rating>12세</rating>
+      <captions>한국어, 영어</captions>
+    </typeSpecific>
+    <holdings>
+      <holding regNo="HB0000502" callNo="DVD 688.4-김" room="멀티미디어실" status="대출중"/>
+    </holdings>
+  </record>
+</records>

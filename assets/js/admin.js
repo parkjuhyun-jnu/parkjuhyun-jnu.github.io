@@ -77,6 +77,7 @@
     ActivitiesEditor.init();
     MaterialsAdmin.init();
     ReviewAdmin.init();
+    FeedbackAdmin.init();
     load();
   }
 
