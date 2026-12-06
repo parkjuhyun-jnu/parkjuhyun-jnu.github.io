@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 이 페이지는 하위 폴더에 있지만 메뉴·꼬리말·CSS가 사이트 맨 위 기준 주소를 쓰므로 base를 맨 위로 둔다 -->
+<base href="../../../">
+<title>기말 과제: 현상을 메타데이터로 기록하기 | 박주현</title>
+<meta name="description" content="메타데이터와아카이빙연구 기말 과제. 주변 현상을 관찰해 메타데이터를 설계하고, 서로 다른 유형의 자료 10건 이상을 수업 서버의 DB, 아카이브, 홈페이지에 기록합니다. 평가 기준표 포함.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f3a5f'/%3E%3Cpath d='M9 8h6.2c.9 0 1.8.7 1.8 1.7V24c0-.9-.8-1.6-1.8-1.6H9z' fill='%23fbfaf6'/%3E%3Cpath d='M23 8h-6.2c-.9 0-1.8.7-1.8 1.7V24c0-.9.8-1.6 1.8-1.6H23z' fill='%23a8742f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  .answer { background: var(--gold-wash); border-radius: var(--radius-sm); padding: .9rem 1.1rem; max-width: 68ch; font-size: 1.05rem; line-height: 1.8; margin: 1rem 0; }
+  .prose { max-width: 70ch; font-size: .98rem; line-height: 1.8; color: var(--ink-soft); }
+  .prose b, .list b { color: var(--ink); }
+  h2.part { font-size: 1.3rem; margin: 2.4rem 0 .5rem; font-family: var(--font-serif); scroll-margin-top: 90px; }
+  h3.sub { font-size: 1.05rem; margin: 1.5rem 0 .4rem; scroll-margin-top: 90px; }
+  code { font-family: ui-monospace, Consolas, "D2Coding", monospace; font-size: .88em; overflow-wrap: anywhere; }
+  .wrapt { overflow-x: auto; margin: .7rem 0; max-width: 62rem; }
+  table.cmp { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: .9rem; line-height: 1.6; }
+  table.cmp th, table.cmp td { border: 1px solid var(--line); padding: .45rem .6rem; text-align: left; vertical-align: top; }
+  table.cmp thead th { background: var(--line-soft); }
+  table.cmp tbody th { font-weight: 600; background: var(--surface); }
+  table.cmp td.n, table.cmp th.n { text-align: right; white-space: nowrap; }
+  table.cmp tfoot td { font-weight: 700; background: var(--line-soft); }
+  .dates { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); max-width: 62rem; margin: 1rem 0; }
+  .date { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1rem; box-shadow: var(--shadow); }
+  .date b { display: block; font-size: 1.15rem; color: var(--navy); font-family: var(--font-serif); }
+  .date span { font-size: .9rem; color: var(--ink-soft); line-height: 1.6; display: block; margin-top: .25rem; }
+  .flow { list-style: none; margin: .8rem 0; padding: 0; max-width: 62rem; counter-reset: step; }
+  .flow > li { position: relative; padding: .85rem 1rem .85rem 3.3rem; margin: .6rem 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .flow > li::before { counter-increment: step; content: counter(step); position: absolute; left: 1rem; top: .85rem; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--navy); color: var(--paper); font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
+  .flow h3 { margin: 0 0 .2rem; font-size: 1.05rem; scroll-margin-top: 90px; }
+  .flow .where { display: inline-block; font-size: .78rem; font-weight: 700; color: var(--gold); margin-left: .3rem; }
+  .flow p, .flow li li { font-size: .93rem; line-height: 1.7; color: var(--ink-soft); }
+  .flow p { margin: .25rem 0; }
+  .flow ul { margin: .3rem 0 .2rem; padding-left: 1.2rem; }
+  .flow .out { font-size: .88rem; color: var(--ink); background: var(--navy-wash); border-radius: var(--radius-sm); padding: .4rem .65rem; margin-top: .45rem; }
+  .flow .must { color: var(--danger); font-weight: 700; font-size: .78rem; }
+  .flow .plus { color: var(--ok); font-weight: 700; font-size: .78rem; }
+  .list { max-width: 70ch; font-size: .95rem; line-height: 1.8; color: var(--ink-soft); padding-left: 1.2rem; }
+  pre.code { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .8rem 1rem; overflow-x: auto; font-size: .84rem; line-height: 1.6; max-width: 62rem; }
+  .check { list-style: none; padding: 0; max-width: 62rem; }
+  .check li { padding: .4rem 0 .4rem 1.8rem; position: relative; border-bottom: 1px solid var(--line-soft); font-size: .94rem; line-height: 1.65; }
+  .check li::before { content: "☐"; position: absolute; left: .2rem; top: .35rem; color: var(--navy); font-size: 1.05rem; }
+  .toc { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin: 1rem 0 .3rem; }
+  .toc a { font-size: .86rem; padding: .14rem .65rem; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+  .note { font-size: .88rem; color: var(--ink-faint); max-width: 70ch; line-height: 1.7; }
+  @media print {
+    .site-header, #site-footer, .toc, .noprint { display: none !important; }
+    .flow > li, .date { box-shadow: none; break-inside: avoid; }
+    table.cmp { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="index.html">박주현<small>전남대학교 문헌정보학과</small></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="메뉴 열기">☰</button>
+    <nav class="nav" id="nav">
+      <a href="about.html">소개</a>
+      <a href="research.html">연구</a>
+      <a href="courses.html" aria-current="page">수업</a>
+      <a href="media.html">미디어</a>
+      <a href="gallery.html">결과물</a>
+      <a href="surveys.html">설문</a>
+      <a href="resources.html">자료실</a>
+      <a href="bk21.html">BK21</a>
+      <a href="en.html" class="nav-en" lang="en" aria-label="English">EN</a>
+      <button class="theme-toggle" type="button"></button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="section">
+    <div class="wrap">
+      <p class="small"><a href="materials/metadata-2026-2/">← 메타데이터와아카이빙연구 수업 자료</a></p>
+      <span class="course-card__term">2026학년도 2학기 · 기말 과제</span>
+      <h1 style="font-family:var(--font-serif); margin-top:.3rem">주변의 현상을 메타데이터로 기록하고 서비스하기</h1>
+
+      <div class="answer">
+        주변에서 관찰한 <b>현상</b>을 하나 정하고, 그 현상을 저장하고 관리할 <b>메타데이터를 직접 설계</b>합니다.
+        그다음 그 현상을 보여 주는 <b>서로 다른 유형의 실제 자료</b>(도서, 박물·실물, 기록물, 사진·영상 등)를
+        <b>레코드 10건 이상</b>으로 기술해, 수업 서버의 <b>내 DB</b>, <b>우리 반 아카이브</b>, <b>내 홈페이지</b>에 저장하고 공개합니다.
+      </div>
+
+      <div class="dates">
+        <div class="date"><b>12월 14일(월) 23:59까지</b><span>결과물(홈페이지 주소와 보고서)과 발표자료를 <a href="upload.html?course=metadata-2026-2">결과물 갤러리</a>에 제출</span></div>
+        <div class="date"><b>12월 17일(목) 줌 발표</b><span>한 사람 발표 10분, 질의응답 5분. 시각과 줌 주소, 발표 순서는 따로 알립니다.</span></div>
+        <div class="date"><b>수업 서버</b><span>학생 실습실 <a href="http://1.201.120.29:8080/lab/" target="_blank" rel="noopener">1.201.120.29:8080/lab/</a><br>내 홈페이지 <code>1.201.120.29:8080/u/아이디/</code></span></div>
+      </div>
+
+      <nav class="toc noprint" aria-label="이 페이지 차례">
+        <a href="materials/metadata-2026-2/final-project/#why">왜 이 과제인가</a>
+        <a href="materials/metadata-2026-2/final-project/#pick">현상과 자료 고르기</a>
+        <a href="materials/metadata-2026-2/final-project/#steps">할 일 5단계</a>
+        <a href="materials/metadata-2026-2/final-project/#table">요소 정의표 양식</a>
+        <a href="materials/metadata-2026-2/final-project/#report">보고서와 발표자료</a>
+        <a href="materials/metadata-2026-2/final-project/#submit">제출 방법</a>
+        <a href="materials/metadata-2026-2/final-project/#rubric">평가 기준표</a>
+        <a href="materials/metadata-2026-2/final-project/#check">제출 전 점검</a>
+      </nav>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="why">왜 이 과제인가</h2>
+      <p class="prose">
+        이번 학기에 배운 것을 한 번에 써 보는 과제입니다. 표준을 고르는 데서 그치지 않고,
+        <b>무엇을 기록해야 하는지 스스로 정하고</b>(요구분석), <b>요소로 설계하고</b>(교재 1·2장),
+        <b>데이터베이스에 저장해 묻고</b>(3강), <b>디지털 대리물을 보존하고</b>(서버 실습 C),
+        <b>기계가 읽는 형식으로 공개</b>(2강, 서버 실습 A)하기까지 메타데이터의 한 생애를 직접 거칩니다.
+      </p>
+      <p class="prose">
+        현상을 여러 갈래로 고를수록 요소도 다양해집니다. 책에는 판과 쪽수가, 물건에는 재질과 크기가,
+        문서에는 생산자와 생산 맥락이, 영상에는 재생 시간과 형식이 필요합니다.
+        <b>모든 유형에 공통인 요소</b>와 <b>유형에만 필요한 요소</b>를 함께 설계하는 것이 이 과제의 핵심입니다.
+      </p>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="pick">현상과 자료 고르기</h2>
+      <h3 class="sub">1. 현상을 하나 정합니다</h3>
+      <p class="prose">
+        직접 관찰할 수 있는 주변의 현상이면 됩니다. 한 문장으로 말할 수 있게 좁혀 주세요.
+      </p>
+      <ul class="list">
+        <li>예: <b>“우리 동네 작은 책방이 사라지고 생기는 모습”</b>, <b>“캠퍼스 게시판에 붙는 행사 홍보”</b>,
+          <b>“외할머니 댁 부엌의 살림살이 변화”</b>, <b>“광주 지하철역 안내와 광고”</b>, <b>“학과 MT의 기록”</b></li>
+        <li>너무 넓은 주제(예: “광주의 문화”)는 자료 사이의 관계를 설명하기 어렵습니다.</li>
+      </ul>
+
+      <h3 class="sub">2. 그 현상을 보여 주는 자료를 10건 이상 모읍니다</h3>
+      <p class="prose">아래 유형 가운데 <b>4가지 이상</b>을 넣고, <b>한 유형은 4건을 넘지 않게</b> 합니다.</p>
+      <div class="wrapt">
+        <table class="cmp">
+          <thead><tr><th>유형</th><th>예</th><th>유형에만 필요할 만한 요소 (생각해 볼 것)</th></tr></thead>
+          <tbody>
+            <tr><th>도서·연속간행물</th><td>책, 잡지, 소식지, 동네 책방의 독립 출판물</td><td>판, 발행처, 쪽수, ISBN·ISSN, 권호</td></tr>
+            <tr><th>박물·실물</th><td>물건, 기념품, 도구, 간판, 상품 포장</td><td>재질, 크기·무게, 상태, 제작 기법, 소장처</td></tr>
+            <tr><th>기록물·문서</th><td>편지, 영수증, 회의록, 전단지·포스터, 안내문, 일기</td><td>생산자, 생산 목적·맥락, 원본·사본 구분, 공개 범위</td></tr>
+            <tr><th>디지털·시청각</th><td>사진, 녹음, 영상, 웹페이지, SNS 게시물</td><td>파일 형식, 재생 시간, 해상도, 촬영 기기, 수집 일시(웹)</td></tr>
+            <tr><th>장소·행사 (선택)</th><td>가게, 건물, 축제, 수업, 모임</td><td>위치(주소·좌표), 기간, 참여자, 주최</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        자료는 직접 찍은 사진이나 직접 만든 디지털본을 대리물로 씁니다. 남의 얼굴, 주소, 전화번호, 카드번호처럼 개인을 알아볼 수 있는 정보는 가리고 올리세요.
+        책 표지나 남이 만든 포스터는 기록 목적의 사진으로 쓰되, 갤러리를 '모두 공개'로 바꾸지 마세요.
+      </p>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="steps">할 일 5단계</h2>
+      <p class="prose">
+        모두 <a href="materials/metadata-2026-2/server-client/lab.html">수업 서버 학생 실습실</a>에서 브라우저로 합니다.
+        <span class="must">필수</span>는 모두 해야 하고, <span class="plus">도전</span>은 하면 가산점(최대 5점)을 받습니다.
+      </p>
+
+      <ol class="flow">
+        <li>
+          <h3 id="s1">관찰과 요구분석 <span class="where">보고서</span></h3>
+          <p>현상을 한 문장으로 정하고, 이 기록을 <b>누가 왜 찾을지</b> 이용자를 정합니다(예: 동네 연구자, 지역 기록관, 미래의 나).
+            그 이용자가 무엇을 <b>찾고·확인하고·고르고·얻고·탐색</b>하려 할지 요구를 5개 이상 적습니다.
+            (<a href="materials/metadata-2026-2/overview/theory.html">교재 1장 이용자 과업</a>)</p>
+          <div class="out">결과: 보고서 1·2장. 요구마다 그 요구를 채우는 요소를 ②에서 표시합니다.</div>
+        </li>
+        <li>
+          <h3 id="s2">메타데이터 설계 <span class="where">내 홈페이지에 공개</span></h3>
+          <ul>
+            <li><span class="must">필수</span> <b>요소 정의표</b>: 요소 <b>12개 이상</b>. 모든 유형에 쓰는 <b>공통 요소</b>와 특정 유형에만 쓰는 <b>유형별 요소</b>를 나눕니다. 양식은 <a href="materials/metadata-2026-2/final-project/#table">아래</a>에 있습니다.</li>
+            <li><span class="must">필수</span> <b>통제 어휘</b>: 값을 정해 두는 요소 <b>2개 이상</b>(그중 하나는 '자료 유형'). 쓸 수 있는 값 목록과 뜻을 적습니다.</li>
+            <li><span class="must">필수</span> <b>식별자 규칙</b>: 레코드마다 겹치지 않는 식별자를 붙이는 규칙(예: <code>아이디-유형코드-001</code>).</li>
+            <li><span class="must">필수</span> <b>더블린 코어 대응표</b>: 내 요소가 DC 15개 요소 가운데 무엇에 해당하는지, 대응하지 않는 요소는 왜 그런지. (<a href="materials/metadata-2026-2/vocabulary/">교재 2장 덤 다운</a>)</li>
+          </ul>
+          <div class="out">결과: 홈페이지 <code>index.html</code>에 네 가지를 표로 싣습니다.</div>
+        </li>
+        <li>
+          <h3 id="s3">DB 구현과 레코드 10건 <span class="where">B 내 DB</span></h3>
+          <ul>
+            <li><span class="must">필수</span> 설계를 <code>CREATE TABLE</code>로 옮깁니다. 필수 요소는 <code>NOT NULL</code>, 통제 어휘는 <code>CHECK</code>나 어휘 테이블과 외래 키로 지킵니다.</li>
+            <li><span class="must">필수</span> 반복되는 요소(만든이, 주제 등)는 별도 테이블로 나눕니다. (<a href="materials/metadata-2026-2/sql-db/">3강</a>, 서버 실습 B4 정규화)</li>
+            <li><span class="must">필수</span> <b>레코드 10건 이상</b>을 <code>INSERT</code>합니다. 유형 4가지 이상, 한 유형 4건 이하.</li>
+            <li><span class="must">필수</span> ①에서 적은 요구를 푸는 <b>질의 SQL 5개 이상</b>(예: “2020년 이전에 생산된 기록물만”, “같은 장소와 관련된 모든 자료”). JOIN과 집계를 1개 이상 넣습니다.</li>
+          </ul>
+          <div class="out">결과: 홈페이지에 <code>schema.sql</code>(만들기와 넣기 전부, 빈 DB에서 다시 돌리면 같은 DB가 되는 것)과 <code>queries.sql</code>(질의와 그 질의가 푸는 요구를 주석으로). 질의 결과 화면은 보고서에 넣습니다.</div>
+        </li>
+        <li>
+          <h3 id="s4">디지털 대리물 보존 <span class="where">C 우리 반 아카이브</span></h3>
+          <ul>
+            <li><span class="must">필수</span> 레코드마다 대리물(사진, 스캔, 녹음, 영상) <b>1개 이상</b>을 아카이브에 올리고 더블린 코어 여섯 칸을 채웁니다. 아카이브 한도는 한 사람 20건입니다.</li>
+            <li><span class="must">필수</span> 내 레코드의 식별자를 아카이브 자료의 '설명'에 적고, 아카이브 자료 번호를 내 레코드의 '대리물' 요소에 적어 <b>서로 잇습니다</b>.</li>
+            <li><span class="must">필수</span> 자료 하나를 골라 기술 메타데이터, 고정성(SHA-256) 검사 결과, 보존 기록을 읽고, BagIt 꾸러미를 내려받아 구조를 보고서에서 설명합니다.</li>
+          </ul>
+          <div class="out">결과: 아카이브에 대리물 10건 이상. 보고서 5장.</div>
+        </li>
+        <li>
+          <h3 id="s5">공개와 직렬화 <span class="where">A 내 홈페이지</span></h3>
+          <ul>
+            <li><span class="must">필수</span> <code>records.json</code>: 레코드 전부를 내 스키마 그대로 JSON으로.</li>
+            <li><span class="must">필수</span> <code>records.xml</code>: 같은 레코드를 XML로. 반복 요소와 유형별 요소가 드러나게 합니다.</li>
+            <li><span class="must">필수</span> <code>records-dc.xml</code>: 더블린 코어로 덤 다운한 결과. ②의 대응표대로 바꾼 것이어야 합니다.</li>
+            <li><span class="must">필수</span> <code>index.html</code>: 현상 소개, ②의 설계 네 가지, 레코드 목록(유형별), 위 파일들로 가는 링크.</li>
+            <li><span class="plus">도전</span> <b>검색 페이지</b>: <code>records.json</code>을 불러와 유형, 연도, 낱말로 거르는 페이지. (<a href="materials/metadata-2026-2/server-client/#lab2">서버 실습 2단계</a>와 같은 방식)</li>
+            <li><span class="plus">도전</span> <b>외부 연결</b>: 장소, 사람, 주제 값을 위키데이터나 국립중앙도서관 LOD의 URI로 잇기. (<a href="materials/metadata-2026-2/xml-json/">2강 ② 링크드 데이터</a>, <a href="materials/metadata-2026-2/uri-url/">URI 참고</a>)</li>
+          </ul>
+          <div class="out">결과: <code>1.201.120.29:8080/u/아이디/</code> 에서 모두 열려야 합니다. 파일을 고친 뒤에는 브라우저 주소로 직접 열어 확인하세요.</div>
+        </li>
+      </ol>
+
+      <h3 class="sub">홈페이지 폴더 모양 (예)</h3>
+<pre class="code">u/아이디/
+├─ index.html          현상 소개 · 설계 네 가지 · 레코드 목록 · 파일 링크
+├─ schema.sql          CREATE TABLE + INSERT (빈 DB에서 다시 돌리면 같은 DB)
+├─ queries.sql         요구별 질의 5개 이상 (주석으로 요구 번호)
+├─ records.json        내 스키마 그대로
+├─ records.xml         내 스키마 그대로
+├─ records-dc.xml      더블린 코어로 덤 다운
+├─ search.html         (도전) records.json 검색
+└─ img/                (선택) 홈페이지에 보일 작은 사진</pre>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="table">요소 정의표 양식</h2>
+      <p class="prose">칸 이름은 그대로 쓰고, 행은 요소 수만큼 늘립니다. 아래 세 줄은 쓰는 법을 보여 주는 예이고, 그대로 베끼면 안 됩니다.</p>
+      <div class="wrapt">
+        <table class="cmp">
+          <thead><tr><th>요소 이름</th><th>정의</th><th>적용 유형</th><th>필수</th><th>반복</th><th>값 형식·규칙</th><th>예</th><th>DC 대응</th><th>푸는 요구</th></tr></thead>
+          <tbody>
+            <tr><td>식별자</td><td>레코드를 하나로 가려내는 값</td><td>공통</td><td>필수</td><td>안 됨</td><td><code>아이디-유형코드-3자리</code></td><td><code>kim01-DOC-004</code></td><td>identifier</td><td>요구 2 (확인)</td></tr>
+            <tr><td>자료 유형</td><td>자료가 어떤 갈래인지</td><td>공통</td><td>필수</td><td>안 됨</td><td>통제 어휘: 도서, 실물, 기록물, 디지털</td><td>기록물</td><td>type</td><td>요구 1 (찾기)</td></tr>
+            <tr><td>재질</td><td>실물을 이루는 물질</td><td>실물</td><td>선택</td><td>됨</td><td>자유 기술, 여러 재질이면 반복</td><td>나무; 철</td><td>format (덤 다운)</td><td>요구 4 (선택)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="report">보고서와 발표자료</h2>
+      <h3 class="sub">보고서 (PDF, A4 8~15쪽)</h3>
+      <ol class="list">
+        <li><b>현상과 선정 이유</b>: 무엇을, 왜, 어디서 관찰했는지</li>
+        <li><b>이용자와 요구</b>: 이용자, 요구 5개 이상(이용자 과업과 연결)</li>
+        <li><b>메타데이터 설계</b>: 요소 정의표, 통제 어휘, 식별자 규칙, 더블린 코어 대응표, 설계하며 고민한 점</li>
+        <li><b>DB 구현</b>: 테이블 구조 그림(ERD), 제약 조건, 질의 5개와 결과 화면</li>
+        <li><b>보존</b>: 대리물 목록, 자료 하나의 기술 메타데이터·고정성·보존 기록, BagIt 구조</li>
+        <li><b>공개</b>: 홈페이지 화면, JSON·XML·덤 다운 결과의 차이(덤 다운으로 잃은 정보)</li>
+        <li><b>돌아보기</b>: 레코드를 넣다가 설계를 바꾼 점, 남은 한계, 실제 기관이라면 무엇을 더 할지</li>
+      </ol>
+      <p class="note">생성형 AI를 썼다면 어디에, 어떻게 썼는지 보고서 끝에 밝히세요. 레코드 값은 직접 관찰하고 확인한 것이어야 합니다.</p>
+
+      <h3 class="sub">발표자료 (PDF 또는 PPTX, 10분 분량)</h3>
+      <ul class="list">
+        <li>현상과 이용자 → 설계의 핵심(공통·유형별 요소, 통제 어휘) → 레코드 두세 건을 골라 DB·아카이브·홈페이지에서 따라가기 → 배운 점</li>
+        <li>발표 중에 홈페이지를 화면 공유로 직접 보여 주세요. 줌에서 서버 주소가 열리는지 미리 확인합니다.</li>
+      </ul>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="submit">제출 방법 (12월 14일(월) 23:59까지)</h2>
+      <ol class="list">
+        <li><a href="upload.html?course=metadata-2026-2">결과물 올리기</a>에서 과목 <b>메타데이터와아카이빙연구</b>를 고르고 코드를 넣습니다.</li>
+        <li><b>보고서</b>를 '파일로 올리기'로 올립니다. 제목 <code>[기말 보고서] 이름 – 현상 이름</code>, 설명 칸 첫 줄에 <code>홈페이지: http://1.201.120.29:8080/u/아이디/</code></li>
+        <li><b>발표자료</b>를 한 번 더 올립니다. 제목 <code>[기말 발표] 이름 – 현상 이름</code></li>
+        <li>공개 범위는 <b>수업 안에서만</b>으로 둡니다.</li>
+      </ol>
+      <p class="note">
+        파일 하나는 50MB까지 올릴 수 있습니다. 그보다 크면 갤러리 안내에 적힌 메일로 보내 주세요.
+        마감 뒤에 홈페이지, 내 DB, 아카이브를 고친 내용은 평가하지 않습니다. 성적이 나올 때까지 서버의 자료를 지우지 마세요.
+      </p>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="rubric">평가 기준표 (100점, 가산 최대 5점)</h2>
+      <div class="wrapt">
+        <table class="cmp">
+          <thead><tr><th>항목</th><th class="n">배점</th><th>잘함 (배점의 90~100%)</th><th>보통 (60~80%)</th><th>부족 (50% 이하)</th></tr></thead>
+          <tbody>
+            <tr><th>① 관찰과 요구분석</th><td class="n">10</td><td>현상이 한 문장으로 분명하고, 이용자와 요구 5개 이상이 이용자 과업과 이어지며, 요구마다 해당 요소가 표시됨</td><td>요구가 있으나 일반적이거나 요소와의 연결이 일부 빠짐</td><td>현상이 막연하거나 요구분석이 없음</td></tr>
+            <tr><th>② 요소 설계</th><td class="n">20</td><td>요소 12개 이상, 공통·유형별 요소가 잘 나뉘고, 정의·필수·반복·값 형식이 정확하며 서로 겹치거나 빠진 요소가 없음</td><td>요소 수는 채웠으나 정의가 모호하거나 유형별 요소가 적음</td><td>요소가 12개 미만이거나 정의표 칸이 많이 비어 있음</td></tr>
+            <tr><th>③ 통제 어휘·식별자·DC 대응</th><td class="n">10</td><td>통제 어휘 2개 이상이 실제 값에 맞게 쓰이고, 식별자가 규칙대로 유일하며, DC 대응과 대응하지 않는 이유가 타당함</td><td>세 가지가 있으나 하나가 약하거나 레코드와 어긋남</td><td>둘 이상이 없거나 레코드에 적용되지 않음</td></tr>
+            <tr><th>④ 레코드 품질과 다양성</th><td class="n">15</td><td>10건 이상, 유형 4가지 이상(한 유형 4건 이하), 값이 정확하고 일관되며 필수 요소가 모두 채워짐</td><td>건수·유형은 채웠으나 값의 형식이 들쭉날쭉하거나 일부 비어 있음</td><td>10건 미만이거나 유형이 3가지 이하</td></tr>
+            <tr><th>⑤ DB 구현과 SQL</th><td class="n">15</td><td>NOT NULL·CHECK·외래 키로 설계를 지키고, 반복 요소를 나누었으며, <code>schema.sql</code>이 다시 돌고, 질의 5개 이상(JOIN·집계 포함)이 요구를 풂</td><td>테이블과 질의는 있으나 제약이나 정규화가 약하거나 질의가 단순함</td><td>DB가 설계와 다르거나 질의가 5개 미만</td></tr>
+            <tr><th>⑥ 디지털 대리물 보존</th><td class="n">10</td><td>대리물 10건 이상이 레코드와 서로 이어지고, 기술 메타데이터·고정성·보존 기록·BagIt을 정확히 설명함</td><td>대리물은 올렸으나 레코드와의 연결이나 설명이 일부 빠짐</td><td>대리물이 절반 이하이거나 보존 설명이 없음</td></tr>
+            <tr><th>⑦ 공개와 직렬화</th><td class="n">10</td><td>JSON·XML이 오류 없이 열리고 내 스키마를 그대로 담으며, DC 덤 다운이 대응표와 일치하고, 홈페이지가 찾아보기 쉬움</td><td>파일은 있으나 형식 오류가 있거나 덤 다운이 대응표와 일부 다름</td><td>파일이 빠졌거나 열리지 않음</td></tr>
+            <tr><th>⑧ 발표와 질의응답</th><td class="n">10</td><td>10분 안에 설계 의도와 시연을 분명히 보여 주고 질문에 근거를 들어 답함</td><td>내용은 전달되나 시간 조절이나 답변이 아쉬움</td><td>시연이 없거나 시간을 크게 넘김</td></tr>
+          </tbody>
+          <tfoot><tr><td>합계</td><td class="n">100</td><td colspan="3">가산(최대 5점): 검색 페이지 3점, 외부 URI 연결 2점</td></tr></tfoot>
+        </table>
+      </div>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="check">제출 전 점검</h2>
+      <ul class="check">
+        <li>현상을 한 문장으로 말할 수 있고, 이용자 요구가 5개 이상이다.</li>
+        <li>요소 정의표에 요소가 12개 이상이고, 공통 요소와 유형별 요소가 나뉘어 있다.</li>
+        <li>통제 어휘가 2개 이상이고, 레코드의 값이 모두 그 목록 안에 있다.</li>
+        <li>레코드가 10건 이상, 유형이 4가지 이상, 한 유형은 4건 이하다.</li>
+        <li>빈 DB에서 <code>schema.sql</code>을 다시 돌려도 오류 없이 같은 DB가 만들어진다.</li>
+        <li><code>queries.sql</code>에 질의가 5개 이상 있고, JOIN과 집계가 들어 있다.</li>
+        <li>아카이브의 대리물과 내 레코드가 식별자와 자료 번호로 서로 이어져 있다.</li>
+        <li><code>records.json</code>, <code>records.xml</code>, <code>records-dc.xml</code>이 브라우저에서 오류 없이 열린다.</li>
+        <li>사진과 문서에서 남의 개인정보를 가렸다.</li>
+        <li>갤러리에 보고서와 발표자료를 올렸고, 보고서 설명 칸 첫 줄에 홈페이지 주소가 있다.</li>
+      </ul>
+
+      <p class="src" style="margin-top:2rem">
+        관련 수업 자료: <a href="materials/metadata-2026-2/overview/">교재 1장 메타데이터 개요</a> ·
+        <a href="materials/metadata-2026-2/vocabulary/">교재 2장 메타데이터 어휘</a> ·
+        <a href="materials/metadata-2026-2/xml-json/">2강 XML과 JSON</a> ·
+        <a href="materials/metadata-2026-2/sql-db/">3강 데이터베이스와 SQL</a> ·
+        <a href="materials/metadata-2026-2/server-client/lab.html">서버 학생 실습실 안내</a>
+      </p>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/layout.js"></script>
+</body>
+</html>
