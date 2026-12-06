@@ -1,0 +1,456 @@
+[
+  {
+    "id": "PL-BK-001",
+    "type": "단행본",
+    "title": "기소영의 친구들",
+    "subtitle": null,
+    "responsibility": "정은주 글 ; 해랑 그림",
+    "edition": null,
+    "publication": {
+      "place": "파주",
+      "publisher": "사계절",
+      "year": 2022
+    },
+    "extent": "152쪽",
+    "dimensions": null,
+    "language": "kor",
+    "audience": "아동",
+    "kdc": "813.8",
+    "note": "(사)어린이도서연구회 추천 도서(11세부터)",
+    "agents": [
+      {
+        "name": "정은주",
+        "role": "지은이"
+      },
+      {
+        "name": "해랑",
+        "role": "그린이"
+      }
+    ],
+    "subjects": [
+      "우정",
+      "한국 동화"
+    ],
+    "typeSpecific": {
+      "pages": 152,
+      "illustrations": "있음",
+      "series": null
+    },
+    "holdings": [
+      {
+        "regNo": "HB0000101",
+        "callNo": "아 813.8-정",
+        "room": "어린이자료실",
+        "status": "대출중"
+      },
+      {
+        "regNo": "HB0000102",
+        "callNo": "아 813.8-정 c.2",
+        "room": "어린이자료실",
+        "status": "대출가능"
+      }
+    ]
+  },
+  {
+    "id": "PL-BK-002",
+    "type": "단행본",
+    "title": "100만 번 산 고양이",
+    "subtitle": null,
+    "responsibility": "사노 요코 글, 그림 ; 김난주 옮김",
+    "edition": null,
+    "publication": {
+      "place": "서울",
+      "publisher": "비룡소",
+      "year": 2002
+    },
+    "extent": "31쪽",
+    "dimensions": null,
+    "language": "kor",
+    "audience": "아동",
+    "kdc": "833.8",
+    "note": "원작은 일본어 그림책",
+    "agents": [
+      {
+        "name": "사노 요코",
+        "role": "지은이"
+      },
+      {
+        "name": "사노 요코",
+        "role": "그린이"
+      },
+      {
+        "name": "김난주",
+        "role": "옮긴이"
+      }
+    ],
+    "subjects": [
+      "그림책",
+      "일본 그림책"
+    ],
+    "typeSpecific": {
+      "pages": 31,
+      "illustrations": "있음",
+      "series": null
+    },
+    "holdings": [
+      {
+        "regNo": "HB0000103",
+        "callNo": "아 833.8-사",
+        "room": "어린이자료실",
+        "status": "대출가능"
+      }
+    ]
+  },
+  {
+    "id": "PL-MF-001",
+    "type": "마이크로자료",
+    "title": "한빛일보",
+    "subtitle": null,
+    "responsibility": null,
+    "edition": null,
+    "publication": {
+      "place": "한빛시",
+      "publisher": "한빛일보사",
+      "year": 1960
+    },
+    "extent": "1릴",
+    "dimensions": "35mm",
+    "language": "kor",
+    "audience": "일반",
+    "kdc": "071.1",
+    "note": "가상 자료. 원본 신문을 마이크로필름으로 찍은 것",
+    "agents": [
+      {
+        "name": "한빛일보사",
+        "role": "발행"
+      },
+      {
+        "name": "한빛시립도서관",
+        "role": "제작"
+      }
+    ],
+    "subjects": [
+      "신문",
+      "한빛시"
+    ],
+    "typeSpecific": {
+      "form": "릴",
+      "polarity": "음화",
+      "original": "한빛일보 1960.1.1–1960.6.30"
+    },
+    "holdings": [
+      {
+        "regNo": "HB0000301",
+        "callNo": "MF 071.1-한빛 1960",
+        "room": "지역자료실",
+        "status": "열람만"
+      }
+    ]
+  },
+  {
+    "id": "PL-MF-002",
+    "type": "마이크로자료",
+    "title": "한빛군 행정 문서철",
+    "subtitle": "1950년대",
+    "responsibility": "한빛군청",
+    "edition": null,
+    "publication": {
+      "place": "한빛군",
+      "publisher": "한빛군청",
+      "year": 1958
+    },
+    "extent": "24매",
+    "dimensions": "105x148mm",
+    "language": "kor",
+    "audience": "일반",
+    "kdc": "359.1",
+    "note": "가상 자료. 원본은 시 기록관 소장",
+    "agents": [
+      {
+        "name": "한빛군청",
+        "role": "발행"
+      },
+      {
+        "name": "한빛시립도서관",
+        "role": "제작"
+      }
+    ],
+    "subjects": [
+      "한빛시",
+      "행정 기록"
+    ],
+    "typeSpecific": {
+      "form": "피시",
+      "polarity": "양화",
+      "original": "한빛군청 행정 문서철 1955–1959"
+    },
+    "holdings": [
+      {
+        "regNo": "HB0000302",
+        "callNo": "MF 359.1-한빛",
+        "room": "지역자료실",
+        "status": "보존"
+      }
+    ]
+  },
+  {
+    "id": "PL-MP-001",
+    "type": "지도자료",
+    "title": "한빛시 관광 안내도",
+    "subtitle": null,
+    "responsibility": "한빛시청 관광과",
+    "edition": "2025년판",
+    "publication": {
+      "place": "한빛시",
+      "publisher": "한빛시청",
+      "year": 2025
+    },
+    "extent": "지도 1매",
+    "dimensions": "60x84cm",
+    "language": "kor",
+    "audience": "일반",
+    "kdc": "981.1",
+    "note": "가상 자료",
+    "agents": [
+      {
+        "name": "한빛시청 관광과",
+        "role": "제작"
+      }
+    ],
+    "subjects": [
+      "관광",
+      "한빛시"
+    ],
+    "typeSpecific": {
+      "scale": "1:20,000",
+      "scaleDenominator": 20000,
+      "projection": null,
+      "area": "한빛시 시가지"
+    },
+    "holdings": [
+      {
+        "regNo": "HB0000401",
+        "callNo": "지 981.1-한빛",
+        "room": "지역자료실",
+        "status": "대출가능"
+      }
+    ]
+  },
+  {
+    "id": "PL-MP-002",
+    "type": "지도자료",
+    "title": "한빛시 주변 지형도",
+    "subtitle": null,
+    "responsibility": "한빛지리정보원",
+    "edition": null,
+    "publication": {
+      "place": "한빛시",
+      "publisher": "한빛지리정보원",
+      "year": 2019
+    },
+    "extent": "지도 1매",
+    "dimensions": "46x58cm",
+    "language": "kor",
+    "audience": "일반",
+    "kdc": "981.1",
+    "note": "가상 자료. 등고선 지형도",
+    "agents": [
+      {
+        "name": "한빛지리정보원",
+        "role": "제작"
+      }
+    ],
+    "subjects": [
+      "지형",
+      "한빛시"
+    ],
+    "typeSpecific": {
+      "scale": "1:50,000",
+      "scaleDenominator": 50000,
+      "projection": "횡축 메르카토르 도법",
+      "area": "한빛시와 주변"
+    },
+    "holdings": [
+      {
+        "regNo": "HB0000402",
+        "callNo": "지 981.1-한빛 지형",
+        "room": "지역자료실",
+        "status": "열람만"
+      }
+    ]
+  },
+  {
+    "id": "PL-SE-001",
+    "type": "연속간행자료",
+    "title": "계간 한빛문학",
+    "subtitle": null,
+    "responsibility": "한빛문학회 엮음",
+    "edition": null,
+    "publication": {
+      "place": "한빛시",
+      "publisher": "한빛문학회",
+      "year": 2026
+    },
+    "extent": "1책(180쪽)",
+    "dimensions": "23cm",
+    "language": "kor",
+    "audience": "일반",
+    "kdc": "810.5",
+    "note": "가상 자료. 2026년 겨울호를 기술",
+    "agents": [
+      {
+        "name": "한빛문학회",
+        "role": "엮은이"
+      }
+    ],
+    "subjects": [
+      "한국 문학",
+      "한빛시"
+    ],
+    "typeSpecific": {
+      "frequency": "계간",
+      "issue": "2026년 겨울호(통권 48호)",
+      "firstYear": 2014
+    },
+    "holdings": [
+      {
+        "regNo": "HB0000201",
+        "callNo": "810.5-한빛",
+        "room": "연속간행물실",
+        "status": "열람만"
+      }
+    ]
+  },
+  {
+    "id": "PL-SE-002",
+    "type": "연속간행자료",
+    "title": "한빛시 소식",
+    "subtitle": "시민과 함께 만드는 시정 소식지",
+    "responsibility": "한빛시청",
+    "edition": null,
+    "publication": {
+      "place": "한빛시",
+      "publisher": "한빛시청",
+      "year": 2026
+    },
+    "extent": "1책(24쪽)",
+    "dimensions": "26cm",
+    "language": "kor",
+    "audience": "일반",
+    "kdc": "350.5",
+    "note": "가상 자료. 2026년 12월호를 기술",
+    "agents": [
+      {
+        "name": "한빛시청",
+        "role": "발행"
+      }
+    ],
+    "subjects": [
+      "시정 소식",
+      "한빛시"
+    ],
+    "typeSpecific": {
+      "frequency": "월간",
+      "issue": "2026년 12월호(통권 312호)",
+      "firstYear": 2001
+    },
+    "holdings": [
+      {
+        "regNo": "HB0000202",
+        "callNo": "지 350.5-한빛",
+        "room": "지역자료실",
+        "status": "대출가능"
+      }
+    ]
+  },
+  {
+    "id": "PL-VM-001",
+    "type": "영상자료",
+    "title": "한빛시 사람들",
+    "subtitle": "골목에서 만난 이웃 이야기",
+    "responsibility": "한빛시청 제작",
+    "edition": null,
+    "publication": {
+      "place": "한빛시",
+      "publisher": "한빛시청",
+      "year": 2024
+    },
+    "extent": "비디오디스크 1매(52분)",
+    "dimensions": "12cm",
+    "language": "kor",
+    "audience": "일반",
+    "kdc": "688.6",
+    "note": "가상 자료. 다큐멘터리",
+    "agents": [
+      {
+        "name": "한빛시청",
+        "role": "제작"
+      }
+    ],
+    "subjects": [
+      "지역 공동체",
+      "한빛시"
+    ],
+    "typeSpecific": {
+      "minutes": 52,
+      "medium": "DVD",
+      "rating": "전체",
+      "captions": "한국어"
+    },
+    "holdings": [
+      {
+        "regNo": "HB0000501",
+        "callNo": "DVD 688.6-한빛",
+        "room": "멀티미디어실",
+        "status": "대출가능"
+      }
+    ]
+  },
+  {
+    "id": "PL-VM-002",
+    "type": "영상자료",
+    "title": "책 읽는 마을",
+    "subtitle": null,
+    "responsibility": "김하늘 감독",
+    "edition": null,
+    "publication": {
+      "place": "서울",
+      "publisher": "하늘필름",
+      "year": 2023
+    },
+    "extent": "비디오디스크 1매(88분)",
+    "dimensions": "12cm",
+    "language": "kor",
+    "audience": "청소년",
+    "kdc": "688.4",
+    "note": "가상 자료. 극영화",
+    "agents": [
+      {
+        "name": "김하늘",
+        "role": "감독"
+      },
+      {
+        "name": "하늘필름",
+        "role": "제작"
+      }
+    ],
+    "subjects": [
+      "독서",
+      "지역 공동체"
+    ],
+    "typeSpecific": {
+      "minutes": 88,
+      "medium": "DVD",
+      "rating": "12세",
+      "captions": "한국어, 영어"
+    },
+    "holdings": [
+      {
+        "regNo": "HB0000502",
+        "callNo": "DVD 688.4-김",
+        "room": "멀티미디어실",
+        "status": "대출중"
+      }
+    ]
+  }
+]

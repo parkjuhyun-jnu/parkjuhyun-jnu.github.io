@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<!-- 기말 과제 예시 홈페이지: 한빛시립도서관(가상). 틀(site-template/index.html)을 이렇게 채운 모습입니다. -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한빛시립도서관 소장 자료 메타데이터</title>
+<style>
+:root { --ink:#1d2330; --soft:#4b5565; --faint:#7a8292; --line:#d9dde4; --wash:#eef2f8; --navy:#1f3a5f; --gold:#a8742f; --bg:#fbfaf6; --card:#fff; --ok:#2f7d4f; --bad:#b4413a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; line-height: 1.7; }
+.wrap { max-width: 64rem; margin: 0 auto; padding: 1.4rem 1rem 3rem; }
+header { border-bottom: 3px solid var(--navy); padding-bottom: .8rem; margin-bottom: 1rem; }
+h1 { font-size: 1.7rem; margin: .2rem 0; line-height: 1.35; }
+.by { color: var(--soft); font-size: .95rem; margin: 0; }
+nav { display: flex; flex-wrap: wrap; gap: .4rem; margin: .8rem 0 0; }
+nav a { font-size: .88rem; padding: .1rem .7rem; border: 1px solid var(--line); border-radius: 999px; color: var(--navy); text-decoration: none; background: var(--card); }
+h2 { font-size: 1.3rem; margin: 2.2rem 0 .5rem; color: var(--navy); scroll-margin-top: 1rem; }
+h3 { font-size: 1.05rem; margin: 1.4rem 0 .4rem; }
+p { margin: .4rem 0; }
+.lead { background: var(--wash); border-left: 4px solid var(--navy); padding: .7rem 1rem; border-radius: 6px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; background: var(--card); margin: .5rem 0; }
+th, td { border: 1px solid var(--line); padding: .38rem .55rem; text-align: left; vertical-align: top; }
+thead th { background: var(--wash); white-space: nowrap; }
+code { font-family: ui-monospace, Consolas, "D2Coding", monospace; font-size: .9em; }
+.todo { color: var(--gold); font-weight: 700; }
+.muted { color: var(--faint); font-size: .88rem; }
+.stat { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+.stat span { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .25rem .7rem; font-size: .9rem; }
+details.rec { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .45rem .8rem; margin: .35rem 0; }
+details.rec summary { cursor: pointer; }
+details.rec summary b { margin-right: .35rem; }
+details.rec table { margin-top: .5rem; font-size: .84rem; }
+.ok { color: var(--ok); font-weight: 700; } .bad { color: var(--bad); font-weight: 700; }
+footer { margin-top: 3rem; padding-top: .8rem; border-top: 1px solid var(--line); color: var(--faint); font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="muted">메타데이터와아카이빙연구 기말 과제</p>
+  <h1>한빛시립도서관 소장 자료 메타데이터</h1>
+  <p class="by">박주현(예시) · 메타데이터와아카이빙연구 · 2026학년도 2학기</p>
+  <nav><a href="#s1">1 현상과 이용자</a><a href="#s2">2 메타데이터 설계</a><a href="#s3">3 레코드</a><a href="#s4">4 파일</a></nav>
+</header>
+
+<h2 id="s1">1. 현상과 이용자</h2>
+<p class="lead"><b>현상</b>: 한 공공도서관이 서로 다른 형태의 자료(책, 잡지, 마이크로필름, 지도, DVD)를 함께 소장하고 빌려 주는 모습</p>
+<p>공공도서관은 한 지역의 기록과 생활 정보를 여러 형태로 모아 둡니다. 형태마다 기술해야 할 것이 달라서, 공통 요소와 유형별 요소를 함께 설계하는 연습에 알맞습니다. 이 예시의 도서관과 자료 8건은 수업용으로 만든 가상의 것이고, 단행본 2건만 (사)어린이도서연구회 추천 목록의 실제 서지입니다.</p>
+<p><b>이용자</b>: 한빛시립도서관을 찾는 시민, 지역사를 공부하는 연구자, 어린이 자료를 고르는 부모와 교사</p>
+<h3>이용자 요구</h3>
+<div class="scroll"><table>
+  <thead><tr><th>번호</th><th>요구</th><th>이용자 과업</th><th>푸는 요소</th><th>푸는 질의</th></tr></thead>
+  <tbody><tr><td>1</td><td>제목이나 주제어의 낱말로 자료를 찾는다</td><td>찾기</td><td>본표제, 표제관련정보, 주제어</td><td>[5-1]</td></tr><tr><td>2</td><td>찾은 자료가 원하는 것인지 발행 사항과 사람·역할로 확인한다</td><td>확인</td><td>책임표시, 발행처, 발행년, 수량, 사람·역할</td><td>[5-2]</td></tr><tr><td>3</td><td>이용 대상과 지금 빌릴 수 있는지로 고른다</td><td>고르기</td><td>이용 대상, 상태</td><td>[5-3]</td></tr><tr><td>4</td><td>어느 자료실의 어떤 청구기호로 가면 되는지 안다</td><td>얻기</td><td>청구기호, 자료실, 상태</td><td>[5-4]</td></tr><tr><td>5</td><td>같은 주제(한빛시)의 다른 유형 자료를 둘러본다</td><td>탐색</td><td>주제어, 자료 유형, 발행년</td><td>[5-5]</td></tr><tr><td>6</td><td>축척, 재생 시간처럼 유형에만 있는 조건으로 고른다</td><td>고르기</td><td>축척 분모, 재생 시간</td><td>[5-7]</td></tr><tr><td>7</td><td>사서가 유형별 소장 현황과 대출 가능 점수를 본다</td><td>관리</td><td>자료 유형, 소장 사항</td><td>[5-6]</td></tr></tbody>
+</table></div>
+
+<h2 id="s2">2. 메타데이터 설계</h2>
+<h3>2-1. 요소 정의표</h3>
+<p class="muted">요소 12개 이상. ‘적용 유형’이 공통이면 모든 유형에, 유형 이름이면 그 유형에만 씁니다.</p>
+<div class="scroll"><table>
+  <thead><tr><th>요소</th><th>정의</th><th>적용 유형</th><th>필수</th><th>반복</th><th>값 형식·통제 어휘</th><th>예</th><th>DC 대응</th><th>푸는 요구</th></tr></thead>
+  <tbody><tr><td>식별자 <code>id</code></td><td>레코드를 하나로 가려내는 값</td><td>공통</td><td>필수</td><td>안 됨</td><td><code>PL-유형코드-세 자리</code></td><td>PL-MP-002</td><td>identifier</td><td>2</td></tr><tr><td>자료 유형 <code>type</code></td><td>KCR 자료 유형</td><td>공통</td><td>필수</td><td>안 됨</td><td>통제 어휘(테이블 <code>mtype</code>): BK 단행본, SE 연속간행자료, MF 마이크로자료, MP 지도자료, VM 영상자료</td><td>MP</td><td>type</td><td>5, 7</td></tr><tr><td>본표제 <code>title</code></td><td>자료에 적힌 으뜸 이름</td><td>공통</td><td>필수</td><td>안 됨</td><td>적힌 그대로</td><td>한빛시 주변 지형도</td><td>title</td><td>1</td></tr><tr><td>표제관련정보 <code>subtitle</code></td><td>본표제를 풀어 주는 말</td><td>공통</td><td>선택</td><td>안 됨</td><td>적힌 그대로</td><td>골목에서 만난 이웃 이야기</td><td>title(본표제에 붙임)</td><td>1</td></tr><tr><td>책임표시 <code>resp</code></td><td>만든 사람·기관을 자료에 적힌 대로</td><td>공통</td><td>선택</td><td>안 됨</td><td>적힌 그대로</td><td>정은주 글 ; 해랑 그림</td><td>(덤 다운에서 빠짐, 아래 사람·역할을 씀)</td><td>2</td></tr><tr><td>판사항 <code>edition</code></td><td>판, 개정 표시</td><td>공통</td><td>선택</td><td>안 됨</td><td>적힌 그대로</td><td>2025년판</td><td>(빠짐)</td><td></td></tr><tr><td>발행지 <code>pub_place</code></td><td>펴낸 곳(도시)</td><td>공통</td><td>선택</td><td>안 됨</td><td></td><td>파주</td><td>(빠짐)</td><td></td></tr><tr><td>발행처 <code>publisher</code></td><td>펴낸 기관</td><td>공통</td><td>필수</td><td>안 됨</td><td></td><td>사계절</td><td>publisher</td><td>2</td></tr><tr><td>발행년 <code>pub_year</code></td><td>펴낸 해</td><td>공통</td><td>필수</td><td>안 됨</td><td>네 자리 정수, 1800~2030</td><td>2022</td><td>date</td><td>2, 5</td></tr><tr><td>수량 <code>extent</code></td><td>형태사항의 수량</td><td>공통</td><td>필수</td><td>안 됨</td><td>KCR 형태사항 방식</td><td>152쪽 / 1릴 / 지도 1매</td><td>format</td><td>2</td></tr><tr><td>크기 <code>dims</code></td><td>형태사항의 크기</td><td>공통</td><td>선택</td><td>안 됨</td><td>cm, mm</td><td>35mm</td><td>format(수량에 붙임)</td><td></td></tr><tr><td>언어 <code>lang</code></td><td>내용의 언어</td><td>공통</td><td>필수</td><td>안 됨</td><td>ISO 639-2: kor, eng, jpn, chi, mul</td><td>kor</td><td>language</td><td></td></tr><tr><td>이용 대상 <code>audience</code></td><td>누구를 위한 자료인가</td><td>공통</td><td>필수</td><td>안 됨</td><td>통제 어휘: 아동, 청소년, 일반</td><td>아동</td><td>(DC 15요소에 없음. DC terms의 audience)</td><td>3</td></tr><tr><td>KDC 분류기호 <code>kdc</code></td><td>한국십진분류법 기호</td><td>공통</td><td>선택</td><td>안 됨</td><td>KDC 기호</td><td>813.8</td><td>subject(“KDC ” 붙임)</td><td></td></tr><tr><td>표준번호 <code>std_no</code></td><td>ISBN, ISSN</td><td>공통</td><td>선택</td><td>안 됨</td><td></td><td>(예시에서는 비움)</td><td>identifier</td><td></td></tr><tr><td>주기 <code>note</code></td><td>그 밖의 설명</td><td>공통</td><td>선택</td><td>안 됨</td><td>자유 기술</td><td>원작은 일본어 그림책</td><td>description</td><td></td></tr><tr><td>사람·역할 <code>rec_agent</code></td><td>만든 사람·기관과 한 일</td><td>공통</td><td>선택</td><td>됨</td><td>역할 통제 어휘: 지은이, 그린이, 옮긴이, 엮은이, 감독, 제작, 발행</td><td>김난주(옮긴이)</td><td>creator(지은이·엮은이·감독), contributor(그 밖)</td><td>2</td></tr><tr><td>주제어 <code>rec_subject</code></td><td>무엇에 관한 자료인가</td><td>공통</td><td>필수</td><td>됨</td><td>자유어(실제 기관이면 주제명표목표)</td><td>한빛시</td><td>subject</td><td>1, 5</td></tr><tr><td>쪽수 <code>mono.pages</code></td><td>단행본의 쪽수</td><td>단행본</td><td>필수</td><td>안 됨</td><td>정수</td><td>152</td><td>(빠짐)</td><td></td></tr><tr><td>삽화 <code>mono.illus</code></td><td>그림이 있는가</td><td>단행본</td><td>필수</td><td>안 됨</td><td>있음, 없음</td><td>있음</td><td>(빠짐)</td><td></td></tr><tr><td>총서 <code>mono.series</code></td><td>시리즈 이름</td><td>단행본</td><td>선택</td><td>안 됨</td><td></td><td></td><td>relation</td><td></td></tr><tr><td>간행빈도 <code>serial.frequency</code></td><td>얼마나 자주 나오나</td><td>연속간행자료</td><td>필수</td><td>안 됨</td><td>일간, 주간, 월간, 격월간, 계간, 반년간, 연간</td><td>계간</td><td>(빠짐)</td><td></td></tr><tr><td>권호 <code>serial.issue</code></td><td>이 레코드가 기술하는 호</td><td>연속간행자료</td><td>필수</td><td>안 됨</td><td>적힌 그대로</td><td>2026년 겨울호(통권 48호)</td><td>(빠짐)</td><td></td></tr><tr><td>창간 연도 <code>serial.first_year</code></td><td>처음 나온 해</td><td>연속간행자료</td><td>선택</td><td>안 됨</td><td>정수</td><td>2014</td><td>(빠짐)</td><td></td></tr><tr><td>형태 <code>micro.form</code></td><td>마이크로자료의 꼴</td><td>마이크로자료</td><td>필수</td><td>안 됨</td><td>릴, 피시, 카드</td><td>릴</td><td>(빠짐)</td><td></td></tr><tr><td>극성 <code>micro.polarity</code></td><td>밝고 어두움이 원본과 같은가</td><td>마이크로자료</td><td>필수</td><td>안 됨</td><td>양화, 음화</td><td>음화</td><td>(빠짐)</td><td></td></tr><tr><td>원자료 <code>micro.original</code></td><td>무엇을 찍은 것인가</td><td>마이크로자료</td><td>필수</td><td>안 됨</td><td>표제와 기간</td><td>한빛일보 1960.1.1–1960.6.30</td><td>source</td><td></td></tr><tr><td>축척 <code>map.scale</code></td><td>지도에 적힌 축척</td><td>지도자료</td><td>필수</td><td>안 됨</td><td>1:분모</td><td>1:50,000</td><td>(빠짐)</td><td></td></tr><tr><td>축척 분모 <code>map.scale_den</code></td><td>검색하려고 숫자로 둔 분모</td><td>지도자료</td><td>선택</td><td>안 됨</td><td>정수</td><td>50000</td><td>(빠짐)</td><td>6</td></tr><tr><td>도법 <code>map.projection</code></td><td>지도 투영 방법</td><td>지도자료</td><td>선택</td><td>안 됨</td><td>적힌 그대로</td><td>횡축 메르카토르 도법</td><td>(빠짐)</td><td></td></tr><tr><td>지역 <code>map.area</code></td><td>지도가 나타낸 곳</td><td>지도자료</td><td>필수</td><td>안 됨</td><td></td><td>한빛시와 주변</td><td>coverage</td><td></td></tr><tr><td>재생 시간 <code>video.minutes</code></td><td>영상의 길이</td><td>영상자료</td><td>필수</td><td>안 됨</td><td>정수(분)</td><td>52</td><td>(빠짐, 수량에 적힘)</td><td>6</td></tr><tr><td>매체 <code>video.medium</code></td><td>담긴 매체</td><td>영상자료</td><td>필수</td><td>안 됨</td><td>DVD, 블루레이, 파일</td><td>DVD</td><td>(빠짐)</td><td></td></tr><tr><td>관람 등급 <code>video.rating</code></td><td>영상물 등급</td><td>영상자료</td><td>필수</td><td>안 됨</td><td>전체, 12세, 15세, 청소년관람불가</td><td>12세</td><td>(빠짐)</td><td></td></tr><tr><td>자막 <code>video.captions</code></td><td>자막 언어</td><td>영상자료</td><td>선택</td><td>안 됨</td><td></td><td>한국어, 영어</td><td>(빠짐)</td><td></td></tr><tr><td>등록번호 <code>reg_no</code></td><td>도서관이 실물에 붙인 번호</td><td>소장 사항</td><td>필수</td><td>안 됨</td><td></td><td>HB0000402</td><td>(DC 없음)</td><td></td></tr><tr><td>청구기호 <code>call_no</code></td><td>서가에서 찾는 기호</td><td>소장 사항</td><td>필수</td><td>안 됨</td><td></td><td>지 981.1-한빛 지형</td><td>(DC 없음)</td><td>4</td></tr><tr><td>자료실 <code>room</code></td><td>있는 곳</td><td>소장 사항</td><td>필수</td><td>안 됨</td><td>종합자료실, 어린이자료실, 연속간행물실, 지역자료실, 멀티미디어실</td><td>지역자료실</td><td>(DC 없음)</td><td>4</td></tr><tr><td>상태 <code>status</code></td><td>지금 쓸 수 있는가</td><td>소장 사항</td><td>필수</td><td>안 됨</td><td>대출가능, 대출중, 열람만, 보존</td><td>열람만</td><td>(DC 없음)</td><td>3, 4, 7</td></tr></tbody>
+</table></div>
+
+<h3>2-2. 통제 어휘</h3>
+<div class="scroll"><table>
+  <thead><tr><th>요소</th><th>쓸 수 있는 값</th></tr></thead>
+  <tbody><tr><td>자료 유형 (mtype)</td><td>BK 단행본 · SE 연속간행자료 · MF 마이크로자료 · MP 지도자료 · VM 영상자료 (KCR 자료 유형)</td></tr><tr><td>이용 대상</td><td>아동 · 청소년 · 일반</td></tr><tr><td>사람의 역할</td><td>지은이 · 그린이 · 옮긴이 · 엮은이 · 감독 · 제작 · 발행</td></tr><tr><td>간행빈도 (연속간행자료)</td><td>일간 · 주간 · 월간 · 격월간 · 계간 · 반년간 · 연간</td></tr><tr><td>형태 / 극성 (마이크로자료)</td><td>릴 · 피시 · 카드 / 양화 · 음화</td></tr><tr><td>매체 / 관람 등급 (영상자료)</td><td>DVD · 블루레이 · 파일 / 전체 · 12세 · 15세 · 청소년관람불가</td></tr><tr><td>자료실 / 상태 (소장 사항)</td><td>종합자료실 · 어린이자료실 · 연속간행물실 · 지역자료실 · 멀티미디어실 / 대출가능 · 대출중 · 열람만 · 보존</td></tr></tbody>
+</table></div>
+
+<h3>2-3. 식별자 규칙</h3>
+<div class="scroll"><table>
+  <thead><tr><th>규칙</th><th>예</th><th>DB에서 지키는 방법</th></tr></thead>
+  <tbody><tr><td>PL-유형코드-세 자리 일련번호</td><td><code>PL-MP-002</code></td><td><code>CHECK (id GLOB &#x27;PL-[A-Z][A-Z]-[0-9][0-9][0-9]&#x27;) 와 CHECK (substr(id, 4, 2) = type)</code></td></tr></tbody>
+</table></div>
+
+<h3>2-4. 더블린 코어 대응표</h3>
+<div class="scroll"><table>
+  <thead><tr><th>DC 요소</th><th>내 요소</th><th>비고</th></tr></thead>
+  <tbody><tr><td><code>dc:title</code></td><td>본표제 + 표제관련정보</td><td>“본표제 : 표제관련정보”로 붙임</td></tr><tr><td><code>dc:creator</code></td><td>사람·역할 가운데 지은이, 엮은이, 감독</td><td></td></tr><tr><td><code>dc:subject</code></td><td>주제어, KDC 분류기호</td><td>분류기호는 “KDC ” 를 붙임</td></tr><tr><td><code>dc:description</code></td><td>주기</td><td></td></tr><tr><td><code>dc:publisher</code></td><td>발행처</td><td></td></tr><tr><td><code>dc:contributor</code></td><td>사람·역할 가운데 그린이, 옮긴이, 제작</td><td>역할 ‘발행’은 publisher와 겹쳐 뺌</td></tr><tr><td><code>dc:date</code></td><td>발행년</td><td></td></tr><tr><td><code>dc:type</code></td><td>자료 유형</td><td>통제 어휘 이름(단행본 등)</td></tr><tr><td><code>dc:format</code></td><td>수량 + 크기</td><td></td></tr><tr><td><code>dc:identifier</code></td><td>식별자, 표준번호</td><td></td></tr><tr><td><code>dc:source</code></td><td>원자료 (마이크로자료)</td><td></td></tr><tr><td><code>dc:language</code></td><td>언어</td><td>ISO 639-2</td></tr><tr><td><code>dc:relation</code></td><td>총서 (단행본)</td><td>예시에는 값 없음</td></tr><tr><td><code>dc:coverage</code></td><td>지역 (지도자료)</td><td></td></tr><tr><td><code>dc:rights</code></td><td>—</td><td>대응 요소 없음</td></tr></tbody>
+</table></div>
+<p><b>DC로 대응하지 않는 내 요소와 이유</b>: 이용 대상, 판사항, 발행지, 책임표시, 쪽수, 삽화, 간행빈도, 권호, 창간 연도, 형태, 극성, 축척, 도법, 재생 시간, 매체, 관람 등급, 자막, 소장 사항 전체. 특히 권호와 축척, 소장 사항이 빠져 덤 다운한 레코드로는 요구 4, 6, 7을 풀 수 없습니다.</p>
+
+<h2 id="s3">3. 레코드</h2>
+<p class="muted">아래 목록은 같은 폴더의 <code>records.json</code>에서 저절로 만들어집니다. 레코드 이름을 누르면 모든 요소가 보입니다.</p>
+<div class="stat" id="rec-stat"></div>
+<div id="rec-list"><p class="muted">불러오는 중…</p></div>
+
+<h2 id="s4">4. 파일</h2>
+<div class="scroll"><table>
+  <thead><tr><th>파일</th><th>내용</th><th>구분</th><th>이 폴더에</th></tr></thead>
+  <tbody><tr><td><a href="index.html"><code>index.html</code></a></td><td>이 페이지: 현상 소개, 설계 네 가지, 레코드 목록</td><td>필수</td><td data-check="index.html">…</td></tr><tr><td><a href="schema.sql.txt"><code>schema.sql.txt</code></a></td><td>CREATE TABLE과 INSERT 전부 (빈 DB에서 다시 돌리면 같은 DB)</td><td>필수</td><td data-check="schema.sql.txt">…</td></tr><tr><td><a href="queries.sql.txt"><code>queries.sql.txt</code></a></td><td>이용자 요구를 푸는 질의 5개 이상 (주석으로 요구 번호)</td><td>필수</td><td data-check="queries.sql.txt">…</td></tr><tr><td><a href="records.json"><code>records.json</code></a></td><td>레코드 전부, 내 스키마 그대로</td><td>필수</td><td data-check="records.json">…</td></tr><tr><td><a href="records.xml"><code>records.xml</code></a></td><td>레코드 전부, 내 스키마 그대로</td><td>필수</td><td data-check="records.xml">…</td></tr><tr><td><a href="records-dc.xml"><code>records-dc.xml</code></a></td><td>더블린 코어로 덤 다운한 레코드</td><td>필수</td><td data-check="records-dc.xml">…</td></tr><tr><td><a href="search.html"><code>search.html</code></a></td><td>records.json 을 불러와 거르는 검색 페이지</td><td>도전</td><td data-check="search.html">…</td></tr></tbody>
+</table></div>
+<p class="muted">수업 서버 홈페이지는 <code>.sql</code> 파일을 받지 않아서 SQL 파일 이름 끝에 <code>.txt</code>를 붙입니다. 내용은 그대로 SQL입니다.</p>
+
+<footer>
+  박주현(예시) · 메타데이터와아카이빙연구 · 2026학년도 2학기 · 가상의 예시 자료입니다.
+</footer>
+</div>
+<script>
+// ── 레코드 목록: 같은 폴더의 records.json 을 읽어 그립니다 ──────────────
+// 내 records.json 의 키 이름이 다르면 아래 세 줄만 고치세요.
+const CONFIG = { file: 'records.json', id: 'id', title: 'title', type: 'type' };
+
+// 주소가 /u/아이디 처럼 / 없이 끝나도 같은 폴더의 파일을 찾게 합니다.
+const BASE = /\/[^\/.]+$/.test(location.pathname) ? location.pathname.split('/').pop() + '/' : '';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const flat = v => v === null || v === undefined ? '' :
+  Array.isArray(v) ? v.map(x => (x && typeof x === 'object') ? Object.values(x).filter(y => y !== null && y !== '').join(' · ') : x).join('; ') :
+  typeof v === 'object' ? Object.entries(v).filter(([, x]) => x !== null && x !== '').map(([k, x]) => `${k}: ${typeof x === 'object' ? flat(x) : x}`).join(', ') : v;
+
+fetch(BASE + CONFIG.file, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(list => {
+  if (!Array.isArray(list)) list = list.records || [];
+  const groups = {};
+  list.forEach(r => { const t = r[CONFIG.type] || '(유형 없음)'; (groups[t] = groups[t] || []).push(r); });
+  const types = Object.keys(groups);
+  document.getElementById('rec-stat').innerHTML =
+    `<span>레코드 <b>${list.length}</b>건</span><span>유형 <b>${types.length}</b>가지</span>` +
+    types.map(t => `<span>${esc(t)} ${groups[t].length}건${groups[t].length > 4 ? ' <b class="bad">(4건 초과)</b>' : ''}</span>`).join('');
+  document.getElementById('rec-list').innerHTML = types.map(t => `<h3>${esc(t)} (${groups[t].length}건)</h3>` +
+    groups[t].map(r => `<details class="rec"><summary><b>${esc(r[CONFIG.id] ?? '')}</b>${esc(r[CONFIG.title] ?? '')}</summary>
+      <div class="scroll"><table><tbody>${Object.entries(r).filter(([, v]) => v !== null && v !== '' && !(Array.isArray(v) && !v.length))
+        .map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(flat(v))}</td></tr>`).join('')}</tbody></table></div></details>`).join('')).join('');
+}).catch(() => {
+  document.getElementById('rec-list').innerHTML = '<p class="muted">같은 폴더에 <code>records.json</code>을 올리면 여기에 유형별 레코드 목록이 저절로 나타납니다.</p>';
+});
+
+// ── 파일 점검: 과제에 필요한 파일이 이 폴더에 있는지 봅니다 ───────────────
+document.querySelectorAll('[data-check]').forEach(td => {
+  fetch(BASE + td.dataset.check, { cache: 'no-store' }).then(r => {
+    td.innerHTML = r.ok ? '<span class="ok">✓ 있음</span>' : '<span class="bad">✗ 아직 없음</span>';
+  }).catch(() => { td.innerHTML = '<span class="bad">✗ 아직 없음</span>'; });
+});
+</script>
+</body>
+</html>

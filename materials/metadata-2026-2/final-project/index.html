@@ -194,7 +194,7 @@
             <li><span class="must">필수</span> <b>레코드 10건 이상</b>을 <code>INSERT</code>합니다. 유형 4가지 이상, 한 유형 4건 이하.</li>
             <li><span class="must">필수</span> ①에서 적은 요구를 푸는 <b>질의 SQL 5개 이상</b>(예: “2020년 이전에 생산된 기록물만”, “같은 장소와 관련된 모든 자료”). JOIN과 집계를 1개 이상 넣습니다.</li>
           </ul>
-          <div class="out">결과: 홈페이지에 <code>schema.sql</code>(만들기와 넣기 전부, 빈 DB에서 다시 돌리면 같은 DB가 되는 것)과 <code>queries.sql</code>(질의와 그 질의가 푸는 요구를 주석으로). 질의 결과 화면은 보고서에 넣습니다.</div>
+          <div class="out">결과: 홈페이지에 <code>schema.sql.txt</code>(만들기와 넣기 전부, 빈 DB에서 다시 돌리면 같은 DB가 되는 것)과 <code>queries.sql.txt</code>(질의와 그 질의가 푸는 요구를 주석으로). 질의 결과 화면은 보고서에 넣습니다. 수업 서버 홈페이지는 <code>.sql</code> 파일을 받지 않으므로 이름 끝에 <code>.txt</code>를 붙입니다(내용은 SQL 그대로).</div>
         </li>
         <li>
           <h3 id="s4">디지털 대리물 보존 <span class="where">C 우리 반 아카이브</span></h3>
@@ -207,6 +207,7 @@
         </li>
         <li>
           <h3 id="s5">공개와 직렬화 <span class="where">A 내 홈페이지</span></h3>
+          <p><b>홈페이지 틀</b>: <a href="materials/metadata-2026-2/final-project/site-template/index.html" download="index.html">index.html 틀 내려받기</a> → 학생 실습실 A에서 <code>index.html</code>의 [고치기]를 누르고 통째로 붙여 넣은 뒤 주황색 글자와 (예시) 줄을 내 내용으로 바꾸세요. 레코드 목록은 같은 폴더의 <code>records.json</code>에서 저절로 만들어지고, 필요한 파일이 다 올라갔는지도 표시됩니다. 채운 모습: <a href="materials/metadata-2026-2/final-project/example-site/" target="_blank" rel="noopener">공공도서관 예시 홈페이지</a>.</p>
           <ul>
             <li><span class="must">필수</span> <code>records.json</code>: 레코드 전부를 내 스키마 그대로 JSON으로.</li>
             <li><span class="must">필수</span> <code>records.xml</code>: 같은 레코드를 XML로. 반복 요소와 유형별 요소가 드러나게 합니다.</li>
@@ -222,8 +223,8 @@
       <h3 class="sub">홈페이지 폴더 모양 (예)</h3>
 <pre class="code">u/아이디/
 ├─ index.html          현상 소개 · 설계 네 가지 · 레코드 목록 · 파일 링크
-├─ schema.sql          CREATE TABLE + INSERT (빈 DB에서 다시 돌리면 같은 DB)
-├─ queries.sql         요구별 질의 5개 이상 (주석으로 요구 번호)
+├─ schema.sql.txt      CREATE TABLE + INSERT (빈 DB에서 다시 돌리면 같은 DB)
+├─ queries.sql.txt     요구별 질의 5개 이상 (주석으로 요구 번호)
 ├─ records.json        내 스키마 그대로
 ├─ records.xml         내 스키마 그대로
 ├─ records-dc.xml      더블린 코어로 덤 다운
@@ -287,7 +288,7 @@
             <tr><th>② 요소 설계</th><td class="n">20</td><td>요소 12개 이상, 공통·유형별 요소가 잘 나뉘고, 정의·필수·반복·값 형식이 정확하며 서로 겹치거나 빠진 요소가 없음</td><td>요소 수는 채웠으나 정의가 모호하거나 유형별 요소가 적음</td><td>요소가 12개 미만이거나 정의표 칸이 많이 비어 있음</td></tr>
             <tr><th>③ 통제 어휘·식별자·DC 대응</th><td class="n">10</td><td>통제 어휘 2개 이상이 실제 값에 맞게 쓰이고, 식별자가 규칙대로 유일하며, DC 대응과 대응하지 않는 이유가 타당함</td><td>세 가지가 있으나 하나가 약하거나 레코드와 어긋남</td><td>둘 이상이 없거나 레코드에 적용되지 않음</td></tr>
             <tr><th>④ 레코드 품질과 다양성</th><td class="n">15</td><td>10건 이상, 유형 4가지 이상(한 유형 4건 이하), 값이 정확하고 일관되며 필수 요소가 모두 채워짐</td><td>건수·유형은 채웠으나 값의 형식이 들쭉날쭉하거나 일부 비어 있음</td><td>10건 미만이거나 유형이 3가지 이하</td></tr>
-            <tr><th>⑤ DB 구현과 SQL</th><td class="n">15</td><td>NOT NULL·CHECK·외래 키로 설계를 지키고, 반복 요소를 나누었으며, <code>schema.sql</code>이 다시 돌고, 질의 5개 이상(JOIN·집계 포함)이 요구를 풂</td><td>테이블과 질의는 있으나 제약이나 정규화가 약하거나 질의가 단순함</td><td>DB가 설계와 다르거나 질의가 5개 미만</td></tr>
+            <tr><th>⑤ DB 구현과 SQL</th><td class="n">15</td><td>NOT NULL·CHECK·외래 키로 설계를 지키고, 반복 요소를 나누었으며, <code>schema.sql.txt</code>가 다시 돌고, 질의 5개 이상(JOIN·집계 포함)이 요구를 풂</td><td>테이블과 질의는 있으나 제약이나 정규화가 약하거나 질의가 단순함</td><td>DB가 설계와 다르거나 질의가 5개 미만</td></tr>
             <tr><th>⑥ 디지털 대리물 보존</th><td class="n">10</td><td>대리물 10건 이상이 레코드와 서로 이어지고, 기술 메타데이터·고정성·보존 기록·BagIt을 정확히 설명함</td><td>대리물은 올렸으나 레코드와의 연결이나 설명이 일부 빠짐</td><td>대리물이 절반 이하이거나 보존 설명이 없음</td></tr>
             <tr><th>⑦ 공개와 직렬화</th><td class="n">10</td><td>JSON·XML이 오류 없이 열리고 내 스키마를 그대로 담으며, DC 덤 다운이 대응표와 일치하고, 홈페이지가 찾아보기 쉬움</td><td>파일은 있으나 형식 오류가 있거나 덤 다운이 대응표와 일부 다름</td><td>파일이 빠졌거나 열리지 않음</td></tr>
             <tr><th>⑧ 발표와 질의응답</th><td class="n">10</td><td>10분 안에 설계 의도와 시연을 분명히 보여 주고 질문에 근거를 들어 답함</td><td>내용은 전달되나 시간 조절이나 답변이 아쉬움</td><td>시연이 없거나 시간을 크게 넘김</td></tr>
@@ -303,8 +304,8 @@
         <li>요소 정의표에 요소가 12개 이상이고, 공통 요소와 유형별 요소가 나뉘어 있다.</li>
         <li>통제 어휘가 2개 이상이고, 레코드의 값이 모두 그 목록 안에 있다.</li>
         <li>레코드가 10건 이상, 유형이 4가지 이상, 한 유형은 4건 이하다.</li>
-        <li>빈 DB에서 <code>schema.sql</code>을 다시 돌려도 오류 없이 같은 DB가 만들어진다.</li>
-        <li><code>queries.sql</code>에 질의가 5개 이상 있고, JOIN과 집계가 들어 있다.</li>
+        <li>빈 DB에서 <code>schema.sql.txt</code>을 다시 돌려도 오류 없이 같은 DB가 만들어진다.</li>
+        <li><code>queries.sql.txt</code>에 질의가 5개 이상 있고, JOIN과 집계가 들어 있다.</li>
         <li>아카이브의 대리물과 내 레코드가 식별자와 자료 번호로 서로 이어져 있다.</li>
         <li><code>records.json</code>, <code>records.xml</code>, <code>records-dc.xml</code>이 브라우저에서 오류 없이 열린다.</li>
         <li>사진과 문서에서 남의 개인정보를 가렸다.</li>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<!-- 이 파일은 기말 과제 홈페이지 틀입니다. 주황색 글자와 (예시) 줄을 내 내용으로 바꾸세요.
+     수업 서버: 학생 실습실 → A 내 홈페이지 → index.html [고치기] → 통째로 붙여 넣고 [서버에 저장]. -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>현상 이름 | 메타데이터 기말 과제</title>
+<style>
+:root { --ink:#1d2330; --soft:#4b5565; --faint:#7a8292; --line:#d9dde4; --wash:#eef2f8; --navy:#1f3a5f; --gold:#a8742f; --bg:#fbfaf6; --card:#fff; --ok:#2f7d4f; --bad:#b4413a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; line-height: 1.7; }
+.wrap { max-width: 64rem; margin: 0 auto; padding: 1.4rem 1rem 3rem; }
+header { border-bottom: 3px solid var(--navy); padding-bottom: .8rem; margin-bottom: 1rem; }
+h1 { font-size: 1.7rem; margin: .2rem 0; line-height: 1.35; }
+.by { color: var(--soft); font-size: .95rem; margin: 0; }
+nav { display: flex; flex-wrap: wrap; gap: .4rem; margin: .8rem 0 0; }
+nav a { font-size: .88rem; padding: .1rem .7rem; border: 1px solid var(--line); border-radius: 999px; color: var(--navy); text-decoration: none; background: var(--card); }
+h2 { font-size: 1.3rem; margin: 2.2rem 0 .5rem; color: var(--navy); scroll-margin-top: 1rem; }
+h3 { font-size: 1.05rem; margin: 1.4rem 0 .4rem; }
+p { margin: .4rem 0; }
+.lead { background: var(--wash); border-left: 4px solid var(--navy); padding: .7rem 1rem; border-radius: 6px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; background: var(--card); margin: .5rem 0; }
+th, td { border: 1px solid var(--line); padding: .38rem .55rem; text-align: left; vertical-align: top; }
+thead th { background: var(--wash); white-space: nowrap; }
+code { font-family: ui-monospace, Consolas, "D2Coding", monospace; font-size: .9em; }
+.todo { color: var(--gold); font-weight: 700; }
+.muted { color: var(--faint); font-size: .88rem; }
+.stat { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+.stat span { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .25rem .7rem; font-size: .9rem; }
+details.rec { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: .45rem .8rem; margin: .35rem 0; }
+details.rec summary { cursor: pointer; }
+details.rec summary b { margin-right: .35rem; }
+details.rec table { margin-top: .5rem; font-size: .84rem; }
+.ok { color: var(--ok); font-weight: 700; } .bad { color: var(--bad); font-weight: 700; }
+footer { margin-top: 3rem; padding-top: .8rem; border-top: 1px solid var(--line); color: var(--faint); font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="muted">메타데이터와아카이빙연구 기말 과제</p>
+  <h1><span class="todo">현상 이름을 여기에 (예: 우리 동네 작은 책방의 변화)</span></h1>
+  <p class="by">만든 이: <span class="todo">이름(학번)</span> · 메타데이터와아카이빙연구 · 2026학년도 2학기</p>
+  <nav><a href="#s1">1 현상과 이용자</a><a href="#s2">2 메타데이터 설계</a><a href="#s3">3 레코드</a><a href="#s4">4 파일</a></nav>
+</header>
+
+<h2 id="s1">1. 현상과 이용자</h2>
+<p class="lead"><b>현상</b>: <span class="todo">관찰한 현상을 한 문장으로</span></p>
+<p><span class="todo">왜 이 현상을 골랐는지, 어디서 어떻게 관찰했는지 3~5줄로 적습니다.</span></p>
+<p><b>이용자</b>: <span class="todo">이 기록을 누가 왜 찾을지 (예: 동네 연구자, 지역 기록관, 미래의 나)</span></p>
+<h3>이용자 요구</h3>
+<div class="scroll"><table>
+  <thead><tr><th>번호</th><th>요구</th><th>이용자 과업</th><th>푸는 요소</th><th>푸는 질의</th></tr></thead>
+  <tbody><tr><td>1</td><td>(예시) 제목의 낱말로 자료를 찾는다</td><td>찾기</td><td>본표제, 주제어</td><td>[질의 1]</td></tr><tr><td>2</td><td>…</td><td>확인</td><td>…</td><td>…</td></tr><tr><td>3</td><td>…</td><td>고르기</td><td>…</td><td>…</td></tr><tr><td>4</td><td>…</td><td>얻기</td><td>…</td><td>…</td></tr><tr><td>5</td><td>…</td><td>탐색</td><td>…</td><td>…</td></tr></tbody>
+</table></div>
+
+<h2 id="s2">2. 메타데이터 설계</h2>
+<h3>2-1. 요소 정의표</h3>
+<p class="muted">요소 12개 이상. ‘적용 유형’이 공통이면 모든 유형에, 유형 이름이면 그 유형에만 씁니다.</p>
+<div class="scroll"><table>
+  <thead><tr><th>요소</th><th>정의</th><th>적용 유형</th><th>필수</th><th>반복</th><th>값 형식·통제 어휘</th><th>예</th><th>DC 대응</th><th>푸는 요구</th></tr></thead>
+  <tbody><tr><td>(예시) 식별자 <code>rec.id</code></td><td>레코드를 하나로 가려내는 값</td><td>공통</td><td>필수</td><td>안 됨</td><td>아이디-유형코드-세 자리</td><td>kim01-DOC-004</td><td>identifier</td><td>2</td></tr><tr><td>(예시) 자료 유형 <code>rec.type</code></td><td>자료가 어떤 갈래인지</td><td>공통</td><td>필수</td><td>안 됨</td><td>통제 어휘: 도서, 실물, 기록물, 디지털</td><td>기록물</td><td>type</td><td>1, 5</td></tr><tr><td>(예시) 재질 <code>obj.material</code></td><td>실물을 이루는 물질</td><td>실물</td><td>선택</td><td>됨</td><td>자유 기술</td><td>나무; 철</td><td>format</td><td>3</td></tr><tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr></tbody>
+</table></div>
+
+<h3>2-2. 통제 어휘</h3>
+<div class="scroll"><table>
+  <thead><tr><th>요소</th><th>쓸 수 있는 값</th></tr></thead>
+  <tbody><tr><td>(예시) 자료 유형</td><td>도서 · 실물 · 기록물 · 디지털</td></tr><tr><td>(예시) 이용 대상</td><td>…</td></tr></tbody>
+</table></div>
+
+<h3>2-3. 식별자 규칙</h3>
+<div class="scroll"><table>
+  <thead><tr><th>규칙</th><th>예</th><th>DB에서 지키는 방법</th></tr></thead>
+  <tbody><tr><td>(예시) 아이디-유형코드-세 자리 일련번호</td><td><code>kim01-DOC-004</code></td><td><code>(예시) CHECK (id GLOB &#x27;kim01-[A-Z][A-Z][A-Z]-[0-9][0-9][0-9]&#x27;)</code></td></tr></tbody>
+</table></div>
+
+<h3>2-4. 더블린 코어 대응표</h3>
+<div class="scroll"><table>
+  <thead><tr><th>DC 요소</th><th>내 요소</th><th>비고</th></tr></thead>
+  <tbody><tr><td><code>dc:title</code></td><td><span class="todo">…</span></td><td></td></tr><tr><td><code>dc:creator</code></td><td><span class="todo">…</span></td><td></td></tr><tr><td><code>dc:subject</code></td><td><span class="todo">…</span></td><td></td></tr><tr><td><code>dc:description</code></td><td><span class="todo">…</span></td><td></td></tr><tr><td><code>dc:publisher</code></td><td><span class="todo">…</span></td><td></td></tr><tr><td><code>dc:contributor</code></td><td><span class="todo">…</span></td><td></td></tr><tr><td><code>dc:date</code></td><td><span class="todo">…</span></td><td></td></tr><tr><td><code>dc:type</code></td><td><span class="todo">…</span></td><td></td></tr><tr><td><code>dc:format</code></td><td><span class="todo">…</span></td><td></td></tr><tr><td><code>dc:identifier</code></td><td><span class="todo">…</span></td><td></td></tr><tr><td><code>dc:source</code></td><td><span class="todo">…</span></td><td></td></tr><tr><td><code>dc:language</code></td><td><span class="todo">…</span></td><td></td></tr><tr><td><code>dc:relation</code></td><td><span class="todo">…</span></td><td></td></tr><tr><td><code>dc:coverage</code></td><td><span class="todo">…</span></td><td></td></tr><tr><td><code>dc:rights</code></td><td><span class="todo">…</span></td><td></td></tr></tbody>
+</table></div>
+<p><b>DC로 대응하지 않는 내 요소와 이유</b>: <span class="todo">덤 다운하면 빠지는 요소와, 그래서 잃는 정보</span></p>
+
+<h2 id="s3">3. 레코드</h2>
+<p class="muted">아래 목록은 같은 폴더의 <code>records.json</code>에서 저절로 만들어집니다. 레코드 이름을 누르면 모든 요소가 보입니다.</p>
+<div class="stat" id="rec-stat"></div>
+<div id="rec-list"><p class="muted">불러오는 중…</p></div>
+
+<h2 id="s4">4. 파일</h2>
+<div class="scroll"><table>
+  <thead><tr><th>파일</th><th>내용</th><th>구분</th><th>이 폴더에</th></tr></thead>
+  <tbody><tr><td><a href="index.html"><code>index.html</code></a></td><td>이 페이지: 현상 소개, 설계 네 가지, 레코드 목록</td><td>필수</td><td data-check="index.html">…</td></tr><tr><td><a href="schema.sql.txt"><code>schema.sql.txt</code></a></td><td>CREATE TABLE과 INSERT 전부 (빈 DB에서 다시 돌리면 같은 DB)</td><td>필수</td><td data-check="schema.sql.txt">…</td></tr><tr><td><a href="queries.sql.txt"><code>queries.sql.txt</code></a></td><td>이용자 요구를 푸는 질의 5개 이상 (주석으로 요구 번호)</td><td>필수</td><td data-check="queries.sql.txt">…</td></tr><tr><td><a href="records.json"><code>records.json</code></a></td><td>레코드 전부, 내 스키마 그대로</td><td>필수</td><td data-check="records.json">…</td></tr><tr><td><a href="records.xml"><code>records.xml</code></a></td><td>레코드 전부, 내 스키마 그대로</td><td>필수</td><td data-check="records.xml">…</td></tr><tr><td><a href="records-dc.xml"><code>records-dc.xml</code></a></td><td>더블린 코어로 덤 다운한 레코드</td><td>필수</td><td data-check="records-dc.xml">…</td></tr><tr><td><a href="search.html"><code>search.html</code></a></td><td>records.json 을 불러와 거르는 검색 페이지</td><td>도전</td><td data-check="search.html">…</td></tr></tbody>
+</table></div>
+<p class="muted">수업 서버 홈페이지는 <code>.sql</code> 파일을 받지 않아서 SQL 파일 이름 끝에 <code>.txt</code>를 붙입니다. 내용은 그대로 SQL입니다.</p>
+
+<footer>
+  만든 이: <span class="todo">이름(학번)</span> · 생성형 AI 사용: <span class="todo">쓰지 않음 / 어디에 어떻게 썼는지</span>
+</footer>
+</div>
+<script>
+// ── 레코드 목록: 같은 폴더의 records.json 을 읽어 그립니다 ──────────────
+// 내 records.json 의 키 이름이 다르면 아래 세 줄만 고치세요.
+const CONFIG = { file: 'records.json', id: 'id', title: 'title', type: 'type' };
+
+// 주소가 /u/아이디 처럼 / 없이 끝나도 같은 폴더의 파일을 찾게 합니다.
+const BASE = /\/[^\/.]+$/.test(location.pathname) ? location.pathname.split('/').pop() + '/' : '';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const flat = v => v === null || v === undefined ? '' :
+  Array.isArray(v) ? v.map(x => (x && typeof x === 'object') ? Object.values(x).filter(y => y !== null && y !== '').join(' · ') : x).join('; ') :
+  typeof v === 'object' ? Object.entries(v).filter(([, x]) => x !== null && x !== '').map(([k, x]) => `${k}: ${typeof x === 'object' ? flat(x) : x}`).join(', ') : v;
+
+fetch(BASE + CONFIG.file, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(list => {
+  if (!Array.isArray(list)) list = list.records || [];
+  const groups = {};
+  list.forEach(r => { const t = r[CONFIG.type] || '(유형 없음)'; (groups[t] = groups[t] || []).push(r); });
+  const types = Object.keys(groups);
+  document.getElementById('rec-stat').innerHTML =
+    `<span>레코드 <b>${list.length}</b>건</span><span>유형 <b>${types.length}</b>가지</span>` +
+    types.map(t => `<span>${esc(t)} ${groups[t].length}건${groups[t].length > 4 ? ' <b class="bad">(4건 초과)</b>' : ''}</span>`).join('');
+  document.getElementById('rec-list').innerHTML = types.map(t => `<h3>${esc(t)} (${groups[t].length}건)</h3>` +
+    groups[t].map(r => `<details class="rec"><summary><b>${esc(r[CONFIG.id] ?? '')}</b>${esc(r[CONFIG.title] ?? '')}</summary>
+      <div class="scroll"><table><tbody>${Object.entries(r).filter(([, v]) => v !== null && v !== '' && !(Array.isArray(v) && !v.length))
+        .map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(flat(v))}</td></tr>`).join('')}</tbody></table></div></details>`).join('')).join('');
+}).catch(() => {
+  document.getElementById('rec-list').innerHTML = '<p class="muted">같은 폴더에 <code>records.json</code>을 올리면 여기에 유형별 레코드 목록이 저절로 나타납니다.</p>';
+});
+
+// ── 파일 점검: 과제에 필요한 파일이 이 폴더에 있는지 봅니다 ───────────────
+document.querySelectorAll('[data-check]').forEach(td => {
+  fetch(BASE + td.dataset.check, { cache: 'no-store' }).then(r => {
+    td.innerHTML = r.ok ? '<span class="ok">✓ 있음</span>' : '<span class="bad">✗ 아직 없음</span>';
+  }).catch(() => { td.innerHTML = '<span class="bad">✗ 아직 없음</span>'; });
+});
+</script>
+</body>
+</html>

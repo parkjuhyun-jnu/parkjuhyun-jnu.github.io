@@ -91,7 +91,7 @@
       <div class="where">
         <div><b>① 이 페이지에서</b>각 단계의 [실행]을 누르면 브라우저 안의 SQLite에서 바로 돌아갑니다. 설치와 로그인이 필요 없고, 칸 안의 SQL을 고쳐 실행해도 됩니다. 새로 고치면 처음 상태로 돌아갑니다.</div>
         <div><b>② 수업 서버에서</b><a href="http://1.201.120.29:8080/lab/" target="_blank" rel="noopener">학생 실습실</a> → <b>B SQL 실습실</b> → <b>내 DB</b>에 [복사]한 SQL을 붙여 넣고 실행합니다. 한 번에 <b>30문장</b>까지 실행되므로 단계마다 나눠 넣습니다.</div>
-        <div><b>③ 내 과제로</b>단계마다 있는 <span style="color:var(--gold); font-weight:700">내 과제에서는</span> 상자대로 예시를 내 요소와 레코드로 바꿉니다. 1~4단계 SQL을 모으면 제출할 <code>schema.sql</code>, 6~8단계는 <code>queries.sql</code>이 됩니다.</div>
+        <div><b>③ 내 과제로</b>단계마다 있는 <span style="color:var(--gold); font-weight:700">내 과제에서는</span> 상자대로 예시를 내 요소와 레코드로 바꿉니다. 1~4단계 SQL을 모으면 제출할 <code>schema.sql.txt</code>, 6~8단계는 <code>queries.sql.txt</code>이 됩니다.</div>
       </div>
 
       <nav class="toc" aria-label="이 페이지 차례">
@@ -108,7 +108,7 @@
       </nav>
       <p class="note">SQL 파일 받기:
         <a href="materials/metadata-2026-2/final-project/public-library-example.sql" download>public-library-example.sql</a> (1~4단계, 만들기와 넣기) ·
-        <a href="materials/metadata-2026-2/final-project/public-library-queries.sql" download>public-library-queries.sql</a> (6~9단계, 질의)</p>
+        <a href="materials/metadata-2026-2/final-project/public-library-queries.sql.txt" download>public-library-queries.sql.txt</a> (6~9단계, 질의)</p>
 
       <!-- ─────────────────────────────── -->
       <h2 class="part" id="design">예시 설계: 한빛시립도서관 메타데이터</h2>
@@ -209,7 +209,7 @@
         <h3><span class="no">4</span>레코드 10건 넣기</h3>
         <p>공통 요소 → 사람·주제 → 유형별 요소 → 소장 사항 순서로 넣습니다. 맨 위의 <code>PRAGMA foreign_keys = ON</code>은 외래 키 검사를 켭니다. 수업 서버는 실행할 때마다 새로 연결하므로 넣는 단계마다 이 줄을 둡니다.</p>
         <div class="block" data-src="make-4"></div>
-        <div class="mine"><b>내 과제에서는</b> 내가 관찰한 자료 10건 이상을 넣습니다. 한 테이블의 여러 행은 <code>INSERT INTO … VALUES (…), (…), (…);</code>처럼 한 문장에 넣으면 30문장 한도에 걸리지 않습니다. 1~4단계 SQL을 순서대로 모아 저장하면 제출할 <code>schema.sql</code>이 됩니다(빈 DB에서 다시 돌려 확인).</div>
+        <div class="mine"><b>내 과제에서는</b> 내가 관찰한 자료 10건 이상을 넣습니다. 한 테이블의 여러 행은 <code>INSERT INTO … VALUES (…), (…), (…);</code>처럼 한 문장에 넣으면 30문장 한도에 걸리지 않습니다. 1~4단계 SQL을 순서대로 모아 저장하면 제출할 <code>schema.sql.txt</code>이 됩니다(빈 DB에서 다시 돌려 확인).</div>
       </section>
 
       <section class="step" id="s5">
@@ -240,7 +240,7 @@
         <div class="block" data-src="5-5"></div>
         <div class="block" data-src="5-6"></div>
         <div class="block" data-src="5-7"></div>
-        <div class="mine"><b>내 과제에서는</b> 요구마다 질의를 하나씩 만들고, 위에 <code>-- 요구 3: …</code>처럼 어떤 요구를 푸는지 주석을 답니다. JOIN과 집계(GROUP BY)를 하나 이상 넣으세요. 모아 저장하면 <code>queries.sql</code>입니다.</div>
+        <div class="mine"><b>내 과제에서는</b> 요구마다 질의를 하나씩 만들고, 위에 <code>-- 요구 3: …</code>처럼 어떤 요구를 푸는지 주석을 답니다. JOIN과 집계(GROUP BY)를 하나 이상 넣으세요. 모아 저장하면 <code>queries.sql.txt</code>입니다.</div>
       </section>
 
       <section class="step" id="s8">
@@ -255,7 +255,7 @@
         <p>SQLite의 JSON 함수와 문자열 잇기로 과제 ⑤단계의 파일 내용을 바로 만듭니다. 결과 한 칸을 [결과 복사]하거나 [파일로 받기]로 저장하세요.</p>
         <div class="block" data-src="7-1" data-file="records.json"></div>
         <div class="block" data-src="7-2" data-file="records-dc.xml"></div>
-        <div class="mine"><b>내 과제에서는</b> <code>json_object</code> 안의 이름과 열을 내 요소로 바꿉니다. DC XML은 ②단계의 더블린 코어 대응표와 같아야 합니다. 수업 서버에서 만든 결과는 [결과 복사] 대신 결과 칸을 끌어 복사한 뒤, 학생 실습실 <b>A 내 홈페이지</b>에서 새 파일 <code>records.json</code>, <code>records-dc.xml</code>로 저장합니다. <code>records.xml</code>(내 스키마 그대로의 XML)은 같은 방식으로 요소 이름만 내 것으로 바꾸어 만들면 됩니다.</div>
+        <div class="mine"><b>내 과제에서는</b> <code>json_object</code> 안의 이름과 열을 내 요소로 바꿉니다. DC XML은 ②단계의 더블린 코어 대응표와 같아야 합니다. 수업 서버에서 만든 결과는 [결과 복사] 대신 결과 칸을 끌어 복사한 뒤, 학생 실습실 <b>A 내 홈페이지</b>에서 새 파일 <code>records.json</code>, <code>records-dc.xml</code>로 저장합니다. <code>records.xml</code>(내 스키마 그대로의 XML)은 같은 방식으로 요소 이름만 내 것으로 바꾸어 만들면 됩니다. 홈페이지 첫 화면은 <a href="materials/metadata-2026-2/final-project/site-template/index.html" download="index.html">index.html 틀</a>을 채워 쓰고, 다 채운 모습은 <a href="materials/metadata-2026-2/final-project/example-site/" target="_blank" rel="noopener">공공도서관 예시 홈페이지</a>에서 보세요(이 예시의 <code>records.json</code>, <code>records.xml</code>, <code>records-dc.xml</code>도 열어 볼 수 있습니다).</div>
       </section>
 
       <p class="note" style="margin-top:2rem">
@@ -295,7 +295,7 @@
     const [, ex, qs] = await Promise.all([
       initSqlJs({ locateFile: f => CDN + f }).then(s => { SQL = s; }),
       fetch(BASE + 'public-library-example.sql').then(r => r.text()),
-      fetch(BASE + 'public-library-queries.sql').then(r => r.text()),
+      fetch(BASE + 'public-library-queries.sql.txt').then(r => r.text()),
     ]);
     // 만들기 파일: ── 1 ~ ── 5 로 나눔 (머리 주석은 빼고 PRAGMA부터)
     const secs = ex.split(/\n(?=-- ── \d)/);
