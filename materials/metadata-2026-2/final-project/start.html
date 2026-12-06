@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 이 페이지는 하위 폴더에 있지만 메뉴·꼬리말·CSS가 사이트 맨 위 기준 주소를 쓰므로 base를 맨 위로 둔다 -->
+<base href="../../../">
+<title>기말 과제 길잡이 | 박주현</title>
+<meta name="description" content="메타데이터와아카이빙연구 기말 과제를 처음 읽는 사람을 위한 길잡이. 과제 한눈에 보기, 작은 예로 한 바퀴 돌기, 쉬운 용어 풀이, 날짜별 계획, 수업 서버에서 누를 곳, 자주 막히는 곳.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f3a5f'/%3E%3Cpath d='M9 8h6.2c.9 0 1.8.7 1.8 1.7V24c0-.9-.8-1.6-1.8-1.6H9z' fill='%23fbfaf6'/%3E%3Cpath d='M23 8h-6.2c-.9 0-1.8.7-1.8 1.7V24c0-.9.8-1.6 1.8-1.6H23z' fill='%23a8742f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  .answer { background: var(--gold-wash); border-radius: var(--radius-sm); padding: .9rem 1.1rem; max-width: 70ch; font-size: 1.04rem; line-height: 1.85; margin: 1rem 0; }
+  .prose { max-width: 72ch; font-size: .98rem; line-height: 1.85; color: var(--ink-soft); }
+  .prose b, .lst b { color: var(--ink); }
+  h2.part { font-size: 1.35rem; margin: 2.6rem 0 .5rem; font-family: var(--font-serif); scroll-margin-top: 90px; }
+  h3.sub { font-size: 1.06rem; margin: 1.5rem 0 .4rem; scroll-margin-top: 90px; }
+  code { font-family: ui-monospace, Consolas, "D2Coding", monospace; font-size: .88em; overflow-wrap: anywhere; }
+  .toc { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin: 1rem 0 .3rem; }
+  .toc a { font-size: .86rem; padding: .14rem .65rem; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+  .wrapt { overflow-x: auto; margin: .7rem 0; max-width: 64rem; }
+  table.cmp { width: 100%; min-width: 36rem; border-collapse: collapse; font-size: .88rem; line-height: 1.6; }
+  table.cmp th, table.cmp td { border: 1px solid var(--line); padding: .42rem .6rem; text-align: left; vertical-align: top; }
+  table.cmp thead th { background: var(--line-soft); white-space: nowrap; }
+  table.cmp tbody th { background: var(--surface); font-weight: 600; white-space: nowrap; }
+  table.sheet thead th { background: #e6f0e6; }
+  html[data-theme="dark"] table.sheet thead th { background: var(--line-soft); }
+  .flowline { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); max-width: 64rem; margin: 1rem 0; counter-reset: f; }
+  .flowline div { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem .8rem .7rem 2.6rem; font-size: .9rem; line-height: 1.6; color: var(--ink-soft); }
+  .flowline div::before { counter-increment: f; content: counter(f); position: absolute; left: .7rem; top: .7rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--navy); color: var(--paper); display: grid; place-items: center; font-weight: 700; font-size: .82rem; }
+  .flowline b { display: block; color: var(--ink); font-size: .98rem; }
+  .flowline small { display: block; color: var(--gold); font-weight: 700; margin-top: .2rem; }
+  .big3 { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); max-width: 64rem; margin: 1rem 0; }
+  .big3 div { background: var(--navy-wash); border-radius: var(--radius); padding: .85rem 1rem; font-size: .93rem; line-height: 1.7; }
+  .big3 b { display: block; font-size: 1.02rem; color: var(--navy); margin-bottom: .2rem; }
+  .ex { border: 1px dashed var(--gold); border-radius: var(--radius); padding: .9rem 1rem; margin: .9rem 0; max-width: 64rem; background: var(--surface); }
+  .ex > b { color: var(--gold); }
+  pre.code { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .7rem .9rem; overflow-x: auto; font-size: .82rem; line-height: 1.55; max-width: 64rem; }
+  .lst { max-width: 72ch; font-size: .95rem; line-height: 1.85; color: var(--ink-soft); padding-left: 1.2rem; }
+  dl.faq { max-width: 70ch; }
+  dl.faq dt { font-weight: 700; margin-top: 1rem; color: var(--ink); scroll-margin-top: 90px; }
+  dl.faq dt::before { content: "Q. "; color: var(--gold); }
+  dl.faq dd { margin: .2rem 0 0; color: var(--ink-soft); line-height: 1.8; font-size: .95rem; }
+  .note { font-size: .88rem; color: var(--ink-faint); max-width: 72ch; line-height: 1.7; }
+  .tip { border-left: 4px solid var(--ok); background: color-mix(in srgb, var(--ok) 8%, transparent); border-radius: var(--radius-sm); padding: .6rem .9rem; max-width: 64rem; font-size: .92rem; line-height: 1.75; margin: .8rem 0; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="index.html">박주현<small>전남대학교 문헌정보학과</small></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="메뉴 열기">☰</button>
+    <nav class="nav" id="nav">
+      <a href="about.html">소개</a>
+      <a href="research.html">연구</a>
+      <a href="courses.html" aria-current="page">수업</a>
+      <a href="media.html">미디어</a>
+      <a href="gallery.html">결과물</a>
+      <a href="surveys.html">설문</a>
+      <a href="resources.html">자료실</a>
+      <a href="bk21.html">BK21</a>
+      <a href="en.html" class="nav-en" lang="en" aria-label="English">EN</a>
+      <button class="theme-toggle" type="button"></button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="section">
+    <div class="wrap">
+      <p class="small"><a href="materials/metadata-2026-2/final-project/">← 기말 과제 안내</a></p>
+      <span class="course-card__term">메타데이터와아카이빙연구 · 기말 과제 길잡이</span>
+      <h1 style="font-family:var(--font-serif); margin-top:.3rem">처음 읽는 사람을 위한 기말 과제 길잡이</h1>
+
+      <div class="answer">
+        과제 안내가 어렵게 느껴졌다면 이 페이지부터 읽으세요(15분).
+        한 줄로 말하면 이 과제는 <b>“내가 관찰한 것들을 정리할 목록 카드 양식을 직접 만들고, 그 양식으로 10건을 적어서, 컴퓨터가 찾고 보여 줄 수 있게 저장하기”</b>입니다.
+        도서관 목록 카드를 내 주제에 맞게 새로 디자인한다고 생각하면 됩니다.
+      </div>
+
+      <nav class="toc" aria-label="이 페이지 차례">
+        <a href="materials/metadata-2026-2/final-project/start.html#big">한눈에 보기</a>
+        <a href="materials/metadata-2026-2/final-project/start.html#mini">작은 예로 한 바퀴</a>
+        <a href="materials/metadata-2026-2/final-project/start.html#words">쉬운 용어 풀이</a>
+        <a href="materials/metadata-2026-2/final-project/start.html#plan">날짜별 계획</a>
+        <a href="materials/metadata-2026-2/final-project/start.html#server">서버에서 누를 곳</a>
+        <a href="materials/metadata-2026-2/final-project/start.html#faq">자주 막히는 곳</a>
+      </nav>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="big">한눈에 보기: 결국 세 가지를 만듭니다</h2>
+      <div class="big3">
+        <div><b>① 양식</b>“무엇을 적을지” 정한 규칙표입니다. 제목, 만든이, 날짜처럼 적을 항목(요소)과, 항목마다 반드시 적는지, 여러 번 적을 수 있는지, 아무 말이나 적어도 되는지를 정합니다. → <i>요소 정의표</i></div>
+        <div><b>② 기록 10건</b>그 양식대로 실제 자료 10건을 적습니다. 책, 물건, 문서, 사진처럼 서로 다른 갈래를 4가지 이상 섞습니다. → <i>레코드</i></div>
+        <div><b>③ 저장하고 보여 주기</b>10건을 수업 서버의 데이터베이스에 넣어 찾아보고(SQL), 사진은 아카이브에 맡기고, 웹에서 보이게 올립니다. → <i>내 DB, 아카이브, 홈페이지</i></div>
+      </div>
+      <p class="prose">과제 안내의 ‘할 일 5단계’는 이 세 가지를 순서대로 나눈 것입니다.</p>
+      <div class="flowline">
+        <div><b>관찰하기</b>무엇을 기록할지 정하고, 누가 왜 찾을지 생각합니다.<small>보고서</small></div>
+        <div><b>양식 만들기</b>요소 정의표, 고를 값 목록, 번호 규칙, 더블린 코어 대응표.<small>엑셀이나 종이로 먼저</small></div>
+        <div><b>DB에 넣기</b>양식을 표로 만들고 10건을 넣고 찾아봅니다.<small>서버 B 내 DB</small></div>
+        <div><b>사진 맡기기</b>자료 사진을 아카이브에 올려 보존합니다.<small>서버 C 아카이브</small></div>
+        <div><b>웹에 올리기</b>양식과 10건을 홈페이지와 JSON·XML 파일로 공개합니다.<small>서버 A 내 홈페이지</small></div>
+      </div>
+      <div class="tip"><b>SQL을 처음 써도 괜찮습니다.</b> <a href="materials/metadata-2026-2/final-project/builder.html">설계 도우미</a>에 내 양식(요소 정의표)을 칸 채우듯 적으면 데이터베이스를 만드는 SQL, 10건을 넣을 틀, JSON·더블린 코어 파일을 만드는 SQL까지 대신 써 줍니다. 복사해서 수업 서버에 붙여 넣기만 하면 됩니다.</div>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="mini">작은 예로 한 바퀴 돌기: “우리 동네 작은 책방”</h2>
+      <p class="prose">실제 과제는 10건이지만, 여기서는 3건으로 처음부터 끝까지 한 번 따라가 봅니다. 모두 지어낸 예입니다.</p>
+
+      <h3 class="sub">1) 관찰: 현상과 이용자 정하기</h3>
+      <div class="ex"><b>현상(한 문장)</b>: 동네 작은 책방 ‘골목서점’이 문을 연 뒤 여는 행사와 펴내는 것들.<br>
+        <b>이용자</b>: 동네 기록을 남기려는 주민 모임, 나중에 이 동네를 연구할 사람.<br>
+        <b>요구</b>: ① 행사 이름으로 찾는다(찾기) ② 언제 누가 만든 것인지 확인한다(확인) ③ 사진만 골라 본다(고르기) …</div>
+      <p class="prose">‘현상’은 거창한 말이 아닙니다. <b>내가 직접 보고 자료를 모을 수 있는, 한 문장으로 말할 수 있는 주변의 일</b>이면 됩니다.</p>
+
+      <h3 class="sub">2) 모은 자료 3건 (서로 다른 유형)</h3>
+      <div class="wrapt"><table class="cmp">
+        <thead><tr><th>자료</th><th>유형</th></tr></thead>
+        <tbody>
+          <tr><td>책방이 직접 펴낸 동네 이야기 소책자 『골목 산책』</td><td>도서</td></tr>
+          <tr><td>책방 앞에 붙어 있던 ‘여름 낭독회’ 포스터</td><td>기록물</td></tr>
+          <tr><td>낭독회 날 내가 찍은 사진</td><td>디지털</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="sub">3) 양식 만들기: 요소 정의표 (일부)</h3>
+      <p class="prose">세 자료에 <b>모두 쓰는 항목</b>(공통 요소)과 <b>그 갈래에만 필요한 항목</b>(유형별 요소)을 나눕니다. 소책자에는 쪽수가, 포스터에는 크기가, 사진에는 찍은 기기가 필요하지요.</p>
+      <div class="wrapt"><table class="cmp">
+        <thead><tr><th>요소</th><th>뜻</th><th>어디에 쓰나</th><th>꼭 적나</th><th>여러 개?</th><th>적는 법</th></tr></thead>
+        <tbody>
+          <tr><td>식별자</td><td>겹치지 않는 번호</td><td>공통</td><td>예</td><td>아니요</td><td><code>gol-유형-001</code></td></tr>
+          <tr><td>유형</td><td>어떤 갈래인지</td><td>공통</td><td>예</td><td>아니요</td><td>목록에서 고름: BOOK, DOC, PHOTO</td></tr>
+          <tr><td>제목</td><td>자료의 이름</td><td>공통</td><td>예</td><td>아니요</td><td>적힌 그대로</td></tr>
+          <tr><td>만든이</td><td>만든 사람·기관</td><td>공통</td><td>아니요</td><td><b>예</b></td><td>한 사람씩</td></tr>
+          <tr><td>날짜</td><td>만든 날</td><td>공통</td><td>예</td><td>아니요</td><td><code>2026-07-12</code></td></tr>
+          <tr><td>쪽수</td><td>책의 쪽 수</td><td>도서만</td><td>예</td><td>아니요</td><td>숫자</td></tr>
+          <tr><td>크기</td><td>포스터 가로×세로</td><td>기록물만</td><td>아니요</td><td>아니요</td><td><code>42x59cm</code></td></tr>
+          <tr><td>촬영 기기</td><td>찍은 카메라·폰</td><td>디지털만</td><td>아니요</td><td>아니요</td><td>적힌 그대로</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3 class="sub">4) 그 양식으로 적은 기록 3건 (엑셀로 치면 이런 모양)</h3>
+      <div class="wrapt"><table class="cmp sheet">
+        <thead><tr><th>식별자</th><th>유형</th><th>제목</th><th>만든이</th><th>날짜</th><th>쪽수</th><th>크기</th><th>촬영 기기</th></tr></thead>
+        <tbody>
+          <tr><td>gol-BOOK-001</td><td>BOOK</td><td>골목 산책</td><td>골목서점; 이웃 글쓴이 5명</td><td>2026-05-01</td><td>48</td><td></td><td></td></tr>
+          <tr><td>gol-DOC-001</td><td>DOC</td><td>여름 낭독회</td><td>골목서점</td><td>2026-07-01</td><td></td><td>42x59cm</td><td></td></tr>
+          <tr><td>gol-PHOTO-001</td><td>PHOTO</td><td>낭독회 날 책방 앞</td><td>나</td><td>2026-07-12</td><td></td><td></td><td>스마트폰</td></tr>
+        </tbody>
+      </table></div>
+      <p class="prose">엑셀 한 장에 다 적으면 <b>빈칸이 많고</b>(사진에는 쪽수가 없음), <b>만든이 칸에 여러 사람이 뭉쳐 들어갑니다</b>. 그래서 데이터베이스에서는 표를 나눕니다.</p>
+
+      <h3 class="sub">5) 데이터베이스에서는 표를 이렇게 나눕니다</h3>
+      <div class="wrapt"><table class="cmp">
+        <thead><tr><th>표</th><th>무엇이 들어가나</th><th>왜 나누나</th></tr></thead>
+        <tbody>
+          <tr><th>레코드 표</th><td>식별자, 유형, 제목, 날짜 (공통 요소)</td><td>모든 자료가 한 줄씩</td></tr>
+          <tr><th>만든이 표</th><td>식별자 + 만든이 한 명 (여러 줄)</td><td>만든이가 여럿일 수 있으니(반복 요소)</td></tr>
+          <tr><th>도서 표 · 기록물 표 · 디지털 표</th><td>식별자 + 쪽수 / 크기 / 촬영 기기</td><td>그 갈래에만 있는 요소(유형별 요소)라서, 빈칸이 생기지 않게</td></tr>
+        </tbody>
+      </table></div>
+      <p class="prose">표들은 <b>식별자</b>로 이어집니다. 만든이 표의 <code>gol-BOOK-001</code> 줄은 레코드 표의 <code>gol-BOOK-001</code> 줄의 만든이입니다. 이렇게 나눠 만드는 SQL은 <a href="materials/metadata-2026-2/final-project/builder.html">설계 도우미</a>가 써 줍니다.</p>
+
+      <h3 class="sub">6) 웹에 공개: 같은 기록을 컴퓨터가 읽는 글로</h3>
+      <p class="prose">첫째 기록을 JSON(컴퓨터가 읽는 글 형식)으로 쓰면 이렇습니다. 표의 칸 이름과 값이 그대로 짝지어 적힙니다.</p>
+<pre class="code">{ "id": "gol-BOOK-001", "type": "BOOK", "title": "골목 산책",
+  "creators": ["골목서점", "이웃 글쓴이 5명"], "date": "2026-05-01",
+  "typeSpecific": { "pages": 48 } }</pre>
+      <p class="prose">이것을 세계 공용 15개 항목인 <b>더블린 코어</b>로 옮기면(덤 다운) 이렇게 됩니다. <b>쪽수</b>는 더블린 코어에 맞는 칸이 없어 빠졌습니다. 무엇이 빠지는지 보고서에 적는 것이 과제의 한 부분입니다.</p>
+<pre class="code">&lt;dc:identifier&gt;gol-BOOK-001&lt;/dc:identifier&gt;
+&lt;dc:title&gt;골목 산책&lt;/dc:title&gt;
+&lt;dc:creator&gt;골목서점&lt;/dc:creator&gt;
+&lt;dc:date&gt;2026-05-01&lt;/dc:date&gt;
+&lt;dc:type&gt;BOOK&lt;/dc:type&gt;</pre>
+      <p class="prose">이 한 바퀴를 <b>10건, 4가지 이상의 유형, 12개 이상의 요소</b>로 하면 과제가 됩니다. 더 큰 완성본은 <a href="materials/metadata-2026-2/final-project/sql-guide.html#design">공공도서관 예시</a>와 <a href="materials/metadata-2026-2/final-project/example-site/" target="_blank" rel="noopener">예시 홈페이지</a>에 있습니다.</p>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="words">쉬운 용어 풀이</h2>
+      <p class="prose">과제 안내에 나오는 말을 쉬운 말로 풀었습니다. 모르는 말이 나오면 여기로 돌아오세요.</p>
+      <div class="wrapt"><table class="cmp">
+        <thead><tr><th>말</th><th>쉽게 말하면</th><th>과제에서는</th></tr></thead>
+        <tbody>
+          <tr><th>메타데이터</th><td>자료를 설명하는 자료. 도서관 목록 카드의 내용</td><td>내가 만드는 양식과 10건의 기록 전체</td></tr>
+          <tr><th>요소</th><td>설명하는 항목 하나. 엑셀의 <b>열 제목</b>(제목, 날짜 …)</td><td>12개 이상 정합니다</td></tr>
+          <tr><th>레코드</th><td>자료 한 건에 대한 설명 한 줄. 엑셀의 <b>한 행</b></td><td>10건 이상 적습니다</td></tr>
+          <tr><th>요소 정의표</th><td>요소마다 뜻, 꼭 적는지, 여러 번 적는지, 적는 법을 정한 규칙표</td><td>②단계의 핵심 결과물</td></tr>
+          <tr><th>공통 요소 / 유형별 요소</th><td>모든 자료에 쓰는 항목 / 그 갈래에만 쓰는 항목(쪽수는 책에만)</td><td>정의표에서 나눠 적습니다</td></tr>
+          <tr><th>필수 / 반복</th><td>꼭 적어야 함 / 한 자료에 여러 번 적을 수 있음(만든이 여럿)</td><td>정의표의 칸</td></tr>
+          <tr><th>통제 어휘</th><td>아무 말이나 못 쓰고 <b>정해 둔 목록에서 고르는</b> 값. 드롭다운 메뉴처럼</td><td>‘자료 유형’과 하나 더, 2개 이상</td></tr>
+          <tr><th>식별자</th><td>겹치지 않게 붙이는 번호. 학번 같은 것</td><td>번호 붙이는 규칙을 정합니다</td></tr>
+          <tr><th>이용자 과업</th><td>사람이 자료를 쓸 때 하는 일: 찾기, 확인하기, 고르기, 얻기, 둘러보기(탐색)</td><td>요구 5개를 이 말로 나눠 봅니다</td></tr>
+          <tr><th>더블린 코어(DC)</th><td>제목, 만든이, 날짜 등 15개 항목으로 된 세계 공용 메타데이터. 공용어</td><td>내 요소가 15개 가운데 무엇에 해당하는지 표로</td></tr>
+          <tr><th>덤 다운</th><td>내 자세한 요소를 DC 15개로 줄여 옮기기. 통역하면 뉘앙스가 빠지듯 일부 정보가 빠짐</td><td><code>records-dc.xml</code>, 빠진 정보는 보고서에</td></tr>
+          <tr><th>테이블 · 열 · 행</th><td>데이터베이스의 표 · 세로 칸 · 가로 줄</td><td>요소 = 열, 레코드 = 행</td></tr>
+          <tr><th>기본 키</th><td>한 줄을 하나로 가려내는 칸. 보통 식별자</td><td><code>PRIMARY KEY</code></td></tr>
+          <tr><th>외래 키</th><td>다른 표에 있는 값만 쓰게 하는 연결. “이 식별자는 레코드 표에 있는 것이어야 한다”</td><td><code>REFERENCES</code></td></tr>
+          <tr><th>NOT NULL / CHECK</th><td>비워 두지 못하게 / 정해 둔 규칙에 맞는 값만 받게</td><td>필수 요소 / 통제 어휘와 번호 규칙을 컴퓨터가 지키게</td></tr>
+          <tr><th>반복 요소 나누기(정규화)</th><td>만든이가 여럿이면 칸을 늘리지 않고 표를 따로 만들어 한 줄에 한 명씩</td><td>반복 요소는 별도 표</td></tr>
+          <tr><th>1:1로 잇기</th><td>유형별 표의 한 줄이 레코드 한 건과 짝을 이룸(식별자가 같음)</td><td>유형별 요소 표</td></tr>
+          <tr><th>SQL · 질의</th><td>데이터베이스에 시키는 말 · 그중에서 “이런 것을 찾아 줘”라는 말(SELECT)</td><td>요구마다 질의 하나, 5개 이상</td></tr>
+          <tr><th>JSON · XML</th><td>표의 내용을 컴퓨터가 읽기 좋게 적은 글 형식 두 가지</td><td><code>records.json</code>, <code>records.xml</code></td></tr>
+          <tr><th>직렬화</th><td>표에 있는 기록을 JSON·XML 같은 파일 글로 옮겨 적는 일</td><td>⑤단계</td></tr>
+          <tr><th>대리물</th><td>실물 대신 보관하는 사진·스캔·녹음. 실물을 서버에 넣을 수는 없으니까</td><td>자료마다 사진 하나 이상을 아카이브에</td></tr>
+          <tr><th>기술 메타데이터</th><td>파일 자체의 정보(크기, 해상도, 찍은 때). 서버가 저절로 뽑아 줌</td><td>아카이브 자료 화면에서 읽기만</td></tr>
+          <tr><th>고정성 · SHA-256</th><td>파일이 바뀌지 않았는지 확인하는 것 · 그 확인에 쓰는 ‘파일 지문’</td><td>아카이브가 자동으로 잼, 결과를 보고서에</td></tr>
+          <tr><th>보존 기록</th><td>그 파일에 언제 무슨 일을 했는지 적힌 일지</td><td>아카이브 자료 화면 아래</td></tr>
+          <tr><th>BagIt</th><td>파일과 설명과 지문 목록을 한 상자(zip)에 함께 싸는 규칙. 다른 기관에 넘길 때 씀</td><td>아카이브 [내보내기]로 받아 열어 보고 설명</td></tr>
+        </tbody>
+      </table></div>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="plan">날짜별 계획 (예시)</h2>
+      <p class="prose">결과물 마감은 <b>12월 15일(화) 23:59</b>입니다. 하루에 한두 시간씩 이렇게 나누면 무리가 없습니다.</p>
+      <div class="wrapt"><table class="cmp">
+        <thead><tr><th>날</th><th>할 일</th><th>도와주는 곳</th></tr></thead>
+        <tbody>
+          <tr><th>12/7(월)~8(화)</th><td>현상 정하기, 자료 10건 이상 모으고 사진 찍기(4가지 유형 이상), 이용자 요구 5개 적기</td><td>이 페이지 ‘작은 예’</td></tr>
+          <tr><th>12/9(수)</th><td>요소 정의표(12개 이상), 통제 어휘(2개 이상), 식별자 규칙, 더블린 코어 대응표</td><td><a href="materials/metadata-2026-2/final-project/builder.html">설계 도우미</a>, <a href="materials/metadata-2026-2/final-project/sql-guide.html#design">공공도서관 예시</a></td></tr>
+          <tr><th>12/10(목)</th><td>도우미가 만든 SQL로 내 DB에 표 만들기, 10건 넣기</td><td>도우미 → 서버 B 내 DB</td></tr>
+          <tr><th>12/11(금)</th><td>질의 5개 이상 만들기, 품질 검사, 아카이브에 사진 올리고 더블린 코어 달기</td><td><a href="materials/metadata-2026-2/final-project/sql-guide.html#s6">SQL 따라하기 6~7단계</a>, 서버 C</td></tr>
+          <tr><th>12/12(토)</th><td>JSON·XML·DC 파일 만들기, <code>index.html</code> 틀 채워 올리기</td><td>도우미의 JSON·DC SQL, <a href="materials/metadata-2026-2/final-project/site-template/index.html" download="index.html">index.html 틀</a></td></tr>
+          <tr><th>12/13(일)~14(월)</th><td>보고서 쓰기(7장), 화면 캡처 넣기</td><td><a href="materials/metadata-2026-2/final-project/#report">보고서 차례</a></td></tr>
+          <tr><th>12/15(화) 23:59</th><td><b>보고서(PDF) 제출</b>, 설명 칸 첫 줄에 홈페이지 주소</td><td><a href="upload.html?course=metadata-2026-2">결과물 올리기</a></td></tr>
+          <tr><th>12/16(수) 23:59</th><td><b>발표자료 제출</b></td><td>결과물 올리기</td></tr>
+          <tr><th>12/17(목) 20:00</th><td><b>줌 발표</b> 10분 + 질의 5분</td><td>줌 주소는 문자로</td></tr>
+        </tbody>
+      </table></div>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="server">수업 서버에서 누를 곳</h2>
+      <p class="prose">주소: <a href="http://1.201.120.29:8080/lab/" target="_blank" rel="noopener">http://1.201.120.29:8080/lab/</a> → 수업 코드, 아이디, 숫자 네 자리 비밀번호를 넣습니다(서버 실습 때 만든 것). 잊었으면 교수님께 초기화를 부탁하세요.</p>
+      <div class="wrapt"><table class="cmp">
+        <thead><tr><th>칸</th><th>과제에서 하는 일</th><th>누르는 순서</th></tr></thead>
+        <tbody>
+          <tr><th>B SQL 실습실</th><td>표 만들기, 10건 넣기, 질의, JSON·XML 만들기</td><td>B → 위쪽에서 <b>내 DB</b> 고르기 → 도우미나 따라하기에서 [복사]한 SQL 붙여 넣기 → 실행. 한 번에 30문장까지라 나눠서 넣습니다.</td></tr>
+          <tr><th>C 우리 반 아카이브</th><td>자료 사진(대리물) 보존</td><td>C → 사진 끌어다 놓기 → 자료 화면에서 제목·만든이·날짜·주제어·설명·권리 적기(‘메타데이터 6/6’) → <b>설명</b> 칸에 내 레코드 식별자 적기 → 자료 화면 맨 위에 보이는 <b>아카이브 식별자</b>(예: <code>class-lab:2026-0012</code>)를 내 레코드의 ‘대리물’ 요소에 적기 → 하나를 골라 [내보내기]에서 BagIt 받아 열어 보기</td></tr>
+          <tr><th>A 내 홈페이지</th><td>양식과 10건 공개</td><td>A → <code>index.html</code>의 [고치기] → <a href="materials/metadata-2026-2/final-project/site-template/index.html" download="index.html">틀</a>을 통째로 붙여 넣고 고쳐 [서버에 저장] → [새 파일]로 <code>records.json</code> 등을 만들어 B에서 나온 결과를 붙여 넣기 → 내 주소 <code>/u/아이디/</code>를 열어 확인</td></tr>
+        </tbody>
+      </table></div>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="faq">자주 막히는 곳</h2>
+      <dl class="faq">
+        <dt id="q1">‘현상’이 정확히 무엇인가요? 주제를 못 정하겠어요.</dt>
+        <dd>내가 직접 보고 자료를 모을 수 있는 주변의 일이면 됩니다. 한 문장으로 말할 수 있으면 충분합니다. 예: “우리 학과 게시판에 붙는 행사 홍보”, “할머니 댁 부엌 살림살이”, “내가 다니는 카페가 바꿔 온 메뉴판과 컵”. 자료(책·물건·문서·사진)를 4가지 갈래 이상 모을 수 있는지가 고르는 기준입니다.</dd>
+        <dt id="q2">자료 유형 4가지를 어떻게 나누나요?</dt>
+        <dd>과제 안내의 유형 표(도서·연속간행물, 박물·실물, 기록물·문서, 디지털·시청각, 장소·행사)에서 고르면 됩니다. 사진은 ‘디지털·시청각’, 영수증과 포스터는 ‘기록물·문서’, 컵이나 간판은 ‘박물·실물’입니다. 한 유형은 4건까지라 10건이면 자연히 3~4가지가 섞입니다.</dd>
+        <dt id="q3">요소를 12개나 어떻게 채우나요?</dt>
+        <dd>공통 요소 6~8개(식별자, 유형, 제목, 만든이, 날짜, 주제어, 설명, 대리물)에 유형마다 1~2개씩(책: 쪽수, 실물: 재질·크기, 문서: 생산 목적, 사진: 촬영 기기)을 더하면 금방 12개가 넘습니다. 이용자 요구를 풀려면 무엇이 필요한지 생각하면 요소가 저절로 나옵니다.</dd>
+        <dt id="q4">통제 어휘가 하나 더 필요하다는데 무엇으로 하나요?</dt>
+        <dd>값이 몇 가지로 정해지는 요소면 됩니다. 예: 상태(좋음·보통·손상), 이용 대상(아동·청소년·일반), 공개 범위(공개·비공개), 재질(종이·나무·금속·플라스틱).</dd>
+        <dt id="q5">SQL을 잘 몰라요. 표를 어떻게 만드나요?</dt>
+        <dd><a href="materials/metadata-2026-2/final-project/builder.html">설계 도우미</a>에 요소 정의표를 칸 채우듯 넣으면 SQL을 대신 써 줍니다. [브라우저에서 시험]으로 오류가 없는지 본 뒤 [복사]해서 서버 B 내 DB에 붙여 넣으세요. SQL이 무엇을 하는지는 <a href="materials/metadata-2026-2/final-project/sql-guide.html">SQL 따라하기</a>에서 공공도서관 예로 한 줄씩 볼 수 있습니다.</dd>
+        <dt id="q6">공통 요소와 유형별 요소를 꼭 표를 나눠야 하나요?</dt>
+        <dd>네. 한 표에 다 넣으면 사진 기록에 ‘쪽수’ 빈칸이 생기고, 책 기록에 ‘촬영 기기’ 빈칸이 생깁니다. 유형별 표로 나누면 그 유형에만 그 칸이 있습니다. 도우미가 나눠서 만들어 줍니다.</dd>
+        <dt id="q7">질의 5개는 무엇을 만들어야 하나요?</dt>
+        <dd>①단계에서 적은 이용자 요구 하나에 질의 하나입니다. “제목에 ‘낭독’이 들어간 것 찾기”(찾기), “gol-DOC-001의 모든 정보 보기”(확인), “사진만 날짜순으로”(고르기), “유형별로 몇 건인지”(집계) 같은 것입니다. JOIN(표 잇기)과 집계(GROUP BY)가 하나씩은 들어가야 합니다. <a href="materials/metadata-2026-2/final-project/sql-guide.html#s7">따라하기 7단계</a>의 예를 내 표 이름으로 바꾸면 됩니다.</dd>
+        <dt id="q8">records.json은 손으로 써야 하나요?</dt>
+        <dd>아닙니다. 도우미가 만든 ‘JSON 만들기 SQL’을 서버 내 DB에서 실행하면 결과 한 칸에 JSON 전체가 나옵니다. 그것을 복사해 홈페이지 A에서 새 파일 <code>records.json</code>으로 저장합니다. <code>records-dc.xml</code>도 같은 방법입니다. <code>records.xml</code>(내 스키마 그대로의 XML)은 도우미가 만든 ‘XML 만들기 SQL’로 만듭니다.</dd>
+        <dt id="q9">schema.sql.txt는 무엇이고 왜 .txt인가요?</dt>
+        <dd>표를 만들고 10건을 넣은 SQL을 모두 모아 둔 파일입니다. 빈 DB에서 이 파일을 다시 돌리면 내 DB가 그대로 다시 만들어져야 합니다. 수업 서버 홈페이지가 <code>.sql</code> 파일을 받지 않아서 끝에 <code>.txt</code>를 붙입니다. 내용은 SQL 그대로입니다.</dd>
+        <dt id="q10">아카이브 자료와 내 레코드는 어떻게 잇나요?</dt>
+        <dd>아카이브에 사진을 올리면 자료 화면 맨 위에 <b>아카이브 식별자</b>(예: <code>class-lab:2026-0012</code>)가 생깁니다. 그 자료의 <b>설명</b> 칸에 내 식별자(예: <code>gol-PHOTO-001</code>)를 적고, 내 레코드의 ‘대리물’ 요소에는 그 아카이브 식별자를 적습니다. 서로 가리키게 하는 것입니다.</dd>
+        <dt id="q11">생성형 AI를 써도 되나요?</dt>
+        <dd>설계를 돕거나 SQL 오류를 고치는 데 써도 됩니다. 다만 레코드의 값은 직접 관찰하고 확인한 것이어야 하고, 어디에 어떻게 썼는지 보고서 끝에 밝힙니다.</dd>
+        <dt id="q12">그래도 이해가 안 되는 곳이 있으면요?</dt>
+        <dd>과제 안내와 SQL 따라하기의 절 제목 옆 <b>「이해가 안 돼요」</b>를 눌러 구체적으로 적어 주세요. 확인해서 설명을 보충합니다.</dd>
+      </dl>
+
+      <p class="note" style="margin-top:2rem">
+        다음으로 읽을 곳: <a href="materials/metadata-2026-2/final-project/">기말 과제 안내(평가 기준 포함)</a> ·
+        <a href="materials/metadata-2026-2/final-project/builder.html">설계 도우미</a> ·
+        <a href="materials/metadata-2026-2/final-project/sql-guide.html">SQL 따라하기</a> ·
+        <a href="materials/metadata-2026-2/final-project/example-site/" target="_blank" rel="noopener">예시 홈페이지</a>
+      </p>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/layout.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/page-feedback.js"></script>
+</body>
+</html>

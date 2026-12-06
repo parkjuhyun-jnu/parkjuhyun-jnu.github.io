@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 이 페이지는 하위 폴더에 있지만 메뉴·꼬리말·CSS가 사이트 맨 위 기준 주소를 쓰므로 base를 맨 위로 둔다 -->
+<base href="../../../">
+<title>설계 도우미: 정의표에서 SQL까지 | 박주현</title>
+<meta name="description" content="메타데이터와아카이빙연구 기말 과제 설계 도우미. 자료 유형과 요소 정의표를 칸 채우듯 적으면 표 만들기 SQL, 레코드 넣기 틀, 품질 검사, records.json·records.xml·records-dc.xml을 만드는 SQL, index.html에 붙일 표를 만들어 줍니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f3a5f'/%3E%3Cpath d='M9 8h6.2c.9 0 1.8.7 1.8 1.7V24c0-.9-.8-1.6-1.8-1.6H9z' fill='%23fbfaf6'/%3E%3Cpath d='M23 8h-6.2c-.9 0-1.8.7-1.8 1.7V24c0-.9.8-1.6 1.8-1.6H23z' fill='%23a8742f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  .answer { background: var(--gold-wash); border-radius: var(--radius-sm); padding: .9rem 1.1rem; max-width: 72ch; font-size: 1.02rem; line-height: 1.8; margin: 1rem 0; }
+  .prose { max-width: 74ch; font-size: .96rem; line-height: 1.8; color: var(--ink-soft); }
+  .prose b { color: var(--ink); }
+  h2.part { font-size: 1.3rem; margin: 2.4rem 0 .5rem; font-family: var(--font-serif); scroll-margin-top: 90px; }
+  code { font-family: ui-monospace, Consolas, "D2Coding", monospace; font-size: .88em; }
+  .bar { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .6rem 0; }
+  .wrapt { overflow-x: auto; margin: .5rem 0; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+  table.ed { border-collapse: collapse; font-size: .85rem; min-width: 100%; }
+  table.ed th, table.ed td { border-bottom: 1px solid var(--line-soft); padding: .3rem .35rem; text-align: left; vertical-align: top; }
+  table.ed thead th { background: var(--navy-wash); white-space: nowrap; font-size: .8rem; position: sticky; top: 0; }
+  table.ed input[type=text], table.ed select { font: inherit; font-size: .85rem; padding: .28rem .4rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); width: 100%; min-width: 6rem; }
+  table.ed input.w-s { min-width: 5rem; } table.ed input.w-l { min-width: 11rem; }
+  table.ed td.c { text-align: center; }
+  table.ed tr.fixed td { color: var(--ink-faint); background: var(--surface); }
+  .x { font: inherit; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: .15rem .5rem; cursor: pointer; color: var(--ink-soft); }
+  .msgs { list-style: none; padding: 0; margin: .6rem 0; max-width: 64rem; }
+  .msgs li { padding: .35rem .7rem; border-radius: 6px; margin: .25rem 0; font-size: .9rem; line-height: 1.6; }
+  .msgs li.ok { background: color-mix(in srgb, var(--ok) 10%, transparent); color: var(--ok); }
+  .msgs li.warn { background: var(--gold-wash); color: var(--ink); }
+  .msgs li.bad { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); }
+  .out { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: .9rem 1rem; margin: 1rem 0; max-width: 64rem; }
+  .out h3 { margin: 0 0 .25rem; font-size: 1.02rem; }
+  .out p { margin: .2rem 0 .5rem; font-size: .9rem; line-height: 1.7; color: var(--ink-soft); }
+  .out textarea { width: 100%; min-height: 9rem; font-family: ui-monospace, Consolas, "D2Coding", monospace; font-size: .8rem; line-height: 1.5; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); color: var(--ink); white-space: pre; resize: vertical; }
+  .test pre { max-height: 18rem; overflow: auto; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .6rem .7rem; font-size: .78rem; white-space: pre-wrap; word-break: break-all; }
+  .note { font-size: .86rem; color: var(--ink-faint); max-width: 74ch; line-height: 1.7; }
+  .help { font-size: .82rem; color: var(--ink-faint); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="index.html">박주현<small>전남대학교 문헌정보학과</small></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="메뉴 열기">☰</button>
+    <nav class="nav" id="nav">
+      <a href="about.html">소개</a>
+      <a href="research.html">연구</a>
+      <a href="courses.html" aria-current="page">수업</a>
+      <a href="media.html">미디어</a>
+      <a href="gallery.html">결과물</a>
+      <a href="surveys.html">설문</a>
+      <a href="resources.html">자료실</a>
+      <a href="bk21.html">BK21</a>
+      <a href="en.html" class="nav-en" lang="en" aria-label="English">EN</a>
+      <button class="theme-toggle" type="button"></button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="section">
+    <div class="wrap">
+      <p class="small"><a href="materials/metadata-2026-2/final-project/">← 기말 과제 안내</a> · <a href="materials/metadata-2026-2/final-project/start.html">처음이라면 길잡이</a></p>
+      <span class="course-card__term">메타데이터와아카이빙연구 · 기말 과제 설계 도우미</span>
+      <h1 style="font-family:var(--font-serif); margin-top:.3rem">설계 도우미: 요소 정의표를 적으면 SQL을 만들어 줍니다</h1>
+
+      <div class="answer">
+        <b>① 자료 유형</b>과 <b>② 요소</b>를 칸 채우듯 적으면, 아래에 <b>표 만들기 SQL</b>, <b>10건 넣기 틀</b>, <b>품질 검사</b>,
+        <b>records.json · records.xml · records-dc.xml을 만드는 SQL</b>, <b>index.html에 붙일 표</b>가 저절로 만들어집니다.
+        [브라우저에서 시험]으로 오류가 없는지 확인한 뒤 [복사]해서 수업 서버에 붙여 넣으세요.
+        적은 내용은 이 브라우저에 저장되고, [설계 파일 받기]로 다른 컴퓨터에 옮길 수 있습니다.
+      </div>
+
+      <div class="bar">
+        <button class="btn btn--ghost btn--sm" type="button" id="ex">예시 불러오기 (골목서점)</button>
+        <button class="btn btn--ghost btn--sm" type="button" id="blank">비우고 새로 시작</button>
+        <button class="btn btn--ghost btn--sm" type="button" id="save">설계 파일 받기</button>
+        <label class="btn btn--ghost btn--sm" style="cursor:pointer">설계 파일 불러오기<input type="file" id="load" accept=".json,application/json" hidden></label>
+      </div>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="p1">① 자료 유형과 식별자</h2>
+      <p class="prose">식별자는 <code>앞글자-유형코드-세 자리 번호</code>로 만듭니다. 앞글자는 내 주제를 나타내는 영문 소문자(예: <code>gol</code>), 유형코드는 영문 대문자 2~6자(예: <code>BOOK</code>)입니다. 과제는 <b>4가지 이상</b>입니다.</p>
+      <div class="bar"><label>식별자 앞글자 <input type="text" id="prefix" maxlength="12" style="width:8rem" placeholder="gol"></label>
+        <span class="help" id="idex"></span></div>
+      <div class="wrapt"><table class="ed" id="types">
+        <thead><tr><th>유형코드</th><th>유형 이름</th><th></th></tr></thead><tbody></tbody></table></div>
+      <button class="btn btn--ghost btn--sm" type="button" id="addType">+ 유형 더하기</button>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="p2">② 요소 정의표</h2>
+      <p class="prose">
+        한 줄에 요소 하나입니다. <b>열 이름</b>은 데이터베이스의 칸 이름이라 영문 소문자와 숫자, 밑줄(_)로 씁니다(예: <code>title</code>, <code>made_date</code>).
+        <b>적용</b>이 ‘공통’이면 모든 유형에, 유형을 고르면 그 유형에만 쓰는 요소입니다. <b>반복</b>은 한 자료에 여러 번 적을 수 있는 요소(만든이 여럿 등)입니다.
+        <b>통제 어휘</b>에 값을 쉼표로 적으면 그 값만 쓸 수 있게 됩니다. 식별자와 자료 유형은 이미 들어 있습니다.
+      </p>
+      <div class="wrapt"><table class="ed" id="els">
+        <thead><tr><th>요소 이름</th><th>열 이름</th><th>적용</th><th>필수</th><th>반복</th><th>값 종류</th><th>통제 어휘(쉼표로)</th><th>정의</th><th>예</th><th>DC 대응</th><th>푸는 요구</th><th></th></tr></thead>
+        <tbody></tbody></table></div>
+      <button class="btn btn--ghost btn--sm" type="button" id="addEl">+ 요소 더하기</button>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="p3">③ 점검</h2>
+      <ul class="msgs" id="msgs"></ul>
+      <div class="bar"><button class="btn btn--sm" type="button" id="test">브라우저에서 시험</button>
+        <span class="help">표 만들기 → 넣기 틀 → 품질 검사 → JSON·XML 만들기를 이 브라우저 안의 SQLite로 차례로 돌려 봅니다.</span></div>
+      <div class="test" id="testout"></div>
+
+      <!-- ─────────────────────────────── -->
+      <h2 class="part" id="p4">④ 만들어진 것: 복사해서 쓰세요</h2>
+      <p class="prose">SQL은 수업 서버 <b>B SQL 실습실 → 내 DB</b>에 순서대로 붙여 넣고 실행합니다. 한 번에 30문장까지라, 넘으면 <code>-- 나눠 넣기</code> 줄에서 나눠 넣으세요.
+        1번과 2번(10건을 채운 것)을 이어 저장한 것이 제출할 <code>schema.sql.txt</code>입니다.</p>
+      <div id="outs"></div>
+      <p class="note">도우미가 만든 SQL은 출발점입니다. 고쳐 써도 되고, 원리는 <a href="materials/metadata-2026-2/final-project/sql-guide.html">SQL 따라하기</a>에서 공공도서관 예로 볼 수 있습니다.</p>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/layout.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/page-feedback.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+<script>
+(() => {
+  const KEY = 'fp-builder-v1';
+  const DC = ['', 'title', 'creator', 'subject', 'description', 'publisher', 'contributor', 'date', 'type', 'format', 'identifier', 'source', 'language', 'relation', 'coverage', 'rights'];
+  const KIND = { text: '글자', int: '정수', date: '날짜(YYYY…)' };
+  const RESERVED = new Set(['id', 'type', 'rec_id', 'seq', 'value', 'order', 'group', 'select', 'from', 'where', 'table', 'index', 'check', 'default', 'references', 'primary', 'key', 'and', 'or', 'not', 'null', 'in', 'as', 'by', 'on', 'join', 'case', 'when', 'then', 'else', 'end', 'unique', 'create', 'drop', 'insert', 'values', 'into', 'set', 'update', 'delete', 'limit', 'having', 'union', 'all', 'distinct', 'exists', 'between', 'like', 'glob', 'is', 'to', 'of', 'transaction', 'view']);
+  const EXAMPLE = {
+    prefix: 'gol',
+    types: [{ code: 'BOOK', name: '도서' }, { code: 'DOC', name: '기록물' }, { code: 'OBJ', name: '실물' }, { code: 'PHOTO', name: '디지털 사진' }],
+    els: [
+      { name: '제목', col: 'title', applies: '*', req: true, rep: false, kind: 'text', vocab: '', def: '자료의 이름', ex: '골목 산책', dc: 'title', need: '1' },
+      { name: '만든이', col: 'creator', applies: '*', req: false, rep: true, kind: 'text', vocab: '', def: '만든 사람이나 기관', ex: '골목서점', dc: 'creator', need: '2' },
+      { name: '만든 날', col: 'made_date', applies: '*', req: true, rep: false, kind: 'date', vocab: '', def: '만들거나 찍은 날', ex: '2026-07-12', dc: 'date', need: '2, 3' },
+      { name: '주제어', col: 'subject', applies: '*', req: true, rep: true, kind: 'text', vocab: '', def: '무엇에 관한 자료인가', ex: '낭독회', dc: 'subject', need: '1, 5' },
+      { name: '설명', col: 'description', applies: '*', req: false, rep: false, kind: 'text', vocab: '', def: '자료에 대한 짧은 설명', ex: '여름 낭독회를 알린 포스터', dc: 'description', need: '2' },
+      { name: '장소', col: 'place', applies: '*', req: false, rep: false, kind: 'text', vocab: '', def: '자료가 만들어지거나 쓰인 곳', ex: '골목서점 앞', dc: 'coverage', need: '5' },
+      { name: '공개 범위', col: 'access', applies: '*', req: true, rep: false, kind: 'text', vocab: '공개, 비공개', def: '누구나 볼 수 있는가', ex: '공개', dc: 'rights', need: '4' },
+      { name: '대리물', col: 'surrogate', applies: '*', req: false, rep: false, kind: 'text', vocab: '', def: '아카이브에 올린 사진의 식별자', ex: 'class-lab:2026-0012', dc: 'relation', need: '4' },
+      { name: '쪽수', col: 'pages', applies: 'BOOK', req: true, rep: false, kind: 'int', vocab: '', def: '책의 쪽 수', ex: '48', dc: '', need: '3' },
+      { name: '펴낸 곳', col: 'publisher', applies: 'BOOK', req: false, rep: false, kind: 'text', vocab: '', def: '책을 펴낸 곳', ex: '골목서점', dc: 'publisher', need: '2' },
+      { name: '생산 목적', col: 'purpose', applies: 'DOC', req: false, rep: false, kind: 'text', vocab: '', def: '왜 만든 문서인가', ex: '행사 홍보', dc: '', need: '2' },
+      { name: '크기', col: 'size', applies: 'DOC', req: false, rep: false, kind: 'text', vocab: '', def: '가로x세로', ex: '42x59cm', dc: 'format', need: '3' },
+      { name: '재질', col: 'material', applies: 'OBJ', req: true, rep: true, kind: 'text', vocab: '종이, 나무, 금속, 플라스틱, 천, 유리', def: '물건을 이루는 물질', ex: '나무', dc: 'format', need: '3' },
+      { name: '상태', col: 'condition', applies: 'OBJ', req: true, rep: false, kind: 'text', vocab: '좋음, 보통, 손상', def: '지금 물건의 상태', ex: '보통', dc: '', need: '3' },
+      { name: '촬영 기기', col: 'device', applies: 'PHOTO', req: false, rep: false, kind: 'text', vocab: '', def: '찍은 카메라나 폰', ex: '스마트폰', dc: '', need: '' },
+      { name: '파일 형식', col: 'file_format', applies: 'PHOTO', req: true, rep: false, kind: 'text', vocab: 'JPEG, PNG, HEIC', def: '사진 파일의 형식', ex: 'JPEG', dc: 'format', need: '3' },
+    ],
+  };
+  const BLANK = { prefix: '', types: [{ code: '', name: '' }], els: [{ name: '', col: '', applies: '*', req: true, rep: false, kind: 'text', vocab: '', def: '', ex: '', dc: '', need: '' }] };
+
+  let S;
+  try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch { S = null; }
+  if (!S) S = JSON.parse(JSON.stringify(EXAMPLE));
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* 저장 못 해도 됨 */ } };
+  const vocabOf = (e) => String(e.vocab || '').split(/[,，]/).map((x) => x.trim()).filter(Boolean);
+  const typeName = (code) => (S.types.find((t) => t.code === code) || {}).name || code;
+  const tbl = (code) => 't_' + code.toLowerCase();
+  const XESC = (x) => `replace(replace(replace(CAST(${x} AS TEXT), '&', '&amp;'), '<', '&lt;'), '>', '&gt;')`;
+
+  // ─────────────── 화면 그리기 ───────────────
+  function renderTypes() {
+    $('types').tBodies[0].innerHTML = S.types.map((t, i) => `<tr>
+      <td><input type="text" class="w-s" data-t="${i}" data-f="code" value="${esc(t.code)}" placeholder="BOOK" maxlength="6"></td>
+      <td><input type="text" data-t="${i}" data-f="name" value="${esc(t.name)}" placeholder="도서"></td>
+      <td><button class="x" type="button" data-deltype="${i}" aria-label="유형 지우기">지우기</button></td></tr>`).join('');
+  }
+  function renderEls() {
+    const opts = (cur) => `<option value="*" ${cur === '*' ? 'selected' : ''}>공통</option>` +
+      S.types.filter((t) => t.code).map((t) => `<option value="${esc(t.code)}" ${cur === t.code ? 'selected' : ''}>${esc(t.name || t.code)}만</option>`).join('');
+    const fixed = `<tr class="fixed"><td>식별자</td><td><code>id</code></td><td>공통</td><td class="c">✓</td><td class="c"></td><td>글자</td><td>(식별자 규칙)</td><td>레코드를 하나로 가려내는 값</td><td></td><td>identifier</td><td></td><td></td></tr>
+      <tr class="fixed"><td>자료 유형</td><td><code>type</code></td><td>공통</td><td class="c">✓</td><td class="c"></td><td>글자</td><td>(① 유형코드)</td><td>자료가 어떤 갈래인지</td><td></td><td>type</td><td></td><td></td></tr>`;
+    $('els').tBodies[0].innerHTML = fixed + S.els.map((e, i) => `<tr>
+      <td><input type="text" data-e="${i}" data-f="name" value="${esc(e.name)}" placeholder="제목"></td>
+      <td><input type="text" class="w-s" data-e="${i}" data-f="col" value="${esc(e.col)}" placeholder="title"></td>
+      <td><select data-e="${i}" data-f="applies">${opts(e.applies)}</select></td>
+      <td class="c"><input type="checkbox" data-e="${i}" data-f="req" ${e.req ? 'checked' : ''} aria-label="필수"></td>
+      <td class="c"><input type="checkbox" data-e="${i}" data-f="rep" ${e.rep ? 'checked' : ''} aria-label="반복"></td>
+      <td><select data-e="${i}" data-f="kind">${Object.entries(KIND).map(([k, v]) => `<option value="${k}" ${e.kind === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+      <td><input type="text" class="w-l" data-e="${i}" data-f="vocab" value="${esc(e.vocab)}" placeholder="(비우면 자유롭게)"></td>
+      <td><input type="text" class="w-l" data-e="${i}" data-f="def" value="${esc(e.def)}"></td>
+      <td><input type="text" data-e="${i}" data-f="ex" value="${esc(e.ex)}"></td>
+      <td><select data-e="${i}" data-f="dc">${DC.map((d) => `<option value="${d}" ${e.dc === d ? 'selected' : ''}>${d || '(없음)'}</option>`).join('')}</select></td>
+      <td><input type="text" class="w-s" data-e="${i}" data-f="need" value="${esc(e.need)}" placeholder="1, 3"></td>
+      <td><button class="x" type="button" data-delel="${i}" aria-label="요소 지우기">지우기</button></td></tr>`).join('');
+  }
+  function renderAll() { $('prefix').value = S.prefix; renderTypes(); renderEls(); update(); }
+
+  document.addEventListener('input', (ev) => {
+    const t = ev.target;
+    if (t.id === 'prefix') { S.prefix = t.value.trim().toLowerCase(); }
+    else if (t.dataset.t !== undefined) {
+      const v = t.dataset.f === 'code' ? t.value.trim().toUpperCase() : t.value;
+      const old = S.types[t.dataset.t].code;
+      S.types[t.dataset.t][t.dataset.f] = v;
+      if (t.dataset.f === 'code') { S.els.forEach((e) => { if (e.applies === old) e.applies = v; }); }
+      clearTimeout(renderEls._t); renderEls._t = setTimeout(renderEls, 600);
+    } else if (t.dataset.e !== undefined) {
+      const e = S.els[t.dataset.e];
+      e[t.dataset.f] = t.type === 'checkbox' ? t.checked : (t.dataset.f === 'col' ? t.value.trim().toLowerCase() : t.value);
+    } else return;
+    save(); update();
+  });
+  document.addEventListener('change', (ev) => { if (ev.target.matches('select[data-e], input[type=checkbox][data-e]')) { ev.target.dispatchEvent(new Event('input', { bubbles: true })); } });
+  document.addEventListener('click', (ev) => {
+    const b = ev.target;
+    if (b.dataset.deltype !== undefined) { S.types.splice(+b.dataset.deltype, 1); if (!S.types.length) S.types.push({ code: '', name: '' }); save(); renderAll(); }
+    if (b.dataset.delel !== undefined) { S.els.splice(+b.dataset.delel, 1); save(); renderAll(); }
+    if (b.dataset.copy !== undefined) copy($(b.dataset.copy).value, b);
+    if (b.dataset.dl !== undefined) download(b.dataset.name, $(b.dataset.dl).value);
+  });
+  $('addType').onclick = () => { S.types.push({ code: '', name: '' }); save(); renderAll(); };
+  $('addEl').onclick = () => { S.els.push({ name: '', col: '', applies: '*', req: false, rep: false, kind: 'text', vocab: '', def: '', ex: '', dc: '', need: '' }); save(); renderAll(); };
+  $('ex').onclick = () => { if (confirm('지금 적은 내용을 지우고 예시(골목서점)를 불러올까요?')) { S = JSON.parse(JSON.stringify(EXAMPLE)); save(); renderAll(); } };
+  $('blank').onclick = () => { if (confirm('지금 적은 내용을 모두 지울까요? 먼저 [설계 파일 받기]로 저장해 두면 안전합니다.')) { S = JSON.parse(JSON.stringify(BLANK)); save(); renderAll(); } };
+  $('save').onclick = () => download('metadata-design.json', JSON.stringify(S, null, 2));
+  $('load').onchange = async (ev) => {
+    const f = ev.target.files[0]; if (!f) return;
+    try { const d = JSON.parse(await f.text()); if (!d.types || !d.els) throw 0; S = d; save(); renderAll(); }
+    catch { alert('설계 파일을 읽지 못했습니다.'); }
+    ev.target.value = '';
+  };
+
+  // ─────────────── 점검 ───────────────
+  function check() {
+    const m = [];
+    const types = S.types.filter((t) => t.code || t.name);
+    const els = S.els.filter((e) => e.name || e.col);
+    if (!/^[a-z][a-z0-9]{1,11}$/.test(S.prefix)) m.push(['bad', '식별자 앞글자는 영문 소문자로 시작하는 2~12자(영문 소문자, 숫자)로 적어 주세요.']);
+    const codes = new Set();
+    types.forEach((t) => {
+      if (!/^[A-Z][A-Z0-9]{1,5}$/.test(t.code)) m.push(['bad', `유형코드 ‘${t.code || '(빈칸)'}’: 영문 대문자로 시작하는 2~6자로 적어 주세요.`]);
+      if (codes.has(t.code)) m.push(['bad', `유형코드 ‘${t.code}’가 두 번 있습니다.`]);
+      codes.add(t.code);
+      if (!t.name.trim()) m.push(['bad', `유형코드 ‘${t.code}’의 이름을 적어 주세요.`]);
+    });
+    const seen = {};
+    els.forEach((e, i) => {
+      const n = e.name || `${i + 1}번째 요소`;
+      if (!e.name.trim()) m.push(['bad', `${i + 1}번째 요소의 이름을 적어 주세요.`]);
+      if (!/^[a-z][a-z0-9_]{0,29}$/.test(e.col)) m.push(['bad', `‘${n}’의 열 이름은 영문 소문자로 시작해 영문 소문자, 숫자, 밑줄(_)로 적어 주세요(예: made_date).`]);
+      else if (RESERVED.has(e.col)) m.push(['bad', `‘${n}’의 열 이름 ‘${e.col}’은 SQL이 쓰는 낱말이라 쓸 수 없습니다. 다른 이름(예: ${e.col}_name)으로 바꿔 주세요.`]);
+      const k = (e.applies || '*') + ':' + e.col;
+      if (seen[k]) m.push(['bad', `열 이름 ‘${e.col}’이 같은 자리(${e.applies === '*' ? '공통' : typeName(e.applies)})에 두 번 있습니다.`]);
+      seen[k] = 1;
+      if (e.applies !== '*' && !codes.has(e.applies)) m.push(['bad', `‘${n}’의 적용 유형 ‘${e.applies}’가 ①에 없습니다.`]);
+      if (e.kind === 'int' && vocabOf(e).some((v) => !/^-?\d+$/.test(v))) m.push(['bad', `‘${n}’은 정수인데 통제 어휘에 숫자가 아닌 값이 있습니다.`]);
+    });
+    const total = els.length + 2;
+    const vocabN = els.filter((e) => vocabOf(e).length).length + 1;
+    const repN = els.filter((e) => e.rep).length;
+    const typeSpecific = els.filter((e) => e.applies !== '*').length;
+    m.push([total >= 12 ? 'ok' : 'warn', `요소 ${total}개 (식별자, 자료 유형 포함) — 과제는 12개 이상`]);
+    m.push([types.length >= 4 ? 'ok' : 'warn', `자료 유형 ${types.length}가지 — 과제는 4가지 이상`]);
+    m.push([vocabN >= 2 ? 'ok' : 'warn', `통제 어휘 ${vocabN}개 (자료 유형 포함) — 과제는 2개 이상`]);
+    m.push([repN >= 1 ? 'ok' : 'warn', `반복 요소 ${repN}개 — 반복 요소는 별도 표로 나뉩니다(평가 ⑤). 만든이·주제어처럼 여러 번 적는 요소가 있는지 보세요.`]);
+    m.push([typeSpecific >= 1 ? 'ok' : 'warn', `유형별 요소 ${typeSpecific}개 — 유형에만 필요한 요소(쪽수, 재질 등)를 넣으세요.`]);
+    const noDc = els.filter((e) => !e.dc).length;
+    if (noDc) m.push(['warn', `DC 대응이 없는 요소 ${noDc}개 — 덤 다운하면 빠지는 요소입니다. 보고서에 왜 빠지는지 적으세요.`]);
+    return { m, ok: !m.some(([k]) => k === 'bad'), types, els };
+  }
+
+  // ─────────────── SQL 만들기 ───────────────
+  function colDef(e, isRepValue) {
+    const name = isRepValue ? 'value' : e.col;
+    const v = vocabOf(e);
+    let d = `${name} ${e.kind === 'int' ? 'INTEGER' : 'TEXT'}${(e.req || isRepValue) ? ' NOT NULL' : ''}`;
+    if (v.length) d += ` CHECK (${name} IN (${v.map((x) => e.kind === 'int' ? x : q(x)).join(', ')}))`;
+    else if (e.kind === 'date') d += ` CHECK (${name} GLOB '[0-9][0-9][0-9][0-9]*')`;
+    return d;
+  }
+  function sample(e) {
+    const v = vocabOf(e);
+    if (v.length) return e.kind === 'int' ? v[0] : q(v[0]);
+    if (e.kind === 'int') return /^\d+$/.test(e.ex) ? e.ex : '1';
+    if (e.kind === 'date') return /^\d{4}/.test(e.ex) ? q(e.ex) : q('2026-01-01');
+    return q(e.ex ? e.ex : `(${e.name})`);
+  }
+
+  function build(types, els) {
+    const P = S.prefix;
+    const common = els.filter((e) => e.applies === '*');
+    const commonFlat = common.filter((e) => !e.rep), commonRep = common.filter((e) => e.rep);
+    const byType = types.map((t) => {
+      const te = els.filter((e) => e.applies === t.code);
+      return { t, flat: te.filter((e) => !e.rep), rep: te.filter((e) => e.rep) };
+    });
+    const repTables = [...commonRep.map((e) => ({ name: 'rec_' + e.col, e })),
+      ...byType.flatMap((b) => b.rep.map((e) => ({ name: tbl(b.t.code) + '_' + e.col, e })))];
+    const typeTables = byType.filter((b) => b.flat.length).map((b) => ({ name: tbl(b.t.code), b }));
+
+    // 1. 표 만들기
+    const L = [];
+    L.push(`-- 표 만들기: ${P} (설계 도우미가 만듦)`, 'PRAGMA foreign_keys = ON;', '');
+    L.push('-- 예전 표 지우기(다시 실행해도 되게)');
+    [...repTables.map((x) => x.name), ...typeTables.map((x) => x.name), 'rec', 'mtype'].forEach((n) => L.push(`DROP TABLE IF EXISTS ${n};`));
+    L.push('', '-- 자료 유형 (통제 어휘)', 'CREATE TABLE mtype (\n  code TEXT PRIMARY KEY,\n  name TEXT NOT NULL UNIQUE\n);');
+    L.push('INSERT INTO mtype (code, name) VALUES\n' + types.map((t) => `  (${q(t.code)}, ${q(t.name)})`).join(',\n') + ';', '');
+    L.push('-- 공통 요소: 모든 유형이 쓰는 레코드 표');
+    const recCols = [
+      `  id TEXT PRIMARY KEY,                                   -- 식별자`,
+      `  type TEXT NOT NULL REFERENCES mtype(code),             -- 자료 유형`,
+      ...commonFlat.map((e) => `  ${colDef(e)},`.padEnd(56) + ` -- ${e.name}`),
+      `  CHECK (id = '${P}-' || type || '-' || substr(id, -3) AND substr(id, -3) GLOB '[0-9][0-9][0-9]')   -- 식별자 규칙`,
+    ];
+    L.push('CREATE TABLE rec (\n' + recCols.join('\n') + '\n);', '');
+    repTables.forEach(({ name, e }) => {
+      L.push(`-- 반복 요소: ${e.name}${e.applies !== '*' ? ` (${typeName(e.applies)}만)` : ''}`);
+      L.push(`CREATE TABLE ${name} (\n  rec_id TEXT NOT NULL REFERENCES rec(id) ON DELETE CASCADE,\n  seq INTEGER NOT NULL,              -- 적은 순서 1, 2, 3 …\n  ${colDef(e, true)},\n  PRIMARY KEY (rec_id, seq)\n);`, '');
+    });
+    typeTables.forEach(({ name, b }) => {
+      L.push(`-- 유형별 요소: ${b.t.name} (레코드와 1:1)`);
+      L.push(`CREATE TABLE ${name} (\n  rec_id TEXT PRIMARY KEY REFERENCES rec(id) ON DELETE CASCADE,\n` +
+        b.flat.map((e, i, a) => `  ${colDef(e)}${i < a.length - 1 ? ',' : ''}`.padEnd(56) + ` -- ${e.name}`).join('\n') + '\n);', '');
+    });
+    const schema = splitBy30(L.join('\n'));
+
+    // 2. 넣기 틀
+    const I = ['-- 10건 넣기 틀: 유형마다 한 줄씩 예를 넣었습니다. 줄을 복사해 10건 이상으로 늘리고 값을 바꾸세요.',
+      '-- 식별자는 앞글자-유형코드-세 자리 번호(001, 002 …). 작은따옴표 안의 글자를 바꾸고, 빈 요소는 NULL 로 적습니다.',
+      'PRAGMA foreign_keys = ON;', ''];
+    const ids = types.map((t) => `${P}-${t.code}-001`);
+    I.push(`INSERT INTO rec (id, type${commonFlat.map((e) => ', ' + e.col).join('')}) VALUES\n` +
+      types.map((t, i) => `  (${q(ids[i])}, ${q(t.code)}${commonFlat.map((e) => ', ' + sample(e)).join('')})`).join(',\n') + ';', '');
+    commonRep.forEach((e) => {
+      I.push(`-- ${e.name}: 한 자료에 여러 개면 seq 를 1, 2, 3 … 으로`);
+      I.push(`INSERT INTO rec_${e.col} (rec_id, seq, value) VALUES\n` + ids.map((id) => `  (${q(id)}, 1, ${sample(e)})`).join(',\n') + ';', '');
+    });
+    byType.forEach((b, i) => {
+      if (b.flat.length) {
+        I.push(`-- ${b.t.name}의 유형별 요소`);
+        I.push(`INSERT INTO ${tbl(b.t.code)} (rec_id${b.flat.map((e) => ', ' + e.col).join('')}) VALUES\n  (${q(ids[i])}${b.flat.map((e) => ', ' + sample(e)).join('')});`, '');
+      }
+      b.rep.forEach((e) => {
+        I.push(`-- ${b.t.name}의 ${e.name} (반복)`);
+        I.push(`INSERT INTO ${tbl(b.t.code)}_${e.col} (rec_id, seq, value) VALUES\n  (${q(ids[i])}, 1, ${sample(e)});`, '');
+      });
+    });
+    const inserts = I.join('\n');
+
+    // 3. 품질 검사
+    const C = ['-- 품질 검사: 하나씩 실행해 보세요.', '', '-- (1) 유형별 건수: 한 유형 4건 이하, 모두 10건 이상',
+      "SELECT t.code, t.name, COUNT(r.id) AS 건수,\n       CASE WHEN COUNT(r.id) > 4 THEN '4건 초과' ELSE '통과' END AS 판정\nFROM mtype t LEFT JOIN rec r ON r.type = t.code\nGROUP BY t.code;", '',
+      'SELECT COUNT(*) AS 모든_레코드 FROM rec;', ''];
+    if (typeTables.length) {
+      C.push('-- (2) 유형별 요소를 넣지 않은 레코드 (0행이면 통과)');
+      C.push('SELECT r.id, r.type FROM rec r\nWHERE ' + typeTables.map(({ name, b }) => `(r.type = ${q(b.t.code)} AND NOT EXISTS (SELECT 1 FROM ${name} x WHERE x.rec_id = r.id))`).join('\n   OR ') + ';', '');
+    }
+    const reqRep = repTables.filter((x) => x.e.req);
+    if (reqRep.length) {
+      C.push('-- (3) 필수인 반복 요소가 빠진 레코드 (0행이면 통과)');
+      C.push(reqRep.map(({ name, e }) => `SELECT r.id, ${q(e.name)} AS 빠진_요소 FROM rec r WHERE ${e.applies === '*' ? '' : `r.type = ${q(e.applies)} AND `}NOT EXISTS (SELECT 1 FROM ${name} x WHERE x.rec_id = r.id)`).join('\nUNION ALL\n') + ';', '');
+    }
+    C.push('-- (4) 내 요구를 푸는 질의는 SQL 따라하기 7단계의 예를 내 표 이름으로 바꿔 만드세요.', `SELECT r.id, r.type${commonFlat[0] ? ', r.' + commonFlat[0].col : ''} FROM rec r ORDER BY r.id;`);
+    const checks = C.join('\n');
+
+    // 4. JSON
+    const arr = (table) => `json((SELECT json_group_array(value) FROM (SELECT value FROM ${table} WHERE rec_id = r.id ORDER BY seq)))`;
+    const typeJson = byType.filter((b) => b.flat.length || b.rep.length).map((b) => {
+      const parts = [...b.flat.map((e) => `${q(e.col)}, x.${e.col}`), ...b.rep.map((e) => `${q(e.col)}, ${arr(tbl(b.t.code) + '_' + e.col)}`)];
+      return `      WHEN ${q(b.t.code)} THEN (SELECT json_object(${parts.join(', ')})${b.flat.length ? ` FROM ${tbl(b.t.code)} x WHERE x.rec_id = r.id` : ''})`;
+    });
+    const jparts = [`'id', r.id`, `'type', t.name`, ...commonFlat.map((e) => `${q(e.col)}, r.${e.col}`), ...commonRep.map((e) => `${q(e.col)}, ${arr('rec_' + e.col)}`)];
+    if (typeJson.length) jparts.push(`'typeSpecific', json(CASE r.type\n${typeJson.join('\n')}\n    END)`);
+    const json = `-- records.json 만들기: 결과 한 칸을 그대로 복사해 홈페이지 A의 새 파일 records.json 에 붙여 넣습니다.\nSELECT json_group_array(json(rj)) AS records_json FROM (\n  SELECT json_object(\n    ${jparts.join(',\n    ')}\n  ) AS rj\n  FROM rec r JOIN mtype t ON t.code = r.type\n  ORDER BY r.id\n);`;
+
+    // 5. 내 스키마 XML
+    const xline = (tag, expr, ind) => `coalesce('${ind}<${tag}>' || ${XESC(expr)} || '</${tag}>' || char(10), '')`;
+    const xrep = (tag, table, ind) => `coalesce((SELECT group_concat('${ind}<${tag}>' || ${XESC('value')} || '</${tag}>', char(10)) FROM (SELECT value FROM ${table} WHERE rec_id = r.id ORDER BY seq)) || char(10), '')`;
+    const xtype = byType.filter((b) => b.flat.length || b.rep.length).map((b) => {
+      const inner = [...b.flat.map((e) => xline(e.col, 'x.' + e.col, '      ')), ...b.rep.map((e) => xrep(e.col, tbl(b.t.code) + '_' + e.col, '      '))];
+      return `      WHEN ${q(b.t.code)} THEN coalesce((SELECT '    <typeSpecific>' || char(10) || ${inner.join(' || ')} || '    </typeSpecific>' || char(10)${b.flat.length ? ` FROM ${tbl(b.t.code)} x WHERE x.rec_id = r.id` : ''}), '')`;
+    });
+    const xparts = [...commonFlat.map((e) => xline(e.col, 'r.' + e.col, '    ')), ...commonRep.map((e) => xrep(e.col, 'rec_' + e.col, '    '))];
+    if (xtype.length) xparts.push(`CASE r.type\n${xtype.join('\n')}\n      ELSE '' END`);
+    const xml = `-- records.xml 만들기 (내 스키마 그대로): 결과 한 칸을 복사해 새 파일 records.xml 에 붙여 넣습니다.\nSELECT '<?xml version="1.0" encoding="UTF-8"?>' || char(10) || '<records>' || char(10)\n    || group_concat(x, char(10)) || char(10) || '</records>' AS records_xml\nFROM (\n  SELECT '  <record id="' || r.id || '" type="' || r.type || '">' || char(10)\n    || ${xparts.join('\n    || ')}\n    || '  </record>' AS x\n  FROM rec r ORDER BY r.id\n);`;
+
+    // 6. 더블린 코어 XML
+    const ord = (d) => DC.indexOf(d);
+    const dcRows = [`  SELECT id, ${ord('identifier')}, 'identifier', id FROM rec`, `  UNION ALL SELECT r.id, ${ord('type')}, 'type', t.name FROM rec r JOIN mtype t ON t.code = r.type`];
+    els.filter((e) => e.dc).forEach((e) => {
+      if (e.applies === '*' && !e.rep) dcRows.push(`  UNION ALL SELECT id, ${ord(e.dc)}, '${e.dc}', CAST(${e.col} AS TEXT) FROM rec          -- ${e.name}`);
+      else if (e.applies === '*') dcRows.push(`  UNION ALL SELECT rec_id, ${ord(e.dc)}, '${e.dc}', CAST(value AS TEXT) FROM rec_${e.col}   -- ${e.name}`);
+      else if (!e.rep) dcRows.push(`  UNION ALL SELECT rec_id, ${ord(e.dc)}, '${e.dc}', CAST(${e.col} AS TEXT) FROM ${tbl(e.applies)}   -- ${e.name}`);
+      else dcRows.push(`  UNION ALL SELECT rec_id, ${ord(e.dc)}, '${e.dc}', CAST(value AS TEXT) FROM ${tbl(e.applies)}_${e.col}   -- ${e.name}`);
+    });
+    const dcx = `-- records-dc.xml 만들기 (더블린 코어로 덤 다운): 결과 한 칸을 복사해 새 파일 records-dc.xml 에 붙여 넣습니다.\nWITH dc(id, ord, el, val) AS (\n${dcRows.join('\n')}\n),\nlines AS (\n  SELECT id, ord, '    <dc:' || el || '>' || ${XESC('val')} || '</dc:' || el || '>' AS line\n  FROM dc WHERE val IS NOT NULL\n),\nrecs AS (\n  SELECT id, '  <record>' || char(10) || group_concat(line, char(10)) || char(10) || '  </record>' AS x\n  FROM (SELECT * FROM lines ORDER BY id, ord) GROUP BY id\n)\nSELECT '<?xml version="1.0" encoding="UTF-8"?>' || char(10)\n    || '<records xmlns:dc="http://purl.org/dc/elements/1.1/">' || char(10)\n    || group_concat(x, char(10)) || char(10) || '</records>' AS records_dc_xml\nFROM (SELECT * FROM recs ORDER BY id);`;
+
+    // 7. index.html 에 붙일 표
+    const fmt = (e) => vocabOf(e).length ? '통제 어휘: ' + vocabOf(e).join(', ') : KIND[e.kind];
+    const where = (e) => e.applies === '*' ? (e.rep ? 'rec_' + e.col + '.value' : 'rec.' + e.col) : (e.rep ? tbl(e.applies) + '_' + e.col + '.value' : tbl(e.applies) + '.' + e.col);
+    const row = (cells) => '<tr>' + cells.map((c) => `<td>${c}</td>`).join('') + '</tr>';
+    const defRows = [
+      row([`식별자 <code>rec.id</code>`, '레코드를 하나로 가려내는 값', '공통', '필수', '안 됨', esc(`${P}-유형코드-세 자리`), esc(ids[0] || ''), 'identifier', '']),
+      row([`자료 유형 <code>rec.type</code>`, '자료가 어떤 갈래인지', '공통', '필수', '안 됨', esc('통제 어휘: ' + types.map((t) => `${t.code} ${t.name}`).join(', ')), esc(types[0] ? types[0].code : ''), 'type', '']),
+      ...els.map((e) => row([`${esc(e.name)} <code>${esc(where(e))}</code>`, esc(e.def), e.applies === '*' ? '공통' : esc(typeName(e.applies)), e.req ? '필수' : '선택', e.rep ? '됨' : '안 됨', esc(fmt(e)), esc(e.ex), e.dc || '(빠짐)', esc(e.need)])),
+    ];
+    const vocRows = [row(['자료 유형', esc(types.map((t) => `${t.code} ${t.name}`).join(' · '))]),
+      ...els.filter((e) => vocabOf(e).length).map((e) => row([esc(e.name) + (e.applies !== '*' ? ` (${esc(typeName(e.applies))})` : ''), esc(vocabOf(e).join(' · '))]))];
+    const idRow = row([esc(`${P}-유형코드-세 자리 일련번호`), `<code>${esc(ids[0] || '')}</code>`, `<code>${esc(`CHECK (id = '${P}-' || type || '-' || substr(id, -3))`)}</code>`]);
+    const dcTable = DC.slice(1).map((d) => {
+      const mine = [...(d === 'identifier' ? ['식별자'] : []), ...(d === 'type' ? ['자료 유형'] : []), ...els.filter((e) => e.dc === d).map((e) => e.name + (e.applies !== '*' ? ` (${typeName(e.applies)})` : ''))];
+      return row([`<code>dc:${d}</code>`, mine.length ? esc(mine.join(', ')) : '—', '']);
+    });
+    const html = `<!-- index.html 틀에서 표마다 <tbody> … </tbody> 사이를 아래 것으로 바꿉니다. -->\n\n<!-- 2-1. 요소 정의표 -->\n${defRows.join('\n')}\n\n<!-- 2-2. 통제 어휘 -->\n${vocRows.join('\n')}\n\n<!-- 2-3. 식별자 규칙 -->\n${idRow}\n\n<!-- 2-4. 더블린 코어 대응표 (비고 칸은 직접 채우세요) -->\n${dcTable.join('\n')}\n`;
+
+    return { schema, inserts, checks, json, xml, dcx, html };
+  }
+
+  // 30문장 넘으면 나눠 넣기 표시
+  function splitBy30(sql) {
+    const stmts = sql.split(/;\s*\n/);
+    if (stmts.length <= 30) return sql;
+    const out = []; let n = 0, part = 1;
+    stmts.forEach((s, i) => {
+      const real = s.replace(/--[^\n]*/g, '').trim();
+      if (real) n++;
+      if (n > 29) { out.push(`\n-- ─── 나눠 넣기 ${++part}: 위까지 실행한 뒤 여기서부터 붙여 넣으세요 ───\nPRAGMA foreign_keys = ON;`); n = 1; }
+      out.push(s + (i < stmts.length - 1 ? ';' : ''));
+    });
+    return out.join('\n');
+  }
+
+  // ─────────────── 결과 그리기 ───────────────
+  const OUTS = [
+    ['o-schema', '1. 표 만들기 SQL', '서버 B → 내 DB에 붙여 넣고 실행. 내 표가 모두 만들어집니다(예전 내 표는 지우고 새로).', 'schema'],
+    ['o-ins', '2. 10건 넣기 틀', '유형마다 한 줄씩 예가 들어 있습니다. 줄을 복사해 10건 이상으로 늘리고 값을 내 자료로 바꾼 뒤 실행하세요. 1번과 이것을 이어 저장하면 제출할 schema.sql.txt 입니다.', 'inserts'],
+    ['o-chk', '3. 품질 검사 SQL', '레코드를 다 넣은 뒤 하나씩 실행해 빠진 곳이 없는지 봅니다.', 'checks'],
+    ['o-json', '4. records.json 만드는 SQL', '실행하면 결과 한 칸에 JSON 전체가 나옵니다. 복사해 홈페이지 A에서 새 파일 records.json 에 붙여 넣고 저장합니다.', 'json'],
+    ['o-xml', '5. records.xml 만드는 SQL (내 스키마 그대로)', '같은 방법으로 새 파일 records.xml 에 저장합니다.', 'xml'],
+    ['o-dc', '6. records-dc.xml 만드는 SQL (더블린 코어로 덤 다운)', '같은 방법으로 새 파일 records-dc.xml 에 저장합니다. DC 대응이 없는 요소는 여기서 빠집니다.', 'dcx'],
+    ['o-html', '7. index.html 에 붙일 표', 'index.html 틀의 표마다 <tbody> … </tbody> 사이를 이것으로 바꿉니다. 이용자 요구 표와 DC 대응표의 비고는 직접 채우세요.', 'html'],
+  ];
+  $('outs').innerHTML = OUTS.map(([id, h, p]) => `<div class="out"><h3>${h}</h3><p>${esc(p)}</p>
+    <textarea id="${id}" readonly spellcheck="false" rows="12"></textarea>
+    <div class="bar"><button class="btn btn--sm" type="button" data-copy="${id}">복사</button>
+    <button class="btn btn--ghost btn--sm" type="button" data-dl="${id}" data-name="${id === 'o-html' ? 'index-tables.html' : id.slice(2) + '.sql.txt'}">파일로 받기</button></div></div>`).join('');
+
+  let last = null;
+  function update() {
+    const pre = S.prefix || 'gol';
+    $('idex').textContent = `예: ${pre}-${(S.types[0] && S.types[0].code) || 'BOOK'}-001`;
+    const c = check();
+    $('msgs').innerHTML = c.m.map(([k, t]) => `<li class="${k}">${k === 'ok' ? '✓ ' : k === 'bad' ? '✗ ' : '! '}${esc(t)}</li>`).join('');
+    if (!c.ok) { OUTS.forEach(([id]) => { $(id).value = '-- 위 ③ 점검의 빨간 줄을 먼저 고쳐 주세요.'; }); last = null; return; }
+    last = build(c.types, c.els);
+    OUTS.forEach(([id, , , k]) => { $(id).value = last[k]; });
+  }
+
+  // ─────────────── 브라우저에서 시험 ───────────────
+  let SQLP = null;
+  $('test').onclick = async () => {
+    const out = $('testout');
+    if (!last) { out.innerHTML = '<ul class="msgs"><li class="bad">✗ ③ 점검의 빨간 줄을 먼저 고쳐 주세요.</li></ul>'; return; }
+    out.innerHTML = '<p class="help">시험하는 중…</p>';
+    try { SQLP = SQLP || await initSqlJs({ locateFile: (f) => 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/' + f }); }
+    catch { out.innerHTML = '<ul class="msgs"><li class="bad">✗ SQLite를 불러오지 못했습니다. 인터넷 연결을 확인하세요.</li></ul>'; return; }
+    const db = new SQLP.Database();
+    const res = [];
+    const step = (name, sql, fn) => {
+      try { const r = db.exec(sql.replace(/--[^\n]*나눠 넣기[^\n]*\n/g, '')); res.push(['ok', name + ': 오류 없음' + (fn ? fn(r) : '')]); return r; }
+      catch (e) { res.push(['bad', `${name}: ${e.message}`]); return null; }
+    };
+    step('1. 표 만들기', last.schema);
+    step('2. 넣기 틀', last.inserts, () => ` (레코드 ${db.exec('SELECT COUNT(*) FROM rec')[0].values[0][0]}건 들어감)`);
+    step('3. 품질 검사', last.checks);
+    let jsonText = '', xmlText = '', dcText = '';
+    const r4 = step('4. records.json', last.json); if (r4) jsonText = r4[0].values[0][0];
+    const r5 = step('5. records.xml', last.xml); if (r5) xmlText = r5[0].values[0][0];
+    const r6 = step('6. records-dc.xml', last.dcx); if (r6) dcText = r6[0].values[0][0];
+    try { JSON.parse(jsonText); res.push(['ok', 'records.json: 올바른 JSON']); } catch { res.push(['bad', 'records.json: JSON으로 읽히지 않습니다']); }
+    const xok = (t) => t && !new DOMParser().parseFromString(t, 'application/xml').querySelector('parsererror');
+    res.push(xok(xmlText) ? ['ok', 'records.xml: 올바른 XML'] : ['bad', 'records.xml: XML로 읽히지 않습니다']);
+    res.push(xok(dcText) ? ['ok', 'records-dc.xml: 올바른 XML'] : ['bad', 'records-dc.xml: XML로 읽히지 않습니다']);
+    db.close();
+    let pretty = jsonText; try { pretty = JSON.stringify(JSON.parse(jsonText), null, 2); } catch { /* 그대로 */ }
+    out.innerHTML = `<ul class="msgs">${res.map(([k, t]) => `<li class="${k}">${k === 'ok' ? '✓ ' : '✗ '}${esc(t)}</li>`).join('')}</ul>
+      <details><summary>넣기 틀로 만든 JSON 보기</summary><pre>${esc(pretty)}</pre></details>
+      <details><summary>records.xml 보기</summary><pre>${esc(xmlText)}</pre></details>
+      <details><summary>records-dc.xml 보기</summary><pre>${esc(dcText)}</pre></details>`;
+  };
+
+  async function copy(text, btn) {
+    try { await navigator.clipboard.writeText(text); }
+    catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    const o = btn.textContent; btn.textContent = '복사했습니다'; setTimeout(() => { btn.textContent = o; }, 1300);
+  }
+  function download(name, text) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

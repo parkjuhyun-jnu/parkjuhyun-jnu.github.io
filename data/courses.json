@@ -119,6 +119,18 @@
         },
         {
           "no": "기말",
+          "title": "처음 읽는 사람을 위한 기말 과제 길잡이",
+          "url": "materials/metadata-2026-2/final-project/start.html",
+          "note": "과제를 쉬운 말로 · 작은 예(동네 책방 3건)로 처음부터 끝까지 · 쉬운 용어 풀이 25개 · 날짜별 계획 · 수업 서버에서 누를 곳 · 자주 막히는 곳 12가지"
+        },
+        {
+          "no": "기말",
+          "title": "설계 도우미: 요소 정의표를 적으면 SQL을 만들어 줍니다",
+          "url": "materials/metadata-2026-2/final-project/builder.html",
+          "note": "자료 유형과 요소를 칸 채우듯 적으면 표 만들기 SQL, 10건 넣기 틀, 품질 검사, records.json·records.xml·records-dc.xml 만드는 SQL, index.html 표를 만들고 브라우저에서 시험"
+        },
+        {
+          "no": "기말",
           "title": "SQL 따라하기: 공공도서관 예시로 배우고 내 과제에 적용하기",
           "url": "materials/metadata-2026-2/final-project/sql-guide.html",
           "note": "가상의 한빛시립도서관 자료 10건(KCR 자료 유형 5가지: 단행본, 연속간행자료, 마이크로자료, 지도자료, 영상자료) · 요소 정의표 본보기 · 브라우저에서 바로 실행하는 9단계(만들기, 넣기, 규칙 시험, 품질 검사, 검색, 뷰, JSON·더블린 코어 XML) · 수업 서버 내 DB에 붙여 넣기"

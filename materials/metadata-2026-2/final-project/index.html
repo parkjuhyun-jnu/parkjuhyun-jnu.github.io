@@ -49,6 +49,10 @@
   .check li::before { content: "☐"; position: absolute; left: .2rem; top: .35rem; color: var(--navy); font-size: 1.05rem; }
   .toc { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin: 1rem 0 .3rem; }
   .toc a { font-size: .86rem; padding: .14rem .65rem; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+  .start-here { border: 2px solid var(--gold); border-radius: var(--radius); background: var(--surface); padding: .8rem 1.1rem; margin: 1rem 0; max-width: 62rem; font-size: .95rem; line-height: 1.75; }
+  .start-here b { color: var(--gold); }
+  .start-here ol { margin: .3rem 0 0; padding-left: 1.3rem; }
+  .flow p.easy { background: var(--gold-wash); border-radius: var(--radius-sm); padding: .3rem .6rem; color: var(--ink); font-size: .9rem; }
   .note { font-size: .88rem; color: var(--ink-faint); max-width: 70ch; line-height: 1.7; }
   @media print {
     .site-header, #site-footer, .toc, .noprint { display: none !important; }
@@ -91,6 +95,15 @@
         <b>레코드 10건 이상</b>으로 기술해, 수업 서버의 <b>내 DB</b>, <b>우리 반 아카이브</b>, <b>내 홈페이지</b>에 저장하고 공개합니다.
       </div>
 
+      <div class="start-here noprint">
+        <b>처음이라면 이 순서로 보세요</b>
+        <ol>
+          <li><a href="materials/metadata-2026-2/final-project/start.html">길잡이</a>(15분): 과제를 쉬운 말로, 작은 예 하나로 처음부터 끝까지, 용어 풀이, 날짜별 계획, 자주 막히는 곳</li>
+          <li><a href="materials/metadata-2026-2/final-project/builder.html">설계 도우미</a>: 요소 정의표를 칸 채우듯 적으면 SQL과 JSON·XML 만드는 SQL, index.html 표까지 만들어 줍니다. <b>SQL을 몰라도 됩니다.</b></li>
+          <li><a href="materials/metadata-2026-2/final-project/sql-guide.html">SQL 따라하기</a>: 공공도서관 예시로 SQL이 무엇을 하는지 한 단계씩 실행해 봅니다.</li>
+          <li>아래 안내와 평가 기준표로 빠진 것이 없는지 확인합니다.</li>
+        </ol>
+      </div>
       <div class="dates">
         <div class="date"><b>12월 15일(화) 23:59까지</b><span>결과물 제출: 보고서(PDF)를 <a href="upload.html?course=metadata-2026-2">결과물 갤러리</a>에 올리고, 설명 칸에 내 홈페이지 주소</span></div>
         <div class="date"><b>12월 16일(수) 23:59까지</b><span>발표자료(PDF 또는 PPTX)를 결과물 갤러리에 올리기</span></div>
@@ -117,6 +130,7 @@
 
       <!-- ─────────────────────────────── -->
       <h2 class="part" id="why">왜 이 과제인가</h2>
+      <p class="note noprint">모르는 낱말(통제 어휘, 덤 다운, 대리물, 고정성, BagIt 등)은 <a href="materials/metadata-2026-2/final-project/start.html#words">길잡이의 쉬운 용어 풀이</a>에 있습니다.</p>
       <p class="prose">
         이번 학기에 배운 것을 한 번에 써 보는 과제입니다. 표준을 고르는 데서 그치지 않고,
         <b>무엇을 기록해야 하는지 스스로 정하고</b>(요구분석), <b>요소로 설계하고</b>(교재 1·2장),
@@ -170,6 +184,7 @@
       <ol class="flow">
         <li>
           <h3 id="s1">관찰과 요구분석 <span class="where">보고서</span></h3>
+          <p class="easy">쉽게 말하면: 무엇을 기록할지 정하고, 그 기록을 누가 무엇에 쓸지 생각합니다.</p>
           <p>현상을 한 문장으로 정하고, 이 기록을 <b>누가 왜 찾을지</b> 이용자를 정합니다(예: 동네 연구자, 지역 기록관, 미래의 나).
             그 이용자가 무엇을 <b>찾고·확인하고·고르고·얻고·탐색</b>하려 할지 요구를 5개 이상 적습니다.
             (<a href="materials/metadata-2026-2/overview/theory.html">교재 1장 이용자 과업</a>)</p>
@@ -177,6 +192,7 @@
         </li>
         <li>
           <h3 id="s2">메타데이터 설계 <span class="where">내 홈페이지에 공개</span></h3>
+          <p class="easy">쉽게 말하면: 자료를 적을 양식(목록 카드)을 만듭니다. 어떤 항목을 적고, 꼭 적는지, 여러 번 적는지, 정해 둔 값에서 고르는지 정합니다.</p>
           <ul>
             <li><span class="must">필수</span> <b>요소 정의표</b>: 요소 <b>12개 이상</b>. 모든 유형에 쓰는 <b>공통 요소</b>와 특정 유형에만 쓰는 <b>유형별 요소</b>를 나눕니다. 양식은 <a href="materials/metadata-2026-2/final-project/#table">아래</a>에, 완성된 본보기는 <a href="materials/metadata-2026-2/final-project/sql-guide.html#design">공공도서관 예시 설계</a>에 있습니다.</li>
             <li><span class="must">필수</span> <b>통제 어휘</b>: 값을 정해 두는 요소 <b>2개 이상</b>(그중 하나는 '자료 유형'). 쓸 수 있는 값 목록과 뜻을 적습니다.</li>
@@ -187,6 +203,7 @@
         </li>
         <li>
           <h3 id="s3">DB 구현과 레코드 10건 <span class="where">B 내 DB</span></h3>
+          <p class="easy">쉽게 말하면: 그 양식대로 데이터베이스에 표를 만들고 10건을 넣은 뒤, 요구대로 찾아봅니다. SQL은 <a href="materials/metadata-2026-2/final-project/builder.html">설계 도우미</a>가 만들어 줍니다.</p>
           <p><b><a href="materials/metadata-2026-2/final-project/sql-guide.html">SQL 따라하기</a></b>: 가상의 한빛시립도서관 자료(단행본, 연속간행자료, 마이크로자료, 지도자료, 영상자료) 10건으로 만들기 → 넣기 → 규칙 시험 → 품질 검사 → 검색 → JSON·XML 만들기를 단계별로 실행해 본 뒤, 같은 순서로 내 설계와 레코드를 수업 서버의 내 DB에 넣으세요.</p>
           <ul>
             <li><span class="must">필수</span> 설계를 <code>CREATE TABLE</code>로 옮깁니다. 필수 요소는 <code>NOT NULL</code>, 통제 어휘는 <code>CHECK</code>나 어휘 테이블과 외래 키로 지킵니다.</li>
@@ -198,15 +215,17 @@
         </li>
         <li>
           <h3 id="s4">디지털 대리물 보존 <span class="where">C 우리 반 아카이브</span></h3>
+          <p class="easy">쉽게 말하면: 실물 대신 사진(대리물)을 아카이브에 맡기고, 서버가 파일이 안전한지 확인한 기록을 읽어 봅니다.</p>
           <ul>
             <li><span class="must">필수</span> 레코드마다 대리물(사진, 스캔, 녹음, 영상) <b>1개 이상</b>을 아카이브에 올리고 더블린 코어 여섯 칸을 채웁니다. 아카이브 한도는 한 사람 20건입니다.</li>
-            <li><span class="must">필수</span> 내 레코드의 식별자를 아카이브 자료의 '설명'에 적고, 아카이브 자료 번호를 내 레코드의 '대리물' 요소에 적어 <b>서로 잇습니다</b>.</li>
+            <li><span class="must">필수</span> 내 레코드의 식별자를 아카이브 자료의 '설명'에 적고, 아카이브 식별자(자료 화면 맨 위, 예: <code>class-lab:2026-0012</code>)를 내 레코드의 '대리물' 요소에 적어 <b>서로 잇습니다</b>.</li>
             <li><span class="must">필수</span> 자료 하나를 골라 기술 메타데이터, 고정성(SHA-256) 검사 결과, 보존 기록을 읽고, BagIt 꾸러미를 내려받아 구조를 보고서에서 설명합니다.</li>
           </ul>
           <div class="out">결과: 아카이브에 대리물 10건 이상. 보고서 5장.</div>
         </li>
         <li>
           <h3 id="s5">공개와 직렬화 <span class="where">A 내 홈페이지</span></h3>
+          <p class="easy">쉽게 말하면: 양식과 10건을 웹페이지와, 컴퓨터가 읽는 파일(JSON·XML)로 공개합니다. 파일 내용은 설계 도우미의 SQL이 만들어 줍니다.</p>
           <p><b>홈페이지 틀</b>: <a href="materials/metadata-2026-2/final-project/site-template/index.html" download="index.html">index.html 틀 내려받기</a> → 학생 실습실 A에서 <code>index.html</code>의 [고치기]를 누르고 통째로 붙여 넣은 뒤 주황색 글자와 (예시) 줄을 내 내용으로 바꾸세요. 레코드 목록은 같은 폴더의 <code>records.json</code>에서 저절로 만들어지고, 필요한 파일이 다 올라갔는지도 표시됩니다. 채운 모습: <a href="materials/metadata-2026-2/final-project/example-site/" target="_blank" rel="noopener">공공도서관 예시 홈페이지</a>.</p>
           <ul>
             <li><span class="must">필수</span> <code>records.json</code>: 레코드 전부를 내 스키마 그대로 JSON으로.</li>
@@ -306,7 +325,7 @@
         <li>레코드가 10건 이상, 유형이 4가지 이상, 한 유형은 4건 이하다.</li>
         <li>빈 DB에서 <code>schema.sql.txt</code>을 다시 돌려도 오류 없이 같은 DB가 만들어진다.</li>
         <li><code>queries.sql.txt</code>에 질의가 5개 이상 있고, JOIN과 집계가 들어 있다.</li>
-        <li>아카이브의 대리물과 내 레코드가 식별자와 자료 번호로 서로 이어져 있다.</li>
+        <li>아카이브의 대리물과 내 레코드가 서로의 식별자로 이어져 있다.</li>
         <li><code>records.json</code>, <code>records.xml</code>, <code>records-dc.xml</code>이 브라우저에서 오류 없이 열린다.</li>
         <li>사진과 문서에서 남의 개인정보를 가렸다.</li>
         <li>갤러리에 보고서와 발표자료를 올렸고, 보고서 설명 칸 첫 줄에 홈페이지 주소가 있다.</li>

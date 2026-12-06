@@ -50,6 +50,10 @@
   .mine { border-left: 4px solid var(--gold); background: var(--gold-wash); border-radius: var(--radius-sm); padding: .6rem .85rem; margin-top: .8rem; font-size: .9rem; line-height: 1.7; }
   .mine b { color: var(--ink); }
   .srv { font-size: .84rem; color: var(--ink-faint); margin-top: .5rem; line-height: 1.65; }
+  .tip-box { border: 2px solid var(--gold); border-radius: var(--radius); background: var(--surface); padding: .7rem 1rem; margin: 1rem 0; max-width: 64rem; font-size: .95rem; line-height: 1.7; }
+  .readsql { background: var(--navy-wash); border-radius: var(--radius); padding: .8rem 1rem; margin: 1rem 0; max-width: 64rem; }
+  .readsql pre { font-family: ui-monospace, Consolas, "D2Coding", monospace; font-size: .8rem; line-height: 1.5; overflow-x: auto; margin: .4rem 0; }
+  .readsql p { font-size: .9rem; line-height: 1.7; color: var(--ink-soft); margin: .3rem 0 0; }
   .note { font-size: .88rem; color: var(--ink-faint); max-width: 72ch; line-height: 1.7; }
   .loading { color: var(--ink-faint); font-size: .92rem; }
 </style>
@@ -88,6 +92,7 @@
         먼저 이 페이지에서 그대로 실행해 보고, 같은 순서로 <b>내 과제의 설계와 레코드</b>를 넣어 수업 서버에서 다시 해 보세요.
       </div>
 
+      <div class="tip-box"><b>내 과제의 SQL은 <a href="materials/metadata-2026-2/final-project/builder.html">설계 도우미</a>가 만들어 줍니다.</b> 이 페이지는 그 SQL이 무엇을 하는지 공공도서관 예로 한 줄씩 보는 곳입니다. 처음이라면 <a href="materials/metadata-2026-2/final-project/start.html">길잡이</a>를 먼저 읽으세요.</div>
       <div class="where">
         <div><b>① 이 페이지에서</b>각 단계의 [실행]을 누르면 브라우저 안의 SQLite에서 바로 돌아갑니다. 설치와 로그인이 필요 없고, 칸 안의 SQL을 고쳐 실행해도 됩니다. 새로 고치면 처음 상태로 돌아갑니다.</div>
         <div><b>② 수업 서버에서</b><a href="http://1.201.120.29:8080/lab/" target="_blank" rel="noopener">학생 실습실</a> → <b>B SQL 실습실</b> → <b>내 DB</b>에 [복사]한 SQL을 붙여 넣고 실행합니다. 한 번에 <b>30문장</b>까지 실행되므로 단계마다 나눠 넣습니다.</div>
@@ -108,7 +113,7 @@
       </nav>
       <p class="note">SQL 파일 받기:
         <a href="materials/metadata-2026-2/final-project/public-library-example.sql" download>public-library-example.sql</a> (1~4단계, 만들기와 넣기) ·
-        <a href="materials/metadata-2026-2/final-project/public-library-queries.sql.txt" download>public-library-queries.sql.txt</a> (6~9단계, 질의)</p>
+        <a href="materials/metadata-2026-2/final-project/public-library-queries.sql" download>public-library-queries.sql</a> (6~9단계, 질의)</p>
 
       <!-- ─────────────────────────────── -->
       <h2 class="part" id="design">예시 설계: 한빛시립도서관 메타데이터</h2>
@@ -190,6 +195,13 @@
         <div class="mine"><b>내 과제에서는</b> 내 자료 유형(4가지 이상)으로 통제 어휘 테이블을 만드세요. 코드는 식별자 규칙에 들어갈 두세 글자로 정합니다. 두 번째 통제 어휘(예: 이용 대상)는 이 예시처럼 <code>CHECK (열 IN (...))</code>로 지켜도 되고, 같은 모양의 테이블을 하나 더 만들어도 됩니다.</div>
         <p class="srv">수업 서버: 이 칸을 [복사]해 내 DB에 붙여 넣고 실행. 내 DB에 원래 있던 목록 DB 테이블(<code>book</code> 등)과 이름이 겹치지 않으니 그대로 두어도 됩니다.</p>
       </section>
+
+      <div class="readsql">
+        <b>CREATE TABLE 한 줄 읽는 법</b>
+        <pre>audience   TEXT     NOT NULL   CHECK (audience IN ('아동', '청소년', '일반'))
+└ 열 이름   └ 값 종류 └ 꼭 적기    └ 이 값들 가운데서만 고르기(통제 어휘)</pre>
+        <p><code>TEXT</code>는 글자, <code>INTEGER</code>는 정수입니다. <code>PRIMARY KEY</code>는 한 줄을 가려내는 칸(식별자), <code>REFERENCES 표(칸)</code>는 “그 표에 있는 값만 쓴다”는 연결(외래 키)입니다. <code>--</code> 뒤는 사람이 읽으라고 단 설명이라 컴퓨터는 읽지 않습니다.</p>
+      </div>
 
       <section class="step" id="s2">
         <h3><span class="no">2</span>공통 요소 테이블과 반복 요소 테이블</h3>
@@ -298,7 +310,7 @@
     const [, ex, qs] = await Promise.all([
       initSqlJs({ locateFile: f => CDN + f }).then(s => { SQL = s; }),
       fetch(BASE + 'public-library-example.sql').then(r => r.text()),
-      fetch(BASE + 'public-library-queries.sql.txt').then(r => r.text()),
+      fetch(BASE + 'public-library-queries.sql').then(r => r.text()),
     ]);
     // 만들기 파일: ── 1 ~ ── 5 로 나눔 (머리 주석은 빼고 PRAGMA부터)
     const secs = ex.split(/\n(?=-- ── \d)/);
