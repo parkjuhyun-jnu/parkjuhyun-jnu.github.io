@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>책펴야겠어 포스터 | K-Book Pop</title>
+<!-- 글꼴: Pretendard, Black Han Sans, Anton (모두 SIL Open Font License, 무료) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/black-han-sans@5.3.0/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5.3.0/index.css">
+<style>
+  :root{
+    --night:#0b1026;
+    --night-2:#141b3d;
+    --tape:#ffd60a;
+    --ink:#0a0a0a;
+    --paper:#fbf7ec;
+    --siren-red:#ff2d55;
+    --siren-blue:#2f6bff;
+    --stamp:#e02424;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;background:var(--night)}
+  body{font-family:'Pretendard',sans-serif;color:#fff;overflow:hidden}
+
+  .poster{position:relative;width:1080px;height:1350px;overflow:hidden;
+    background:
+      radial-gradient(620px 460px at 0% 0%, rgba(255,45,85,.55), transparent 70%),
+      radial-gradient(620px 460px at 100% 0%, rgba(47,107,255,.6), transparent 70%),
+      radial-gradient(900px 600px at 50% 110%, rgba(255,214,10,.18), transparent 70%),
+      linear-gradient(180deg, var(--night) 0%, var(--night-2) 100%);
+  }
+  /* 점무늬 결 */
+  .poster::before{content:"";position:absolute;inset:0;
+    background-image:radial-gradient(rgba(255,255,255,.07) 1.2px, transparent 1.3px);
+    background-size:18px 18px;pointer-events:none}
+
+  /* 머리 */
+  .top{position:absolute;top:44px;left:56px;right:56px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+  .logo{display:flex;align-items:center;gap:12px;font-family:'Anton',sans-serif;font-size:34px;letter-spacing:.5px}
+  .logo .mark{width:52px;height:52px;border-radius:14px;background:var(--tape);display:grid;place-items:center}
+  .logo b{color:var(--tape);font-weight:400}
+  .badge{font-weight:800;font-size:20px;letter-spacing:2px;padding:10px 18px;border:2px solid rgba(255,255,255,.75);border-radius:999px}
+
+  /* 폴리스라인 테이프 */
+  .tape{position:absolute;left:-120px;width:1320px;height:78px;background:var(--tape);color:var(--ink);
+    display:flex;align-items:center;white-space:nowrap;overflow:hidden;z-index:4;
+    box-shadow:0 14px 30px rgba(0,0,0,.45);
+    border-top:7px solid var(--ink);border-bottom:7px solid var(--ink)}
+  .tape span{font-family:'Anton','Black Han Sans',sans-serif;font-size:40px;letter-spacing:3px;padding-left:24px}
+  .tape .ko{font-family:'Black Han Sans',sans-serif;letter-spacing:1px}
+  .tape i{font-style:normal;display:inline-block;margin:0 22px;transform:translateY(-2px)}
+  .tape-1{top:150px;transform:rotate(-7deg)}
+  .tape-2{top:1072px;transform:rotate(4deg)}
+
+  /* 제목 */
+  .kicker{position:absolute;top:250px;left:0;right:0;text-align:center;z-index:3;
+    font-weight:800;font-size:34px;color:var(--tape);letter-spacing:1px}
+  .title{position:absolute;top:300px;left:0;right:0;text-align:center;z-index:3;
+    font-family:'Black Han Sans',sans-serif;font-size:196px;line-height:.98;letter-spacing:-4px;
+    color:#fff;text-shadow:0 8px 0 var(--ink), 0 0 60px rgba(255,214,10,.35)}
+  .title .bang{color:var(--tape)}
+  .whistle{position:absolute;top:318px;right:40px;width:180px;z-index:4;transform:rotate(-14deg)}
+  .pip{position:absolute;top:236px;right:44px;z-index:4;font-family:'Black Han Sans';font-size:50px;color:#fff;
+    transform:rotate(-10deg);text-shadow:0 4px 0 var(--ink)}
+  .pip svg{position:absolute;left:-46px;top:6px}
+
+  /* 영장 */
+  .warrant{position:absolute;top:706px;left:150px;width:780px;z-index:3;transform:rotate(-2deg);
+    background:var(--paper);color:#1c1c1c;border-radius:6px;padding:26px 40px 24px;
+    box-shadow:0 26px 50px rgba(0,0,0,.5);}
+  .warrant::before{content:"";position:absolute;inset:12px;border:2px solid #1c1c1c;border-radius:3px;pointer-events:none}
+  .warrant h2{font-family:'Black Han Sans';font-weight:400;font-size:50px;text-align:center;letter-spacing:4px;margin-bottom:2px}
+  .warrant .no{text-align:center;font-size:19px;font-weight:600;color:#555;margin-bottom:12px}
+  .warrant dl{display:grid;grid-template-columns:104px 1fr;row-gap:6px;font-size:27px}
+  .warrant dt{font-weight:800}
+  .warrant dd{font-weight:500}
+  .warrant dd strong{font-weight:900;background:linear-gradient(transparent 58%, rgba(255,214,10,.85) 58%)}
+  .stamp{position:absolute;right:34px;bottom:22px;width:150px;height:150px;border-radius:50%;
+    border:6px solid var(--stamp);color:var(--stamp);display:grid;place-items:center;text-align:center;
+    transform:rotate(-16deg);opacity:.9;font-family:'Black Han Sans';font-size:30px;line-height:1.05}
+  .stamp::after{content:"";position:absolute;inset:7px;border:2px solid var(--stamp);border-radius:50%}
+
+  /* 바닥 */
+  .bottom{position:absolute;left:56px;right:56px;bottom:46px;z-index:5;display:flex;justify-content:space-between;align-items:flex-end}
+  .tag{font-family:'Black Han Sans';font-size:54px;line-height:1.1}
+  .tag small{display:block;font-family:'Pretendard';font-weight:700;font-size:22px;color:rgba(255,255,255,.85);margin-top:10px;letter-spacing:.5px}
+  .move{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);
+    border-radius:18px;padding:10px 16px}
+  .move .step{text-align:center;font-weight:800;font-size:18px}
+  .move svg{display:block;margin:0 auto 6px}
+  .move .arrow{font-size:30px;color:var(--tape);font-weight:900}
+  .credit{position:absolute;left:0;right:0;bottom:14px;text-align:center;z-index:5;font-size:15px;color:rgba(255,255,255,.55)}
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <header class="top">
+    <div class="logo">
+      <span class="mark" aria-hidden="true">
+        <svg width="34" height="28" viewBox="0 0 34 28"><path d="M17 5 C12 1,5 1,1 3 V26 C5 24,12 24,17 27 C22 24,29 24,33 26 V3 C29 1,22 1,17 5Z" fill="#0b1026"/><path d="M17 5 V27" stroke="#ffd60a" stroke-width="2.4"/></svg>
+      </span>
+      <span>K-<b>BOOK</b> POP</span>
+    </div>
+    <div class="badge">NEW SHORTS</div>
+  </header>
+
+  <div class="tape tape-1" aria-hidden="true"><span>KEEP READING<i>✦</i><em class="ko">책 펴!</em><i>✦</i>KEEP READING<i>✦</i><em class="ko">책 펴!</em><i>✦</i>KEEP READING<i>✦</i><em class="ko">책 펴!</em><i>✦</i>KEEP READING</span></div>
+
+  <p class="kicker">당신에겐 읽을 권리가 있습니다</p>
+  <h1 class="title">책펴야<br>겠어<span class="bang">!</span></h1>
+
+  <div class="pip" aria-hidden="true"><svg width="40" height="50" viewBox="0 0 40 50"><path d="M34 8 L8 2 M36 25 L4 25 M34 42 L8 48" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>삑!</div>
+  <svg class="whistle" viewBox="0 0 200 130" aria-hidden="true">
+    <defs>
+      <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff4a8"/><stop offset=".55" stop-color="#ffd60a"/><stop offset="1" stop-color="#c79a00"/>
+      </linearGradient>
+    </defs>
+    <circle cx="20" cy="76" r="13" fill="none" stroke="#fff" stroke-width="6"/>
+    <rect x="70" y="30" width="122" height="44" rx="10" fill="url(#metal)" stroke="#0a0a0a" stroke-width="5"/>
+    <circle cx="78" cy="78" r="46" fill="url(#metal)" stroke="#0a0a0a" stroke-width="5"/>
+    <rect x="96" y="27" width="26" height="14" rx="3" fill="#0a0a0a"/>
+    <circle cx="78" cy="78" r="16" fill="#0a0a0a" opacity=".85"/>
+    <path d="M60 58 q10 -12 26 -10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+  </svg>
+
+  <section class="warrant">
+    <h2>책 펴기 영장</h2>
+    <p class="no">제 2026-001호 · K-Book Pop 책 경찰</p>
+    <dl>
+      <dt>대상</dt><dd>잘 시간에 숏폼 넘기는 당신</dd>
+      <dt>혐의</dt><dd>무한 스크롤, 엄지 과속</dd>
+      <dt>처분</dt><dd><strong>오늘 밤 열 쪽 읽기</strong></dd>
+      <dt>집행</dt><dd>책선생님 (물어볼 게 많아!)</dd>
+    </dl>
+    <div class="stamp">읽기<br>집행</div>
+  </section>
+
+  <div class="tape tape-2" aria-hidden="true"><span>DO NOT SCROLL<i>✦</i><em class="ko">스크롤 금지</em><i>✦</i>DO NOT SCROLL<i>✦</i><em class="ko">스크롤 금지</em><i>✦</i>DO NOT SCROLL<i>✦</i><em class="ko">스크롤 금지</em></span></div>
+
+  <footer class="bottom">
+    <div class="tag">숏폼 말고<br>한 장만<small>K-Book Pop 유튜브 쇼츠 · #책펴야겠어챌린지</small></div>
+    <div class="move" aria-label="챌린지 동작: 손바닥을 맞댔다가 책처럼 펴기">
+      <div class="step">
+        <svg width="70" height="60" viewBox="0 0 70 60"><rect x="22" y="6" width="13" height="48" rx="6" fill="#fff"/><rect x="35" y="6" width="13" height="48" rx="6" fill="#ffd60a"/></svg>
+        책
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <svg width="90" height="60" viewBox="0 0 90 60"><path d="M45 14 C34 6,16 6,6 10 V52 C16 48,34 48,45 56Z" fill="#fff"/><path d="M45 14 C56 6,74 6,84 10 V52 C74 48,56 48,45 56Z" fill="#ffd60a"/></svg>
+        펴!
+      </div>
+    </div>
+  </footer>
+
+  <p class="credit">아일릿 '체포하겠어'에서 영감을 받은 오마주 창작곡입니다. 원곡의 음원과 멜로디는 쓰지 않았습니다.</p>
+</div>
+</body>
+</html>
