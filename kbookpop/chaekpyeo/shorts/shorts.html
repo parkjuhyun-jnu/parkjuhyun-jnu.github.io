@@ -151,34 +151,39 @@
 
 <script>
 /* ───────── 시간표: 음원이 오면 여기만 고친다 ───────── */
-const BPM = 128;                  // 박자
-const OFFSET = 0;                 // 음원에서 첫 박이 나오는 시각(초)
-const BEAT = 60 / BPM, BAR = BEAT * 4;
-const b = n => OFFSET + n * BAR;  // n마디째 시각
-const DURATION = 30;
-
-const CUES = {
-  stop:    b(0) + 0.15,           // 삑! 거기, 멈춰!
-  line1:   b(0) + 0.25,           // "거기, 멈춰!"
-  line2:   b(1),                  // "손 들어, 폰 내려놔!"
-  phoneOut:b(1) + BEAT * 2.5,
-  warrant: b(2),                  // 영장 등장
-  w1:      [b(2) + 0.3, b(3) + BEAT * 2],   // "당신에겐 읽을 권리가 있습니다" 타자 치듯
-  w2:      b(4),                  // "책선생님을 불러, 물어볼 게 많아!"
-  stamp:   b(5) + BEAT * 2,
-  chorus:  b(6),                  // 후렴 시작
-  outro:   b(14),                 // 체포 완료… 아니, 책 펴기 완료!
+// 사용자가 고른 음원 두 개(A걸그룹 01, 03). 시각은 받아쓰기 낱말 시각과 박 분석으로 잡았다. ?take=03 으로 바꾼다.
+const TAKES = {
+  '01': {bpm: 127.75, offset: 0.215, dur: 34,
+    cues: {stop: 0.0, line1: 0.0, line2: 1.48, phoneOut: 2.6, warrant: 3.25, w1: [3.40, 6.3], w2: 7.06, stamp: 9.9,
+           chorus: 11.10, outro: 27.0, o2: 28.74, o3: 29.14},
+    chorus: [
+      {t: 11.10, text: '책펴야겠어!', adlib: true, book: true},
+      {t: 12.40, text: '숏폼 말고 한 장만', icon: '📱🚫'},
+      {t: 14.50, text: '책펴야겠어!', adlib: true, book: true},
+      {t: 16.08, text: '오늘 밤엔 한 권만', icon: '🌙📖'},
+      {t: 17.10, text: '폰은 내려, 손은 위로', icon: '🙌'},
+      {t: 18.10, text: '페이지를 넘겨 봐', flip: true},
+      {t: 21.42, text: '결론은 단 하나', icon: '⚖️'},
+      {t: 24.46, text: '책펴야겠어!', book: true, big: true}]},
+  '03': {bpm: 127.0, offset: 0.115, dur: 33.5,
+    cues: {stop: 1.0, line1: 1.14, line2: 2.80, phoneOut: 3.9, warrant: 5.3, w1: [5.56, 8.6], w2: 9.60, stamp: 11.7,
+           chorus: 12.30, outro: 27.96, o2: 29.44, o3: 30.0},
+    chorus: [
+      {t: 12.30, text: '책펴야겠어!', adlib: true, ad: 13.12, book: true},
+      {t: 14.52, text: '숏폼 말고 한 장만', icon: '📱🚫'},
+      {t: 16.72, text: '책펴야겠어!', adlib: true, ad: 18.04, book: true},
+      {t: 18.66, text: '오늘 밤엔 한 권만', icon: '🌙📖'},
+      {t: 20.60, text: '폰은 내려, 손은 위로', icon: '🙌'},
+      {t: 22.56, text: '페이지를 넘겨 봐', flip: true},
+      {t: 24.50, text: '결론은 단 하나', icon: '⚖️'},
+      {t: 26.02, text: '책펴야겠어!', book: true, big: true}]},
 };
-const CHORUS = [                  // 한 줄에 한 마디
-  {t: b(6),  text: '책펴야겠어!', adlib: true, book: true},
-  {t: b(7),  text: '숏폼 말고 한 장만', icon: '📱🚫'},
-  {t: b(8),  text: '책펴야겠어!', adlib: true, book: true},
-  {t: b(9),  text: '오늘 밤엔 한 권만', icon: '🌙📖'},
-  {t: b(10), text: '폰은 내려, 손은 위로', icon: '🙌'},
-  {t: b(11), text: '페이지를 넘겨 봐', flip: true},
-  {t: b(12), text: '결론은 단 하나', icon: '⚖️'},
-  {t: b(13), text: '책펴야겠어!', book: true, big: true},
-];
+const TAKE = TAKES[new URLSearchParams(location.search).get('take')] || TAKES['01'];
+const BPM = TAKE.bpm, OFFSET = TAKE.offset;   // 박자, 첫 박 시각(초)
+const BEAT = 60 / BPM, BAR = BEAT * 4;
+const DURATION = TAKE.dur;
+const CUES = TAKE.cues;
+const CHORUS = TAKE.chorus;
 const W1 = '당신에겐 읽을 권리가 있습니다';
 
 /* ───────── 도우미 ───────── */
@@ -311,9 +316,10 @@ function render(t) {
       $('bookL').style.transform = `scaleX(${s})`; $('bookR').style.transform = `scaleX(${s})`;
       $('book').style.transform = `translateY(${-10 * P}px) scale(${line.big ? 1.1 : 1})`;
     }
-    if (line.adlib && lt > BEAT * 2.4) {
+    const adAt = line.ad ? line.ad - line.t : BEAT * 2.4;
+    if (line.adlib && lt > adAt) {
       show($('adlib'), true);
-      const ka = eBack(prog(lt, BEAT * 2.4, 0.2));
+      const ka = eBack(prog(lt, adAt, 0.2));
       $('adlib').style.transform = `translateX(-50%) rotate(-4deg) scale(${ka})`;
     }
     if (line.flip) {
@@ -325,20 +331,19 @@ function render(t) {
 
   // 장면 4: 마무리
   show($('outro'), scene === 4);
-  for (let i = 0; i < 16; i++) show($('cf' + i), scene === 4 && t > CUES.outro + BAR * 0.75);
+  for (let i = 0; i < 16; i++) show($('cf' + i), scene === 4 && t > CUES.o3);
   if (scene === 4) {
     const ot = t - CUES.outro;
     $('o1').style.opacity = Math.min(1, ot / 0.15);
-    $('strike').style.width = (prog(ot, BEAT * 1.5, 0.25) * 100) + '%';
-    $('strike').style.width = `calc(${prog(ot, BEAT * 1.5, 0.25) * 100}% + 20px)`;
-    $('o2').style.opacity = ot > BEAT * 2 ? 1 : 0;
-    const k3 = eBack(prog(ot, BEAT * 3, 0.3));
-    $('o3').style.opacity = ot > BEAT * 3 ? 1 : 0; $('o3').style.transform = `scale(${0.5 + 0.5 * k3})`;
-    const k4 = eOut(prog(ot, BEAT * 5, 0.4));
+    $('strike').style.width = `calc(${prog(t, CUES.o2 - 0.25, 0.25) * 100}% + 20px)`;
+    $('o2').style.opacity = t > CUES.o2 ? 1 : 0;
+    const k3 = eBack(prog(t, CUES.o3, 0.3));
+    $('o3').style.opacity = t > CUES.o3 ? 1 : 0; $('o3').style.transform = `scale(${0.5 + 0.5 * k3})`;
+    const k4 = eOut(prog(t, CUES.o3 + 1.0, 0.4));
     $('o4').style.opacity = k4; $('o4').style.transform = `translateY(${(1 - k4) * 60}px)`;
-    $('o5').style.opacity = eOut(prog(ot, BEAT * 5.5, 0.4));
+    $('o5').style.opacity = eOut(prog(t, CUES.o3 + 1.3, 0.4));
     for (let i = 0; i < 16; i++) {
-      const c = $('cf' + i), ct = ot - BAR * 0.75 - (i % 4) * 0.08;
+      const c = $('cf' + i), ct = t - CUES.o3 - (i % 4) * 0.08;
       const x = 80 + ((i * 137) % 920), y = -60 + ct * (420 + (i % 5) * 60) + Math.sin(ct * 4 + i) * 20;
       c.style.transform = `translate(${x}px, ${y}px) rotate(${ct * (90 + i * 20)}deg) scale(${1.2 + (i % 3) * 0.4})`;
     }
