@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>표지 사천성 | 책 게임</title>
+<meta name="description" content="같은 책 표지 두 장을 찾아 없애는 짝 맞추기 게임입니다. 두 표지를 잇는 길이 두 번까지만 꺾여야 합니다.">
+<link rel="stylesheet" href="game.css">
+<style>
+.game.wide { max-width:900px; }
+.board { position:relative; display:grid; margin:10px auto 0; user-select:none; touch-action:manipulation; }
+.board .cell { aspect-ratio:69/100; padding:2px; min-width:0; }
+.board .cell.edge { aspect-ratio:auto; min-height:16px; padding:0; } /* 테두리 길: 좁게 */
+.board button.tile { width:100%; height:100%; padding:0; min-height:0; border:2px solid transparent; border-radius:5px; overflow:hidden; background:#e9e6df; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+.board button.tile img { width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; }
+.board button.tile span { font-size:.7rem; line-height:1.2; padding:2px; word-break:keep-all; }
+.board button.tile[aria-pressed="true"] { border-color:var(--gold); box-shadow:0 0 0 3px var(--gold); transform:translateY(-2px); }
+.board button.tile.hint { animation:blink .5s 4 alternate; }
+.board button.tile:focus-visible { outline:3px solid var(--navy); outline-offset:1px; }
+@keyframes blink { to { box-shadow:0 0 0 4px var(--ok); } }
+.board svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.board polyline { fill:none; stroke:var(--gold); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; }
+.tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+.found { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+.found img { width:34px; height:49px; object-fit:cover; border-radius:3px; }
+.shelf { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:10px; margin-top:8px; }
+.shelf figure { margin:0; font-size:.95rem; text-align:center; }
+.shelf img { width:80px; height:116px; object-fit:cover; border-radius:4px; box-shadow:0 1px 4px rgba(0,0,0,.2); background:#e9e6df; }
+.shelf figcaption { line-height:1.3; margin-top:4px; }
+.pick span { font-size:.95rem; color:var(--soft); }
+</style>
+</head>
+<body>
+<div class="game wide">
+  <div class="topbar"><a href="../games.html">← 책 게임 모음</a><span class="stat" id="stat" hidden></span></div>
+  <main id="app"></main>
+  <div class="sr" aria-live="polite" id="live"></div>
+  <p class="credit">책 목록: (사)어린이도서연구회 추천도서목록(9세부터)에서 120권을 골랐습니다. 표지는 카카오 책 검색에서 불러와 보여 주며 저작권은 각 출판사와 작가에게 있습니다.
+    이 게임은 이름을 묻지 않고 기록을 저장하거나 보내지 않습니다. 비영리 교육용입니다.</p>
+</div>
+<script src="game.js"></script>
+<script>
+'use strict';
+const SIZES = { s: { c: 6, r: 4, name: '쉬움' }, m: { c: 8, r: 6, name: '보통' }, l: { c: 10, r: 8, name: '어려움' } };
+const app = document.getElementById('app');
+// 받침이 있으면 '을', 없으면 '를'
+const eul = (t) => { const c = t.charCodeAt(t.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '을' : '를'; };
+const S = { books: [], C: 0, R: 0, g: [], deck: [], sel: null, left: 0, hints: 0, shuffles: 0, found: [], t0: 0, timer: null, busy: false, cur: null };
+
+function show(html, sel, quiet) { app.innerHTML = html; if (!quiet) G.focus(app.querySelector(sel || 'h2, h1')); }
+function stat() {
+  const s = document.getElementById('stat'); s.hidden = false;
+  s.innerHTML = `<span>남은 짝 <b>${S.left}</b></span><span>힌트 <b>${S.hints}</b></span><span>섞기 <b>${S.shuffles}</b></span><span id="clock">${G.fmt(Math.floor((Date.now() - S.t0) / 1000))}</span>`;
+}
+function start(first) {
+  clearInterval(S.timer); document.getElementById('stat').hidden = true;
+  show(`<h1>표지 사천성</h1>
+    <div class="card"><p>같은 책 표지 두 장을 차례로 누르면 없어져요. 다만 두 표지를 잇는 길이 <b>두 번까지만 꺾여야</b> 하고, 길 위에 다른 표지가 있으면 안 돼요.
+    판 바깥 테두리로 돌아가는 길도 돼요. 모든 짝을 없애면 끝!</p>
+    <p class="note">키보드: 화살표로 옮기고 Enter나 Space로 고릅니다. 화면낭독기는 표지마다 책 제목을 읽어 줍니다.</p>
+    <h2 tabindex="-1">판 크기를 고르세요</h2>
+    <div class="pick">
+      ${Object.entries(SIZES).map(([k, z]) => `<button data-z="${k}"><b>${z.name}</b><span>${z.c * z.r / 2}쌍 (${z.c}×${z.r})</span></button>`).join('')}
+    </div><p class="note">휴대전화에서는 '쉬움'이나 '보통'이 보기 좋아요.</p></div>`, 'h2', first);
+  app.querySelectorAll('[data-z]').forEach((b) => b.onclick = () => newGame(SIZES[b.dataset.z]));
+}
+// g는 테두리 한 줄을 더한 (R+2)×(C+2) 판. 빈 칸은 -1, 표지는 deck 번호.
+function newGame(z) {
+  S.C = z.c; S.R = z.r; const pairs = z.c * z.r / 2;
+  S.deck = G.shuffle(S.books).slice(0, pairs);
+  const ids = G.shuffle([...Array(pairs).keys(), ...Array(pairs).keys()]);
+  S.g = Array.from({ length: z.r + 2 }, (_, r) => Array.from({ length: z.c + 2 }, (_, c) => (r && c && r <= z.r && c <= z.c ? ids[(r - 1) * z.c + c - 1] : -1)));
+  S.sel = null; S.left = pairs; S.hints = 0; S.shuffles = 0; S.found = []; S.t0 = Date.now(); S.busy = false; S.cur = [1, 1];
+  clearInterval(S.timer);
+  S.timer = setInterval(() => { const c = document.getElementById('clock'); if (c) c.textContent = G.fmt(Math.floor((Date.now() - S.t0) / 1000)); }, 1000);
+  show(`<h2 class="sr" tabindex="-1">${z.name} 판, ${pairs}쌍</h2>
+    <div class="tools"><div class="row" style="margin:0"><button type="button" id="hint">힌트</button><button type="button" id="mix">섞기</button><button type="button" id="quit">처음으로</button></div>
+      <p class="note" id="msg" style="margin:0">같은 표지 두 장을 찾아 보세요.</p></div>
+    <div class="board" id="bd" role="grid" aria-label="표지 판"></div>
+    <div class="card"><b>짝 맞춘 책</b> <span class="note" id="fc">0권</span><div class="found" id="fd"></div></div>`, 'h2');
+  draw(); stat(); ensureMove();
+  document.getElementById('hint').onclick = hint;
+  document.getElementById('mix').onclick = () => { reshuffle(); S.shuffles++; stat(); tell('남은 표지를 섞었어요.'); };
+  document.getElementById('quit').onclick = () => start(false);
+}
+function tell(t) { const m = document.getElementById('msg'); if (m) m.textContent = t; G.say(t); }
+function draw() {
+  const bd = document.getElementById('bd'); const W = S.C + 2, H = S.R + 2;
+  bd.style.gridTemplateColumns = `16px repeat(${S.C}, minmax(0,1fr)) 16px`;
+  // 판 전체가 한 화면(높이)에 들어오도록 너비를 줄인다(테두리 길 16px씩 더함).
+  bd.style.maxWidth = `min(${S.C * 76 + 32}px, calc((100vh - 172px) * ${((S.C * 69) / (S.R * 100)).toFixed(3)} + 32px))`;
+  let h = '';
+  for (let r = 0; r < H; r++) {
+    h += '<div role="row" style="display:contents">';
+    for (let c = 0; c < W; c++) {
+      const id = S.g[r][c];
+      const edge = !r || !c || r === H - 1 || c === W - 1;
+      if (id < 0) { h += `<div class="cell${edge ? ' edge' : ''}" role="gridcell" data-p="${r},${c}"></div>`; continue; }
+      const b = S.deck[id], on = S.sel && S.sel[0] === r && S.sel[1] === c;
+      h += `<div class="cell" role="gridcell" data-p="${r},${c}"><button type="button" class="tile" data-r="${r}" data-c="${c}" tabindex="-1" aria-pressed="${on}" aria-label="「${G.esc(b.t)}」">`
+        + `<img src="${G.esc(b.c)}" alt="" referrerpolicy="no-referrer"></button></div>`;
+    }
+    h += '</div>';
+  }
+  bd.innerHTML = h + '<svg aria-hidden="true"></svg>';
+  bd.querySelectorAll('img').forEach((im) => im.onerror = () => { const btn = im.parentNode; im.remove(); btn.insertAdjacentHTML('beforeend', `<span>${G.esc(btn.getAttribute('aria-label'))}</span>`); });
+  bd.querySelectorAll('button.tile').forEach((t) => { t.onclick = () => pick(+t.dataset.r, +t.dataset.c); t.onkeydown = key; });
+  rove(false);
+}
+// 키보드 초점은 판 안에서 한 표지에만 둔다(로빙 tabindex).
+function tileAt(r, c) { return document.querySelector(`button.tile[data-r="${r}"][data-c="${c}"]`); }
+function rove(move) {
+  let t = S.cur && tileAt(S.cur[0], S.cur[1]);
+  if (!t) { t = document.querySelector('button.tile'); if (t) S.cur = [+t.dataset.r, +t.dataset.c]; }
+  document.querySelectorAll('button.tile').forEach((x) => x.tabIndex = -1);
+  if (t) { t.tabIndex = 0; if (move) t.focus({ preventScroll: true }); }
+}
+function key(e) {
+  const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+  if (!d) return; e.preventDefault();
+  let [r, c] = S.cur;
+  for (;;) { r += d[0]; c += d[1]; if (r < 1 || c < 1 || r > S.R || c > S.C) return; if (S.g[r][c] >= 0) break; }
+  S.cur = [r, c]; rove(true);
+}
+// 두 칸 사이 곧은 길(끝 칸 빼고)이 비어 있는가
+function clear(a, b) {
+  if (a[0] !== b[0] && a[1] !== b[1]) return false;
+  const dr = Math.sign(b[0] - a[0]), dc = Math.sign(b[1] - a[1]);
+  for (let r = a[0] + dr, c = a[1] + dc; r !== b[0] || c !== b[1]; r += dr, c += dc) if (S.g[r][c] >= 0) return false;
+  return true;
+}
+const empty = (p) => S.g[p[0]][p[1]] < 0;
+// 두 번까지 꺾이는 길을 찾아 꺾인 점들을 돌려준다. 없으면 null.
+function route(a, b) {
+  if (clear(a, b)) return [a, b];
+  for (const k of [[a[0], b[1]], [b[0], a[1]]]) if (empty(k) && clear(a, k) && clear(k, b)) return [a, k, b];
+  for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+    for (let r = a[0] + dr, c = a[1] + dc; r >= 0 && c >= 0 && r < S.R + 2 && c < S.C + 2 && S.g[r][c] < 0; r += dr, c += dc) {
+      const x = [r, c], y = dr ? [r, b[1]] : [b[0], c];
+      if (empty(y) && clear(x, y) && clear(y, b)) return [a, x, y, b];
+    }
+  }
+  return null;
+}
+function findMove() {
+  const cells = [];
+  for (let r = 1; r <= S.R; r++) for (let c = 1; c <= S.C; c++) if (S.g[r][c] >= 0) cells.push([r, c]);
+  for (let i = 0; i < cells.length; i++) for (let j = i + 1; j < cells.length; j++) {
+    const a = cells[i], b = cells[j];
+    if (S.g[a[0]][a[1]] === S.g[b[0]][b[1]] && route(a, b)) return [a, b];
+  }
+  return null;
+}
+function reshuffle() {
+  const pos = [], ids = [];
+  for (let r = 1; r <= S.R; r++) for (let c = 1; c <= S.C; c++) if (S.g[r][c] >= 0) { pos.push([r, c]); ids.push(S.g[r][c]); }
+  const mixed = G.shuffle(ids); pos.forEach((p, i) => { S.g[p[0]][p[1]] = mixed[i]; });
+  S.sel = null; draw();
+}
+function ensureMove() {
+  if (!S.left) return;
+  for (let i = 0; i < 50 && !findMove(); i++) reshuffle();
+  if (!findMove()) tell('이을 수 있는 짝이 없어 다시 섞어도 막혔어요. 섞기를 한 번 더 눌러 보세요.');
+}
+function pick(r, c) {
+  if (S.busy) return;
+  S.cur = [r, c];
+  if (!S.sel) { S.sel = [r, c]; mark(); tell(`「${S.deck[S.g[r][c]].t}」 골랐어요. 같은 표지를 찾아 누르세요.`); return; }
+  const a = S.sel, b = [r, c];
+  if (a[0] === r && a[1] === c) { S.sel = null; mark(); tell('고르기를 풀었어요.'); return; }
+  if (S.g[a[0]][a[1]] !== S.g[r][c]) { S.sel = b; mark(); tell(`다른 책이에요. 「${S.deck[S.g[r][c]].t}」${eul(S.deck[S.g[r][c]].t)} 새로 골랐어요.`); return; }
+  const path = route(a, b);
+  if (!path) { tell('같은 책이지만 길이 막혔어요(두 번까지만 꺾을 수 있어요).'); return; }
+  const id = S.g[r][c], book = S.deck[id];
+  S.busy = true; line(path);
+  setTimeout(() => {
+    S.g[a[0]][a[1]] = -1; S.g[r][c] = -1; S.sel = null; S.left--; S.found.push(book); S.busy = false;
+    draw(); stat();
+    document.getElementById('fd').insertAdjacentHTML('beforeend', `<img src="${G.esc(book.c)}" alt="「${G.esc(book.t)}」" title="${G.esc(book.t)}" referrerpolicy="no-referrer">`);
+    document.getElementById('fc').textContent = S.found.length + '권';
+    if (!S.left) { end(); return; }
+    tell(`「${book.t}」 짝 맞춤! 남은 짝 ${S.left}`);
+    if (!findMove()) { ensureMove(); tell(`「${book.t}」 짝 맞춤! 이을 수 있는 짝이 없어 남은 표지를 섞었어요.`); }
+    const nx = tileAt(S.cur[0], S.cur[1]) ? null : document.querySelector('button.tile');
+    if (nx) S.cur = [+nx.dataset.r, +nx.dataset.c];
+    rove(true);
+  }, 380);
+}
+function mark() { document.querySelectorAll('button.tile').forEach((t) => t.setAttribute('aria-pressed', !!S.sel && +t.dataset.r === S.sel[0] && +t.dataset.c === S.sel[1])); rove(false); }
+function line(path) {
+  const svg = document.querySelector('#bd svg');
+  // 칸의 실제 자리에서 가운데를 잡아 잇는다.
+  const box = document.getElementById('bd').getBoundingClientRect();
+  svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+  const pts = path.map(([r, c]) => { const q = document.querySelector(`#bd [data-p="${r},${c}"]`).getBoundingClientRect(); return `${(q.left + q.width / 2 - box.left).toFixed(1)},${(q.top + q.height / 2 - box.top).toFixed(1)}`; });
+  svg.innerHTML = `<polyline points="${pts.join(' ')}"/>`;
+}
+function hint() {
+  const m = findMove(); if (!m) { ensureMove(); return; }
+  S.hints++; stat();
+  m.forEach(([r, c]) => { const t = tileAt(r, c); t.classList.remove('hint'); void t.offsetWidth; t.classList.add('hint'); });
+  tell(`힌트: 「${S.deck[S.g[m[0][0]][m[0][1]]].t}」 두 장을 이을 수 있어요.`);
+}
+function end() {
+  clearInterval(S.timer);
+  const sec = Math.floor((Date.now() - S.t0) / 1000);
+  document.getElementById('stat').hidden = true;
+  show(`<h1>다 맞췄어요!</h1><div class="card"><p><b>${S.found.length}쌍</b>을 ${G.fmt(sec)} 만에 맞췄어요. 힌트 ${S.hints}번, 섞기 ${S.shuffles}번.</p>
+    <div class="row"><button class="primary" id="again">다시 하기</button></div></div>
+    <div class="card"><h2>오늘 만난 책</h2><p class="note">표지를 오래 들여다본 책을 도서관에서 찾아 읽어 보세요.</p>
+    <div class="shelf">${S.found.map((b) => `<figure><img src="${G.esc(b.c)}" alt="" loading="lazy" referrerpolicy="no-referrer"><figcaption>「${G.esc(b.t)}」<br><span class="note">${G.esc(b.a)}</span></figcaption></figure>`).join('')}</div></div>`, 'h1');
+  G.say(`끝. ${S.found.length}쌍을 모두 맞췄습니다.`);
+  document.getElementById('again').onclick = () => start(false);
+}
+G.books().then((b) => { S.books = b; start(true); }).catch((e) => { app.innerHTML = `<p class="fb no">${G.esc(e.message)}</p>`; });
+</script>
+</body>
+</html>

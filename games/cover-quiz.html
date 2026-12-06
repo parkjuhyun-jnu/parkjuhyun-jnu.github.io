@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>책 표지 맞히기 | 책 게임</title>
+<meta name="description" content="조각으로 가린 책 표지를 조금씩 열어 보며 어떤 책인지 맞히는 게임입니다. 10문제, 50문제, 100문제 가운데 고를 수 있습니다.">
+<link rel="stylesheet" href="game.css">
+<style>
+.stage { display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; }
+.cover { position:relative; width:220px; min-height:300px; flex:none; margin:0 auto; border-radius:6px; overflow:hidden; background:#e9e6df; box-shadow:0 2px 8px rgba(0,0,0,.18); }
+.cover img { display:block; width:100%; height:auto; }
+.cover .msg { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:12px; color:var(--soft); }
+.tiles { position:absolute; inset:0; display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(5,1fr); }
+.tiles i { background:var(--navy); border:1px solid #2c4f7c; transition:opacity .35s; }
+.tiles i:nth-child(odd) { background:#24426a; }
+.tiles i.open { opacity:0; }
+.side { flex:1; min-width:240px; }
+.opts { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+.opts button { min-height:56px; text-align:left; justify-content:flex-start; line-height:1.35; }
+.opts button.right { background:var(--ok-bg); border:2px solid var(--ok); }
+.opts button.wrong { background:var(--no-bg); border:2px solid var(--no); }
+.meter { font-size:.95rem; color:var(--soft); margin:.3em 0; }
+.meter b { color:var(--navy); }
+@media (max-width:520px) { .stage { flex-direction:column; align-items:stretch; } .cover { width:170px; min-height:240px; } .side { min-width:0; } .opts button { min-height:52px; } }
+</style>
+</head>
+<body>
+<div class="game">
+  <div class="topbar"><a href="../games.html">← 책 게임 모음</a><span class="stat" id="stat" hidden></span></div>
+  <main id="app"></main>
+  <div class="sr" aria-live="polite" id="live"></div>
+  <p class="credit">책 목록: (사)어린이도서연구회 추천도서목록(9세부터)에서 120권을 골랐습니다. 표지는 카카오 책 검색에서 불러와 보여 주며 저작권은 각 출판사와 작가에게 있습니다.
+    이 게임은 이름을 묻지 않고 점수를 저장하거나 보내지 않습니다. 비영리 교육용입니다.</p>
+</div>
+<script src="game.js"></script>
+<script>
+'use strict';
+const N_TILES = 20, FIRST = 2, STEP = 3;
+const app = document.getElementById('app');
+// 받침이 있으면 '이', 없으면 '가'
+const iga = (t) => { const c = t.charCodeAt(t.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '이' : '가'; };
+const S = { books: [], qs: [], n: 0, score: 0, log: [], t0: 0, timer: null };
+
+function show(html, sel, quiet) { app.innerHTML = html; if (!quiet) G.focus(app.querySelector(sel || 'h2, h1')); }
+function stat() {
+  const s = document.getElementById('stat'); s.hidden = false;
+  s.innerHTML = `<span>문제 <b>${Math.min(S.n + 1, S.qs.length)}</b> / ${S.qs.length}</span><span>점수 <b>${S.score}</b></span><span id="clock">${G.fmt(Math.floor((Date.now() - S.t0) / 1000))}</span>`;
+}
+// 보기 셋: 같은 갈래에서 먼저 고르고, 모자라면 다른 갈래에서 채운다. 제목이 같은 책은 뺀다.
+function options(b) {
+  const others = S.books.filter((x) => x.t !== b.t);
+  const same = G.shuffle(others.filter((x) => x.g === b.g));
+  const rest = G.shuffle(others.filter((x) => x.g !== b.g));
+  const picked = [];
+  for (const x of same.concat(rest)) { if (picked.length === 3) break; if (!picked.some((p) => p.t === x.t)) picked.push(x); }
+  return G.shuffle([b, ...picked]);
+}
+function start(first) {
+  clearInterval(S.timer); document.getElementById('stat').hidden = true;
+  show(`<h1>책 표지 맞히기</h1>
+    <div class="card"><p>책 표지가 조각으로 가려져 있어요. 보이는 조각만 보고 어떤 책인지 네 개 가운데 골라 보세요.
+    모르겠으면 <b>조각 더 열기</b>를 눌러요. 조금만 보고 맞힐수록 점수가 커요(3점, 2점, 1점).</p>
+    <h2 tabindex="-1">몇 문제를 풀까요?</h2>
+    <div class="pick">
+      <button data-n="10"><b>10문제</b><span>5분쯤</span></button>
+      <button data-n="50"><b>50문제</b><span>20분쯤</span></button>
+      <button data-n="100"><b>100문제</b><span>도전</span></button>
+    </div></div>`, 'h2', first);
+  app.querySelectorAll('[data-n]').forEach((btn) => btn.onclick = () => {
+    S.qs = G.shuffle(S.books).slice(0, +btn.dataset.n); S.n = 0; S.score = 0; S.log = []; S.t0 = Date.now();
+    S.timer = setInterval(() => { const c = document.getElementById('clock'); if (c) c.textContent = G.fmt(Math.floor((Date.now() - S.t0) / 1000)); }, 1000);
+    ask();
+  });
+}
+function ask() {
+  const b = S.qs[S.n], opts = options(b), order = G.shuffle([...Array(N_TILES).keys()]);
+  let opened = 0, step = 0, over = false;
+  stat();
+  show(`<h2>${S.n + 1}번 책</h2><div class="card"><div class="stage">
+      <div class="cover" id="cv"><img id="im" alt="조각으로 가린 책 표지" referrerpolicy="no-referrer">
+        <div class="tiles" aria-hidden="true">${'<i></i>'.repeat(N_TILES)}</div></div>
+      <div class="side">
+        <p class="meter" id="mt"></p>
+        <div class="row"><button type="button" id="more">조각 더 열기</button></div>
+        <div class="opts" role="group" aria-label="어떤 책일까요?">${opts.map((o, i) => `<button type="button" data-i="${i}">「${G.esc(o.t)}」</button>`).join('')}</div>
+      </div></div>
+    <div id="fb"></div></div>`, 'h2');
+  const tiles = app.querySelectorAll('.tiles i'), im = document.getElementById('im'), more = document.getElementById('more');
+  const pts = () => Math.max(1, 3 - step);
+  const meter = () => { document.getElementById('mt').innerHTML = `조각 <b>${opened}</b> / ${N_TILES} 열림, 지금 맞히면 <b>${pts()}점</b>`; };
+  const open = (k) => { for (let i = 0; i < k && opened < N_TILES; i++) tiles[order[opened++]].classList.add('open'); meter(); more.disabled = opened >= N_TILES; };
+  // 큰 표지가 안 오면 작은 표지, 그것도 안 오면 건너뛰기를 권한다.
+  im.onerror = () => {
+    if (im.dataset.fallback) { im.remove(); document.getElementById('cv').insertAdjacentHTML('afterbegin', '<p class="msg">표지를 불러오지 못했어요. 보기에서 골라 보거나 다음 책으로 넘어가세요.</p>'); return; }
+    im.dataset.fallback = '1'; im.src = b.c;
+  };
+  im.src = b.cl || b.c;
+  open(FIRST);
+  more.onclick = () => { step++; open(STEP); G.say(`조각을 더 열었어요. 이제 맞히면 ${pts()}점이에요.`); };
+  app.querySelectorAll('[data-i]').forEach((btn) => btn.onclick = () => {
+    if (over) return; over = true;
+    const pick = opts[+btn.dataset.i], ok = pick.t === b.t, got = ok ? pts() : 0;
+    S.score += got; S.log.push({ b, ok, pts: got, opened });
+    app.querySelectorAll('[data-i]').forEach((x) => { x.disabled = true; const o = opts[+x.dataset.i]; if (o.t === b.t) x.classList.add('right'); else if (x === btn) x.classList.add('wrong'); });
+    tiles.forEach((t) => t.classList.add('open')); more.remove();
+    im.alt = `「${b.t}」 표지`;
+    document.getElementById('mt').textContent = ok ? `조각 ${opened}개만 보고 맞혔어요.` : '';
+    document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'info'}"><strong>${ok ? `✓ 맞아요! ${got}점` : `✕ 「${G.esc(pick.t)}」${iga(pick.t)} 아니라 이 책이에요`}</strong>${G.info(b)}</div>
+      <div class="row"><button class="primary" id="nx">${S.n + 1 < S.qs.length ? '다음 책' : '결과 보기'}</button></div>`;
+    stat(); G.say((ok ? `맞아요. ${got}점. ` : '아니에요. 정답은 ') + b.t);
+    const nx = document.getElementById('nx'); nx.focus({ preventScroll: true }); nx.scrollIntoView({ block: 'nearest' });
+    nx.onclick = () => { S.n++; S.n < S.qs.length ? ask() : end(); };
+  });
+}
+function end() {
+  clearInterval(S.timer);
+  const sec = Math.floor((Date.now() - S.t0) / 1000), ok = S.log.filter((x) => x.ok).length;
+  document.getElementById('stat').hidden = true;
+  show(`<h1>결과</h1><div class="card"><p><b>${S.qs.length}문제 가운데 ${ok}권</b>을 맞혔어요. 점수 <b>${S.score}</b> / ${S.qs.length * 3}, 걸린 시간 ${G.fmt(sec)}</p>
+    <div class="row"><button class="primary" id="again">다시 하기</button></div></div>
+    <div class="card"><h2>오늘 만난 책</h2><p class="note">표지가 마음에 든 책은 도서관에서 찾아 읽어 보세요.</p>
+    <table class="sum"><thead><tr><th>책</th><th>지은이</th><th>결과</th></tr></thead><tbody>
+    ${S.log.map((x) => `<tr><td>「${G.esc(x.b.t)}」</td><td>${G.esc(x.b.a)}</td><td>${x.ok ? `✓ ${x.pts}점 (조각 ${x.opened}개)` : '✕'}</td></tr>`).join('')}</tbody></table></div>`, 'h1');
+  G.say(`끝. ${S.qs.length}문제 가운데 ${ok}권을 맞혔습니다.`);
+  document.getElementById('again').onclick = () => start(false);
+}
+G.books().then((b) => { S.books = b; start(true); }).catch((e) => { app.innerHTML = `<p class="fb no">${G.esc(e.message)}</p>`; });
+</script>
+</body>
+</html>

@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>도서관 방탈출: 문 닫기 10분 전</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Malgun Gothic", sans-serif;
+    }
+
+    body {
+      background-color: #1a1e24;
+      color: #f1f3f5;
+      font-size: 16px;
+      line-height: 1.6;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    #game-container {
+      width: 100%;
+      max-width: 580px;
+      background: #252a33;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      border: 1px solid #373e4a;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 상단 정보줄 */
+    header {
+      border-bottom: 2px solid #373e4a;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #90caf9;
+    }
+
+    .code-inventory {
+      margin-top: 10px;
+      background: #1e2229;
+      padding: 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-around;
+      font-size: 16px;
+      border: 1px solid #454d5d;
+    }
+
+    .code-slot {
+      color: #abb2bf;
+    }
+    .code-slot.found {
+      color: #ffd54f;
+      font-weight: bold;
+    }
+
+    h1 {
+      font-size: 22px;
+      color: #ffffff;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    h2 {
+      font-size: 19px;
+      color: #90caf9;
+      margin-bottom: 14px;
+    }
+
+    h3 {
+      font-size: 17px;
+      margin-bottom: 10px;
+      color: #eceff1;
+    }
+
+    p {
+      margin-bottom: 12px;
+      word-break: keep-all;
+    }
+
+    .story-card {
+      background: #1e2229;
+      padding: 16px;
+      border-radius: 8px;
+      border-left: 4px solid #ffd54f;
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+
+    /* 버튼 스타일 */
+    button {
+      font-size: 16px;
+      font-weight: 600;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #3b82f6;
+      color: #ffffff;
+      transition: background 0.2s, outline 0.1s;
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      word-break: keep-all;
+      text-align: center;
+    }
+
+    button:hover {
+      background: #2563eb;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #ffd54f;
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      background: #4b5563;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .btn-secondary {
+      background: #475569;
+    }
+    .btn-secondary:hover {
+      background: #334155;
+    }
+
+    .btn-hint {
+      background: #6366f1;
+      padding: 8px 14px;
+      min-height: 40px;
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+    .btn-hint:hover {
+      background: #4f46e5;
+    }
+
+    /* 선택지 리스트 */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    @media (max-width: 420px) {
+      .btn-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      justify-content: flex-start;
+      background: #333a46;
+      padding: 14px;
+      border: 1px solid #4a5464;
+    }
+    .choice-btn:hover {
+      background: #3d4655;
+    }
+
+    /* 피드백 및 힌트 박스 */
+    .feedback-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 16px;
+      display: none;
+    }
+
+    .feedback-box.correct {
+      display: block;
+      background: #143823;
+      border: 1px solid #22c55e;
+      color: #bbf7d0;
+    }
+
+    .feedback-box.wrong {
+      display: block;
+      background: #3f191b;
+      border: 1px solid #ef4444;
+      color: #fecaca;
+    }
+
+    .feedback-box.hint {
+      display: block;
+      background: #2b2b1a;
+      border: 1px solid #eab308;
+      color: #fef08a;
+    }
+
+    /* 책등 라벨 시각화 (방 3) */
+    .spine-label-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 16px 0;
+    }
+
+    .spine-label {
+      background: #ffffff;
+      color: #111827;
+      width: 120px;
+      border-radius: 6px;
+      border: 3px solid #94a3b8;
+      padding: 10px;
+      text-align: center;
+      box-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+      font-weight: bold;
+    }
+
+    .spine-cell {
+      border-bottom: 2px solid #cbd5e1;
+      padding: 6px 0;
+      font-size: 17px;
+      letter-spacing: 1px;
+    }
+    .spine-cell:last-child {
+      border-bottom: none;
+    }
+
+    /* 방 2 도서 목록 재배치 */
+    .book-order-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .book-item {
+      background: #2d333f;
+      border: 2px solid #475569;
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .book-item.error-border {
+      border-color: #ef4444;
+      background: #37282e;
+    }
+
+    .book-item-info {
+      font-size: 17px;
+      font-weight: 600;
+      color: #f8fafc;
+      word-break: break-all;
+    }
+
+    .book-item-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-move {
+      padding: 6px 12px;
+      min-height: 40px;
+      font-size: 16px;
+      background: #475569;
+    }
+    .btn-move:hover {
+      background: #64748b;
+    }
+
+    /* 비밀번호 입력 */
+    .pin-input-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    .pin-input {
+      width: 54px;
+      height: 60px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: bold;
+      border-radius: 8px;
+      border: 2px solid #4a5464;
+      background: #1e2229;
+      color: #ffffff;
+    }
+
+    .pin-input:focus {
+      outline: 3px solid #60a5fa;
+      border-color: transparent;
+    }
+
+    .screen {
+      display: none;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    /* 통계 리스트 */
+    .stat-list {
+      background: #1e2229;
+      padding: 16px;
+      border-radius: 8px;
+      margin: 16px 0;
+      list-style: none;
+    }
+
+    .stat-list li {
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #333a46;
+      padding-bottom: 4px;
+    }
+
+    .notice-text {
+      font-size: 16px;
+      color: #94a3b8;
+      margin-top: 16px;
+      line-height: 1.5;
+    }
+
+    /* 접근성 포커스 보완 */
+    :focus {
+      outline: 3px solid #ffd54f;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container" role="main">
+    <header>
+      <div class="top-bar">
+        <span>🏃 도서관 방탈출</span>
+        <span id="timer-display">진행 시간 00:00</span>
+      </div>
+      <div class="code-inventory" aria-label="수집한 비밀번호">
+        <span class="code-slot" id="slot-1">방1: [ ? ]</span>
+        <span class="code-slot" id="slot-2">방2: [ ? ]</span>
+        <span class="code-slot" id="slot-3">방3: [ ? ]</span>
+        <span class="code-slot" id="slot-4">방4: [ ? ]</span>
+      </div>
+    </header>
+
+    <!-- 스크린 리더 안내 영역 -->
+    <div id="sr-announcer" class="sr-only" aria-live="polite" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;"></div>
+
+    <!-- 0. 시작 화면 -->
+    <section id="screen-start" class="screen active">
+      <h1>도서관 방탈출: 문 닫기 10분 전</h1>
+      <div class="story-card">
+        <p>"도서관 문이 닫히기 10분 전, 반납하러 온 나는 서가 사이에 갇히고 말았다. 사서 선생님이 남긴 쪽지: '책이 제자리를 찾으면 문이 열린단다.'"</p>
+      </div>
+      <p>서가에 숨겨진 4개의 방을 풀고 비밀번호를 모아 문을 열어 탈출하세요!</p>
+      <div style="margin-top: 24px;">
+        <h3>난이도를 선택하세요</h3>
+        <div class="choice-list">
+          <button type="button" class="choice-btn" onclick="startGame('easy')">
+            🌱 <strong>[쉬움]</strong> - 처음 배우는 학생 추천 (방 1: 6문제, 정렬 5권)
+          </button>
+          <button type="button" class="choice-btn" onclick="startGame('normal')">
+            ⭐ <strong>[보통]</strong> - 소수점과 복잡한 기호 포함 (방 1: 12문제, 정렬 6권)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. 방 1 (KDC 주류 분류) -->
+    <section id="screen-room1" class="screen">
+      <h2>방 1. 이 책은 몇 번 서가로? (KDC 주류)</h2>
+      <p id="r1-progress">문제 1 / 6</p>
+      <button type="button" class="btn-hint" onclick="toggleHint('hint-r1')">💡 힌트 보기</button>
+      <div id="hint-r1" class="feedback-box hint" style="display:none; margin-bottom:12px;">
+        💡 <strong>힌트:</strong> 000 총류(백과사전 등), 100 철학, 200 종교, 300 사회과학(정치/경제), 400 자연과학, 500 기술과학(실용/요리), 600 예술(체육/음악), 700 언어, 800 문학(시/소설), 900 역사(인물 전기/여행).
+      </div>
+
+      <div class="story-card" style="font-style: normal;">
+        <span style="font-size:16px; color:#90caf9;">정리할 책:</span>
+        <h3 id="r1-book-title" style="font-size: 20px; color:#ffd54f; margin-top:4px;">「책 제목」</h3>
+      </div>
+
+      <p>이 책은 십진분류표 어디로 가야 할까요?</p>
+      <div class="btn-grid" id="r1-buttons">
+        <button type="button" onclick="checkRoom1('000')">000 총류</button>
+        <button type="button" onclick="checkRoom1('100')">100 철학</button>
+        <button type="button" onclick="checkRoom1('200')">200 종교</button>
+        <button type="button" onclick="checkRoom1('300')">300 사회과학</button>
+        <button type="button" onclick="checkRoom1('400')">400 자연과학</button>
+        <button type="button" onclick="checkRoom1('500')">500 기술과학</button>
+        <button type="button" onclick="checkRoom1('600')">600 예술</button>
+        <button type="button" onclick="checkRoom1('700')">700 언어</button>
+        <button type="button" onclick="checkRoom1('800')">800 문학</button>
+        <button type="button" onclick="checkRoom1('900')">900 역사</button>
+      </div>
+
+      <div id="r1-feedback" class="feedback-box"></div>
+      <div style="margin-top: 14px;">
+        <button type="button" id="r1-next-btn" style="display:none; width: 100%;" onclick="nextRoom1()">다음 책 정리하기</button>
+      </div>
+    </section>
+
+    <!-- 2. 방 2 (청구기호 순서 정렬) -->
+    <section id="screen-room2" class="screen">
+      <h2>방 2. 서가에 순서대로 꽂기 (청구기호)</h2>
+      <p>책들이 흐트러져 있습니다. 왼쪽에서 오른쪽(위에서 아래)으로 올바른 청구기호 순서가 되도록 <strong>[위로]</strong>, <strong>[아래로]</strong> 버튼을 눌러 옮기세요.</p>
+      
+      <button type="button" class="btn-hint" onclick="toggleHint('hint-r2')">💡 힌트 보기</button>
+      <div id="hint-r2" class="feedback-box hint" style="display:none;">
+        💡 <strong>정렬 규칙:</strong><br>
+        ① 분류기호 앞자리부터(소수점 아래는 한 자리씩: 911.05가 911.5보다 앞)<br>
+        ② 분류기호가 같으면 저자 성(가나다 순)<br>
+        ③ 그다음 저자기호 숫자<br>
+        ④ 서명 첫 자음<br>
+        ⑤ 권차(v.) 및 복본(c.)
+      </div>
+
+      <ul class="book-order-list" id="r2-list" aria-label="책 순서 정렬 목록">
+        <!-- JS로 동적 생성 -->
+      </ul>
+
+      <button type="button" style="width: 100%; margin-top: 10px;" onclick="checkRoom2()">순서 확인하기</button>
+      <div id="r2-feedback" class="feedback-box"></div>
+      <button type="button" id="r2-next-btn" style="display:none; width: 100%; margin-top: 14px;" onclick="goToRoom(3)">방 3으로 이동하기</button>
+    </section>
+
+    <!-- 3. 방 3 (책등 라벨 읽기) -->
+    <section id="screen-room3" class="screen">
+      <h2>방 3. 책등 라벨 읽기</h2>
+      <p>책등에 붙은 라벨을 관찰하고 물음에 알맞은 답을 고르세요.</p>
+
+      <button type="button" class="btn-hint" onclick="toggleHint('hint-r3')">💡 힌트 보기</button>
+      <div id="hint-r3" class="feedback-box hint" style="display:none;">
+        💡 <strong>라벨 구조:</strong> 위에서부터 별치기호(특수 위치), 분류기호(주제), 저자기호(작가 성+숫자+제목초성), 권차(v.), 복본(c.) 순서입니다.
+      </div>
+
+      <div class="spine-label-wrapper" aria-label="책등 라벨: 맨 위 아, 둘째 줄 813, 셋째 줄 이576ㅅ, 넷째 줄 v.2, 다섯째 줄 c.2">
+        <div class="spine-label">
+          <div class="spine-cell">아</div>
+          <div class="spine-cell">813</div>
+          <div class="spine-cell">이576ㅅ</div>
+          <div class="spine-cell">v.2</div>
+          <div class="spine-cell">c.2</div>
+        </div>
+      </div>
+
+      <div class="story-card" style="font-style: normal;">
+        <span id="r3-q-num" style="color:#90caf9; font-size:16px;">질문 1</span>
+        <h3 id="r3-question" style="font-size: 18px; color:#ffffff; margin-top:4px;">질문 내용</h3>
+      </div>
+
+      <div class="choice-list" id="r3-choices">
+        <!-- 선지 생성 -->
+      </div>
+
+      <div id="r3-feedback" class="feedback-box"></div>
+      <button type="button" id="r3-next-btn" style="display:none; width: 100%; margin-top: 14px;" onclick="nextRoom3()">다음 질문</button>
+    </section>
+
+    <!-- 4. 방 4 (정보 판별 30초 멈추기) -->
+    <section id="screen-room4" class="screen">
+      <h2>방 4. 30초 멈추기: 이 정보 믿어도 될까?</h2>
+      <p>상황을 읽고 정보의 참/거짓을 확인할 수 있는 가장 올바른 행동을 선택하세요.</p>
+
+      <button type="button" class="btn-hint" onclick="toggleHint('hint-r4')">💡 힌트 보기</button>
+      <div id="hint-r4" class="feedback-box hint" style="display:none;">
+        💡 <strong>힌트:</strong> 소문이나 자극적인 영상은 바로 믿지 말고, 공식 출처나 믿을 만한 자료와 비교(가로 읽기)해야 합니다.
+      </div>
+
+      <div class="story-card" style="font-style: normal;">
+        <span id="r4-q-num" style="color:#90caf9; font-size:16px;">상황 1</span>
+        <p id="r4-situation" style="font-size: 17px; color:#ffffff; margin-top:6px; font-weight:600;"></p>
+      </div>
+
+      <div class="choice-list" id="r4-choices">
+        <!-- 선지 생성 -->
+      </div>
+
+      <div id="r4-feedback" class="feedback-box"></div>
+      <button type="button" id="r4-next-btn" style="display:none; width: 100%; margin-top: 14px;" onclick="nextRoom4()">다음 상황</button>
+    </section>
+
+    <!-- 5. 마지막 문 (비밀번호 입력) -->
+    <section id="screen-door" class="screen">
+      <h2>마지막 탈출의 문</h2>
+      <p>각 방을 통과하며 획득한 네 자리 번호를 입력하여 자물쇠를 푸세요!</p>
+
+      <div class="story-card">
+        <p>각 방에서 찾은 번호: [ 방1: <strong>8</strong> ] [ 방2: <strong>1</strong> ] [ 방3: <strong>3</strong> ] [ 방4: <strong>7</strong> ]</p>
+      </div>
+
+      <form onsubmit="event.preventDefault(); checkFinalCode();">
+        <div class="pin-input-group">
+          <input type="text" id="pin-1" class="pin-input" maxlength="1" pattern="[0-9]" inputmode="numeric" aria-label="비밀번호 첫째 자리" required>
+          <input type="text" id="pin-2" class="pin-input" maxlength="1" pattern="[0-9]" inputmode="numeric" aria-label="비밀번호 둘째 자리" required>
+          <input type="text" id="pin-3" class="pin-input" maxlength="1" pattern="[0-9]" inputmode="numeric" aria-label="비밀번호 셋째 자리" required>
+          <input type="text" id="pin-4" class="pin-input" maxlength="1" pattern="[0-9]" inputmode="numeric" aria-label="비밀번호 넷째 자리" required>
+        </div>
+        <button type="submit" style="width: 100%; margin-top: 10px;">자물쇠 풀기</button>
+      </form>
+
+      <div id="door-feedback" class="feedback-box"></div>
+    </section>
+
+    <!-- 6. 탈출 성공 화면 -->
+    <section id="screen-escaped" class="screen">
+      <h2 style="color: #4ade80; font-size: 24px;">🎉 탈출 성공! 도서관 문이 열렸습니다!</h2>
+      <p>축하합니다! 도서관의 책들을 제자리에 돌려놓고 무사히 탈출에 성공했습니다.</p>
+
+      <ul class="stat-list">
+        <li><span>총 걸린 시간:</span> <strong id="stat-time">00분 00초</strong></li>
+        <li><span>방 1 오답 횟수:</span> <span id="stat-r1">0회</span></li>
+        <li><span>방 2 오답 횟수:</span> <span id="stat-r2">0회</span></li>
+        <li><span>방 3 오답 횟수:</span> <span id="stat-r3">0회</span></li>
+        <li><span>방 4 오답 횟수:</span> <span id="stat-r4">0회</span></li>
+      </ul>
+
+      <button type="button" style="width: 100%; margin-top: 10px;" onclick="resetGame()">처음부터 다시 도전하기</button>
+
+      <p class="notice-text">
+        ※ 이 게임은 개인정보를 모으지 않습니다. 책 제목은 연습용으로 지어낸 것입니다.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    /* -------------------------------------------------------------
+       전역 게임 상태 (어떠한 외장 저장소도 사용하지 않음)
+    ------------------------------------------------------------- */
+    let difficulty = 'easy'; // 'easy' | 'normal'
+    let timerInterval = null;
+    let secondsElapsed = 0;
+
+    const wrongCounts = { r1: 0, r2: 0, r3: 0, r4: 0, door: 0 };
+    const unlockedCodes = { r1: '8', r2: '1', r3: '3', r4: '7' };
+
+    // 방 1 데이터
+    const room1DataAll = [
+      { title: "「공룡 뼈를 찾아서」", ans: "400", ansName: "400 자연과학", feedback: "공룡과 화석은 자연을 연구하는 학문(고생물학)이라 400이다.", diff: "easy" },
+      { title: "「엄마랑 김치 담그기」", ans: "500", ansName: "500 기술과학", feedback: "요리는 생활 기술(가정학)이라 500이다. '먹는 것'이라 자연과학으로 헷갈리기 쉽다.", diff: "easy" },
+      { title: "「처음 치는 피아노」", ans: "600", ansName: "600 예술", feedback: "음악은 예술(670)이다.", diff: "easy" },
+      { title: "「영어 단어 100개」", ans: "700", ansName: "700 언어", feedback: "말과 글을 배우는 책은 700이다. 영어로 쓴 소설은 800이다.", diff: "easy" },
+      { title: "「바람이 부르는 동시」", ans: "800", ansName: "800 문학", feedback: "시, 소설, 동화는 문학이다.", diff: "easy" },
+      { title: "「한눈에 보는 어린이 백과사전」", ans: "000", ansName: "000 총류", feedback: "여러 주제를 모두 다루는 백과사전은 000이다.", diff: "easy" },
+      { title: "「세종대왕 이야기」", ans: "900", ansName: "900 역사", feedback: "한 사람의 삶을 쓴 전기는 900(990)에 둔다. '이야기'라 문학으로 헷갈리기 쉽다.", diff: "normal" },
+      { title: "「축구 규칙 다 알기」", ans: "600", ansName: "600 예술", feedback: "스포츠와 놀이는 600(690)에 들어 있다.", diff: "normal" },
+      { title: "「용돈으로 배우는 경제」", ans: "300", ansName: "300 사회과학", feedback: "경제, 정치, 법, 교육은 사회과학이다.", diff: "normal" },
+      { title: "「세계 여행 지도책」", ans: "900", ansName: "900 역사", feedback: "지리와 여행은 900(980)에 함께 있다.", diff: "normal" },
+      { title: "「생각이 자라는 철학 수업」", ans: "100", ansName: "100 철학", feedback: "생각하는 법, 마음, 윤리는 100이다.", diff: "normal" },
+      { title: "「세계의 종교 축제」", ans: "200", ansName: "200 종교", feedback: "여러 종교를 다루면 200이다.", diff: "normal" }
+    ];
+
+    let room1List = [];
+    let room1Index = 0;
+
+    // 방 2 데이터 (기획서 정답표)
+    const room2DataEasy = [
+      "400 김123ㄱ",
+      "457 나456ㅇ",
+      "594 김789ㄱ",
+      "670 박234ㅊ",
+      "813 김345ㅂ"
+    ];
+
+    const room2DataNormal = [
+      "911 이234ㅎ",
+      "911.05 김567ㅈ",
+      "911.5 김123ㄷ",
+      "913 김456ㄱ",
+      "913 김456ㅅ",
+      "913 박123ㅅ v.1"
+    ];
+
+    let room2CurrentList = [];
+
+    // 방 3 데이터
+    const room3DataEasy = [
+      {
+        q: "맨 위 '아'는 무엇일까?",
+        ans: "어린이 자료를 따로 모아 둔 곳 표시(별치기호)",
+        wrongMsg: "별치기호는 책을 둘 자리를 알려 준다. 학교마다 쓰는 글자가 다르니 도서관 안내를 본다.",
+        options: [
+          "어린이 자료를 따로 모아 둔 곳 표시(별치기호)",
+          "지은이 이름의 첫 글자",
+          "아름다운 책이라는 상표 표시",
+          "가장 아끼는 책이라는 기호"
+        ]
+      },
+      {
+        q: "813은 무엇을 알려 줄까?",
+        ans: "주제(분류기호): 한국 소설",
+        wrongMsg: "첫 줄 숫자는 주제다. 8은 문학, 81은 한국 문학, 813은 소설.",
+        options: [
+          "주제(분류기호): 한국 소설",
+          "책의 쪽수가 813쪽이라는 표시",
+          "도서관에 들어온 813번째 책",
+          "책 가격이 8130원이라는 의미"
+        ]
+      },
+      {
+        q: "이576ㅅ에서 '이576'은?",
+        ans: "지은이(저자기호)",
+        wrongMsg: "지은이 성(이)과 이름에 따라 정한 숫자다. 끝의 'ㅅ'은 책 제목 첫 자음이다.",
+        options: [
+          "지은이(저자기호)",
+          "책을 인쇄한 출판사 번호",
+          "책이 출판된 연도와 날짜",
+          "사서 선생님의 추천 번호"
+        ]
+      },
+      {
+        q: "v.2는?",
+        ans: "여러 권 가운데 둘째 권",
+        wrongMsg: "v는 volume(권).",
+        options: [
+          "여러 권 가운데 둘째 권",
+          "두 번째로 읽어야 할 책",
+          "버전 2.0으로 새로 나온 책",
+          "별점 2점짜리 책"
+        ]
+      },
+      {
+        q: "c.2는?",
+        ans: "같은 책이 여러 권 있을 때 둘째 복본",
+        wrongMsg: "c는 copy(복본). 내용은 c.1과 같다.",
+        options: [
+          "같은 책이 여러 권 있을 때 둘째 복본",
+          "두 번째 챕터(Chapter)",
+          "어린이(Children) 전용 도서 표시",
+          "책의 가격 단위"
+        ]
+      }
+    ];
+
+    const room3BonusNormal = {
+      q: "이 책과 같은 책(c.1)은 서가 어디에 있을까?",
+      ans: "바로 왼쪽(같은 청구기호, 복본 차례)",
+      wrongMsg: "복본은 서가에서 같은 청구기호 자리에 나란히 꽂히므로 c.2 바로 왼쪽(앞)에 있다.",
+      options: [
+        "바로 왼쪽(같은 청구기호, 복본 차례)",
+        "다른 건물 보관 서고",
+        "바로 오른쪽(c.2 뒤)",
+        "완전히 다른 번호 서가"
+      ]
+    };
+
+    let room3List = [];
+    let room3Index = 0;
+
+    // 방 4 데이터
+    const room4DataCommon = [
+      {
+        situation: "친구 단체방: \"내일부터 도서관 책을 한 번에 20권 빌릴 수 있대!\" 글쓴이는 모르고 날짜가 없다.",
+        ans: "학교도서관 공식 안내(누리집, 게시판)나 사서 선생님께 확인한다",
+        wrongMsg: "글쓴이와 날짜가 없으면 먼저 공식 출처에서 확인한다. 바로 퍼뜨리지 않는다.",
+        options: [
+          "학교도서관 공식 안내(누리집, 게시판)나 사서 선생님께 확인한다",
+          "재미있으니 바로 다른 친구들에게 공유한다",
+          "좋아요가 많으니 그대로 믿는다",
+          "댓글을 보고 다수가 맞다고 하면 믿는다"
+        ]
+      },
+      {
+        situation: "\"공룡은 사실 모두 깃털이 있었다\"는 짧은 영상. 출처가 화면에 없다.",
+        ans: "도서관의 과학책이나 믿을 만한 기관 자료로 확인한다",
+        wrongMsg: "짧은 영상은 일부만 보여 줄 때가 많다. 다른 믿을 만한 자료와 맞춰 본다.",
+        options: [
+          "도서관의 과학책이나 믿을 만한 기관 자료로 확인한다",
+          "영상 조회수가 높으니 사실로 믿는다",
+          "멋진 그래픽이 나오므로 바로 숙제에 쓴다",
+          "댓글 창의 찬반 반응을 보고 판단한다"
+        ]
+      },
+      {
+        situation: "뉴스처럼 보이는 그림: 유명 작가가 \"책 읽기는 쓸모없다\"고 말했다는 문장이 적혀 있다.",
+        ans: "같은 말을 다른 언론이나 작가의 공식 계정에서도 찾을 수 있는지 본다",
+        wrongMsg: "사진에 글만 얹은 그림은 쉽게 꾸민다. 다른 곳에도 있는지(가로 읽기) 확인한다.",
+        options: [
+          "같은 말을 다른 언론이나 작가의 공식 계정에서도 찾을 수 있는지 본다",
+          "뉴스 로고처럼 생긴 표시가 있으니 믿는다",
+          "충격적인 내용이므로 SNS에 빠르게 퍼뜨린다",
+          "작가가 책을 싫어하게 되었다고 혼자 결론내린다"
+        ]
+      }
+    ];
+
+    const room4BonusNormal = {
+      situation: "AI 챗봇이 책 「바다 밑 도서관」(2019)을 추천했다. 먼저 할 일은?",
+      ans: "도서관 목록(OPAC)에서 그 책이 정말 있는지 찾아본다",
+      wrongMsg: "AI는 없는 책을 지어낼 때가 있다(환각 현상). 실제 존재하는 책인지 검색으로 확인해야 한다.",
+      options: [
+        "도서관 목록(OPAC)에서 그 책이 정말 있는지 찾아본다",
+        "AI는 틀리지 않으므로 바로 서가로 찾아 나선다",
+        "추천해 준 내용을 그대로 독후감에 쓴다",
+        "서점 사이트에 확인하지 않고 친구에게 추천한다"
+      ]
+    };
+
+    let room4List = [];
+    let room4Index = 0;
+
+    /* -------------------------------------------------------------
+       공통 유틸리티 & 접근성 함수
+    ------------------------------------------------------------- */
+    function announce(msg) {
+      const el = document.getElementById('sr-announcer');
+      el.textContent = msg;
+    }
+
+    function toggleHint(elementId) {
+      const box = document.getElementById(elementId);
+      const isHidden = box.style.display === 'none' || box.style.display === '';
+      box.style.display = isHidden ? 'block' : 'none';
+      if (isHidden) {
+        announce("힌트가 열렸습니다.");
+      }
+    }
+
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      target.classList.add('active');
+      
+      const firstHeading = target.querySelector('h1, h2');
+      if (firstHeading) {
+        firstHeading.setAttribute('tabindex', '-1');
+        firstHeading.focus();
+      }
+    }
+
+    function updateInventory(roomNum, code) {
+      const slot = document.getElementById(`slot-${roomNum}`);
+      slot.textContent = `방${roomNum}: [ ${code} ]`;
+      slot.classList.add('found');
+    }
+
+    function formatTime(totalSec) {
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    /* -------------------------------------------------------------
+       게임 시작 및 리셋
+    ------------------------------------------------------------- */
+    function startGame(selectedDiff) {
+      difficulty = selectedDiff;
+      secondsElapsed = 0;
+      wrongCounts.r1 = 0;
+      wrongCounts.r2 = 0;
+      wrongCounts.r3 = 0;
+      wrongCounts.r4 = 0;
+      wrongCounts.door = 0;
+
+      for (let i = 1; i <= 4; i++) {
+        const slot = document.getElementById(`slot-${i}`);
+        slot.textContent = `방${i}: [ ? ]`;
+        slot.classList.remove('found');
+      }
+
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        document.getElementById('timer-display').textContent = `진행 시간 ${formatTime(secondsElapsed)}`;
+      }, 1000);
+
+      initRoom1();
+      switchScreen('screen-room1');
+      announce(`게임이 시작되었습니다. 난이도는 ${selectedDiff === 'easy' ? '쉬움' : '보통'}입니다. 방 1로 이동합니다.`);
+    }
+
+    function resetGame() {
+      if (timerInterval) clearInterval(timerInterval);
+      switchScreen('screen-start');
+      announce("시작 화면으로 돌아왔습니다.");
+    }
+
+    /* -------------------------------------------------------------
+       방 1 로직
+    ------------------------------------------------------------- */
+    function initRoom1() {
+      if (difficulty === 'easy') {
+        room1List = room1DataAll.slice(0, 6);
+      } else {
+        room1List = [...room1DataAll];
+      }
+      room1Index = 0;
+      renderRoom1Question();
+    }
+
+    function renderRoom1Question() {
+      const cur = room1List[room1Index];
+      document.getElementById('r1-progress').textContent = `문제 ${room1Index + 1} / ${room1List.length}`;
+      document.getElementById('r1-book-title').textContent = cur.title;
+      
+      const fb = document.getElementById('r1-feedback');
+      fb.className = 'feedback-box';
+      fb.style.display = 'none';
+      fb.innerHTML = '';
+      
+      document.getElementById('r1-next-btn').style.display = 'none';
+      
+      const btns = document.querySelectorAll('#r1-buttons button');
+      btns.forEach(b => b.disabled = false);
+    }
+
+    function checkRoom1(selectedCode) {
+      const cur = room1List[room1Index];
+      const fb = document.getElementById('r1-feedback');
+      const nextBtn = document.getElementById('r1-next-btn');
+      const btns = document.querySelectorAll('#r1-buttons button');
+
+      if (selectedCode === cur.ans) {
+        fb.className = 'feedback-box correct';
+        fb.innerHTML = `✓ 맞아요! ${cur.ansName}에 속합니다.<br>${cur.feedback}`;
+        announce(`정답입니다! ${cur.ansName}에 속합니다.`);
+        btns.forEach(b => b.disabled = true);
+        nextBtn.style.display = 'block';
+        nextBtn.focus();
+      } else {
+        wrongCounts.r1++;
+        fb.className = 'feedback-box wrong';
+        fb.innerHTML = `✕ 다시 생각해 봐요.<br><strong>이유:</strong> ${cur.feedback}`;
+        announce(`틀렸습니다. ${cur.feedback}`);
+      }
+    }
+
+    function nextRoom1() {
+      room1Index++;
+      if (room1Index < room1List.length) {
+        renderRoom1Question();
+        announce(`다음 문제입니다. ${room1List[room1Index].title}`);
+      } else {
+        updateInventory(1, unlockedCodes.r1);
+        alert(`🎉 방 1 통과! 첫 번째 비밀번호 숫자 [ ${unlockedCodes.r1} ]을(를) 얻었습니다.`);
+        initRoom2();
+        switchScreen('screen-room2');
+        announce(`방 1을 통과하여 비밀번호 ${unlockedCodes.r1}을 얻었습니다. 방 2로 이동합니다.`);
+      }
+    }
+
+    /* -------------------------------------------------------------
+       방 2 로직 (청구기호 정렬)
+    ------------------------------------------------------------- */
+    function initRoom2() {
+      const targetData = (difficulty === 'easy') ? room2DataEasy : room2DataNormal;
+      // 섞인 순서 보장 (정답과 같지 않도록)
+      do {
+        room2CurrentList = [...targetData].sort(() => Math.random() - 0.5);
+      } while (arraysEqual(room2CurrentList, targetData));
+
+      renderRoom2List();
+      const fb = document.getElementById('r2-feedback');
+      fb.className = 'feedback-box';
+      fb.style.display = 'none';
+      document.getElementById('r2-next-btn').style.display = 'none';
+    }
+
+    function arraysEqual(a, b) {
+      if (a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) {
+        if (a[i] !== b[i]) return false;
+      }
+      return true;
+    }
+
+    function renderRoom2List(errorIndices = []) {
+      const ul = document.getElementById('r2-list');
+      ul.innerHTML = '';
+
+      room2CurrentList.forEach((item, idx) => {
+        const li = document.createElement('li');
+        li.className = 'book-item' + (errorIndices.includes(idx) ? ' error-border' : '');
+        li.id = `book-item-${idx}`;
+
+        const span = document.createElement('span');
+        span.className = 'book-item-info';
+        span.textContent = `${idx + 1}. [ ${item} ]`;
+
+        const btnDiv = document.createElement('div');
+        btnDiv.className = 'book-item-btns';
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'btn-move';
+        upBtn.setAttribute('aria-label', `${item} 위로 이동`);
+        upBtn.textContent = '▲ 위로';
+        upBtn.disabled = (idx === 0);
+        upBtn.onclick = () => moveBook(idx, -1);
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'btn-move';
+        downBtn.setAttribute('aria-label', `${item} 아래로 이동`);
+        downBtn.textContent = '▼ 아래로';
+        downBtn.disabled = (idx === room2CurrentList.length - 1);
+        downBtn.onclick = () => moveBook(idx, 1);
+
+        btnDiv.appendChild(upBtn);
+        btnDiv.appendChild(downBtn);
+        li.appendChild(span);
+        li.appendChild(btnDiv);
+        ul.appendChild(li);
+      });
+    }
+
+    function moveBook(idx, dir) {
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= room2CurrentList.length) return;
+      const temp = room2CurrentList[idx];
+      room2CurrentList[idx] = room2CurrentList[targetIdx];
+      room2CurrentList[targetIdx] = temp;
+      renderRoom2List();
+      
+      // 이동 후 해당 항목의 버튼에 포커스 유지
+      setTimeout(() => {
+        const nextLi = document.getElementById(`book-item-${targetIdx}`);
+        if (nextLi) {
+          const btn = dir === -1 ? nextLi.querySelector('button') : nextLi.querySelectorAll('button')[1];
+          if (btn) btn.focus();
+        }
+      }, 50);
+      announce(`${temp} 책이 ${targetIdx + 1}번째 자리로 이동했습니다.`);
+    }
+
+    function checkRoom2() {
+      const targetData = (difficulty === 'easy') ? room2DataEasy : room2DataNormal;
+      const fb = document.getElementById('r2-feedback');
+      const nextBtn = document.getElementById('r2-next-btn');
+
+      if (arraysEqual(room2CurrentList, targetData)) {
+        fb.className = 'feedback-box correct';
+        fb.innerHTML = '✓ 맞아요! 모든 책이 올바른 청구기호 순서대로 정리되었습니다.';
+        announce('정답입니다! 모든 책이 순서대로 정렬되었습니다.');
+        renderRoom2List([]);
+        nextBtn.style.display = 'block';
+        nextBtn.focus();
+      } else {
+        wrongCounts.r2++;
+        // 틀린 첫 번째 위치 파악
+        let firstMistake = -1;
+        for (let i = 0; i < room2CurrentList.length - 1; i++) {
+          const a = room2CurrentList[i];
+          const b = room2CurrentList[i + 1];
+          if (targetData.indexOf(a) > targetData.indexOf(b)) {
+            firstMistake = i;
+            break;
+          }
+        }
+
+        const errorIndices = (firstMistake !== -1) ? [firstMistake, firstMistake + 1] : [];
+        renderRoom2List(errorIndices);
+
+        let explanation = "";
+        if (firstMistake !== -1) {
+          const bookA = room2CurrentList[firstMistake];
+          const bookB = room2CurrentList[firstMistake + 1];
+          explanation = getOrderFeedbackRule(bookA, bookB);
+        } else {
+          explanation = "규칙에 맞게 처음부터 차례대로 비교해 보세요.";
+        }
+
+        fb.className = 'feedback-box wrong';
+        fb.innerHTML = `✕ 다시 생각해 봐요. 빨간 테두리 표시된 부분의 순서가 맞지 않습니다.<br><strong>피드백:</strong> ${explanation}`;
+        announce(`틀렸습니다. ${explanation}`);
+      }
+    }
+
+    function getOrderFeedbackRule(a, b) {
+      if (difficulty === 'normal') {
+        if (a.includes('911.5') && b.includes('911.05')) {
+          return "규칙 ① 소수점 아래는 한 자리씩 견줍니다: '911.05와 911.5'에서 소수 첫째 자리 0이 5보다 작으므로 911.05가 앞이어야 합니다.";
+        }
+        if (a.includes('911.05') && b.includes('911 이')) {
+          return "규칙 ① 정수 분류기호 911이 소수가 붙은 911.05보다 앞이어야 합니다.";
+        }
+        if (a.includes('913 김456ㅅ') && b.includes('913 김456ㄱ')) {
+          return "규칙 ④ 저자기호 끝 서명 첫 자음: 'ㄱ'이 'ㅅ'보다 한글 순서상 앞서야 합니다.";
+        }
+        if (a.includes('913 박123ㅅ') && b.includes('913 김456')) {
+          return "규칙 ② 저자 성 가나다 순: '김'이 '박'보다 앞이어야 합니다.";
+        }
+      }
+      return `규칙에 따라 앞뒤 책의 분류번호, 저자 성명(가나다), 도서기호를 다시 비교해 보세요. ('${a}' vs '${b}')`;
+    }
+
+    function goToRoom(num) {
+      if (num === 3) {
+        updateInventory(2, unlockedCodes.r2);
+        alert(`🎉 방 2 통과! 두 번째 비밀번호 숫자 [ ${unlockedCodes.r2} ]을(를) 얻었습니다.`);
+        initRoom3();
+        switchScreen('screen-room3');
+        announce(`방 2를 통과하여 비밀번호 ${unlockedCodes.r2}을 얻었습니다. 방 3으로 이동합니다.`);
+      }
+    }
+
+    /* -------------------------------------------------------------
+       방 3 로직 (라벨 읽기)
+    ------------------------------------------------------------- */
+    function initRoom3() {
+      room3List = [...room3DataEasy];
+      if (difficulty === 'normal') {
+        room3List.push(room3BonusNormal);
+      }
+      room3Index = 0;
+      renderRoom3Question();
+    }
+
+    function renderRoom3Question() {
+      const cur = room3List[room3Index];
+      document.getElementById('r3-q-num').textContent = `질문 ${room3Index + 1} / ${room3List.length}`;
+      document.getElementById('r3-question').textContent = cur.q;
+
+      const fb = document.getElementById('r3-feedback');
+      fb.className = 'feedback-box';
+      fb.style.display = 'none';
+      document.getElementById('r3-next-btn').style.display = 'none';
+
+      const choicesDiv = document.getElementById('r3-choices');
+      choicesDiv.innerHTML = '';
+
+      cur.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn';
+        btn.textContent = opt;
+        btn.onclick = () => checkRoom3(opt);
+        choicesDiv.appendChild(btn);
+      });
+    }
+
+    function checkRoom3(selected) {
+      const cur = room3List[room3Index];
+      const fb = document.getElementById('r3-feedback');
+      const nextBtn = document.getElementById('r3-next-btn');
+      const btns = document.querySelectorAll('#r3-choices button');
+
+      if (selected === cur.ans) {
+        fb.className = 'feedback-box correct';
+        fb.innerHTML = `✓ 맞아요! 정답입니다.<br>${cur.wrongMsg}`;
+        announce(`정답입니다! ${cur.wrongMsg}`);
+        btns.forEach(b => b.disabled = true);
+        nextBtn.style.display = 'block';
+        nextBtn.focus();
+      } else {
+        wrongCounts.r3++;
+        fb.className = 'feedback-box wrong';
+        fb.innerHTML = `✕ 다시 생각해 봐요.<br><strong>설명:</strong> ${cur.wrongMsg}`;
+        announce(`틀렸습니다. ${cur.wrongMsg}`);
+      }
+    }
+
+    function nextRoom3() {
+      room3Index++;
+      if (room3Index < room3List.length) {
+        renderRoom3Question();
+        announce(`다음 질문입니다. ${room3List[room3Index].q}`);
+      } else {
+        updateInventory(3, unlockedCodes.r3);
+        alert(`🎉 방 3 통과! 세 번째 비밀번호 숫자 [ ${unlockedCodes.r3} ]을(를) 얻었습니다.`);
+        initRoom4();
+        switchScreen('screen-room4');
+        announce(`방 3을 통과하여 비밀번호 ${unlockedCodes.r3}을 얻었습니다. 방 4로 이동합니다.`);
+      }
+    }
+
+    /* -------------------------------------------------------------
+       방 4 로직 (정보 판별 30초 멈추기)
+    ------------------------------------------------------------- */
+    function initRoom4() {
+      room4List = [...room4DataCommon];
+      if (difficulty === 'normal') {
+        room4List.push(room4BonusNormal);
+      }
+      room4Index = 0;
+      renderRoom4Question();
+    }
+
+    function renderRoom4Question() {
+      const cur = room4List[room4Index];
+      document.getElementById('r4-q-num').textContent = `상황 ${room4Index + 1} / ${room4List.length}`;
+      document.getElementById('r4-situation').textContent = cur.situation;
+
+      const fb = document.getElementById('r4-feedback');
+      fb.className = 'feedback-box';
+      fb.style.display = 'none';
+      document.getElementById('r4-next-btn').style.display = 'none';
+
+      const choicesDiv = document.getElementById('r4-choices');
+      choicesDiv.innerHTML = '';
+
+      cur.options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn';
+        btn.textContent = opt;
+        btn.onclick = () => checkRoom4(opt);
+        choicesDiv.appendChild(btn);
+      });
+    }
+
+    function checkRoom4(selected) {
+      const cur = room4List[room4Index];
+      const fb = document.getElementById('r4-feedback');
+      const nextBtn = document.getElementById('r4-next-btn');
+      const btns = document.querySelectorAll('#r4-choices button');
+
+      if (selected === cur.ans) {
+        fb.className = 'feedback-box correct';
+        fb.innerHTML = `✓ 맞아요! 가장 현명한 판단입니다.<br>${cur.wrongMsg}`;
+        announce(`정답입니다! ${cur.wrongMsg}`);
+        btns.forEach(b => b.disabled = true);
+        nextBtn.style.display = 'block';
+        nextBtn.focus();
+      } else {
+        wrongCounts.r4++;
+        fb.className = 'feedback-box wrong';
+        fb.innerHTML = `✕ 다시 생각해 봐요.<br><strong>이유:</strong> ${cur.wrongMsg}`;
+        announce(`틀렸습니다. ${cur.wrongMsg}`);
+      }
+    }
+
+    function nextRoom4() {
+      room4Index++;
+      if (room4Index < room4List.length) {
+        renderRoom4Question();
+        announce(`다음 상황입니다.`);
+      } else {
+        updateInventory(4, unlockedCodes.r4);
+        alert(`🎉 방 4 통과! 마지막 비밀번호 숫자 [ ${unlockedCodes.r4} ]을(를) 얻었습니다.`);
+        initDoor();
+        switchScreen('screen-door');
+        announce(`모든 방의 암호를 풀었습니다. 마지막 문으로 이동합니다.`);
+      }
+    }
+
+    /* -------------------------------------------------------------
+       마지막 문 (자물쇠 입력)
+    ------------------------------------------------------------- */
+    function initDoor() {
+      for (let i = 1; i <= 4; i++) {
+        const inp = document.getElementById(`pin-${i}`);
+        inp.value = '';
+        inp.oninput = (e) => {
+          if (e.target.value.length >= 1 && i < 4) {
+            document.getElementById(`pin-${i + 1}`).focus();
+          }
+        };
+        inp.onkeydown = (e) => {
+          if (e.key === 'Backspace' && !e.target.value && i > 1) {
+            document.getElementById(`pin-${i - 1}`).focus();
+          }
+        };
+      }
+      setTimeout(() => document.getElementById('pin-1').focus(), 100);
+    }
+
+    function checkFinalCode() {
+      const p1 = document.getElementById('pin-1').value.trim();
+      const p2 = document.getElementById('pin-2').value.trim();
+      const p3 = document.getElementById('pin-3').value.trim();
+      const p4 = document.getElementById('pin-4').value.trim();
+      const fullPin = `${p1}${p2}${p3}${p4}`;
+
+      const fb = document.getElementById('door-feedback');
+
+      if (fullPin === '8137') {
+        if (timerInterval) clearInterval(timerInterval);
+        fb.className = 'feedback-box correct';
+        fb.innerHTML = "✓ 자물쇠가 풀렸습니다! 철컥!";
+        announce("자물쇠가 풀렸습니다! 탈출 성공 화면으로 이동합니다.");
+        setTimeout(showEscapedScreen, 800);
+      } else {
+        wrongCounts.door++;
+        fb.className = 'feedback-box wrong';
+        fb.innerHTML = "✕ 자물쇠가 열리지 않습니다. 각 방에서 모은 네 자리 비밀번호를 확인해 보세요. (방 1: 8, 방 2: 1, 방 3: 3, 방 4: 7)";
+        announce("비밀번호가 틀렸습니다. 다시 확인해 보세요.");
+      }
+    }
+
+    function showEscapedScreen() {
+      document.getElementById('stat-time').textContent = `${Math.floor(secondsElapsed / 60)}분 ${secondsElapsed % 60}초`;
+      document.getElementById('stat-r1').textContent = `${wrongCounts.r1}회`;
+      document.getElementById('stat-r2').textContent = `${wrongCounts.r2}회`;
+      document.getElementById('stat-r3').textContent = `${wrongCounts.r3}회`;
+      document.getElementById('stat-r4').textContent = `${wrongCounts.r4}회`;
+      switchScreen('screen-escaped');
+    }
+  </script>
+</body>
+</html>

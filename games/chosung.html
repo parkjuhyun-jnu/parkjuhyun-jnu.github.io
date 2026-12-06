@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>책 제목 초성퀴즈 | 책 게임</title>
+<meta name="description" content="어린이 권장도서 제목의 초성을 보고 책 제목을 맞히는 퀴즈입니다. 10문제, 50문제, 100문제 가운데 고를 수 있습니다.">
+<link rel="stylesheet" href="game.css">
+<style>
+.cho { font-size:2.2rem; font-weight:800; letter-spacing:.18em; color:var(--navy); text-align:center; padding:18px 8px; background:var(--gold-soft); border-radius:12px; margin:8px 0; word-break:break-all; }
+.hints { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.hints button { font-size:.95rem; min-height:40px; padding:6px 10px; }
+.hintbox { margin-top:8px; }
+.hintbox p { margin:.2em 0; }
+.hintbox img { width:110px; border-radius:4px; box-shadow:0 1px 4px rgba(0,0,0,.2); }
+form.ans { display:flex; gap:8px; margin-top:12px; }
+form.ans input { flex:1; min-width:0; font:inherit; font-size:1.1rem; padding:8px 10px; border:2px solid var(--navy); border-radius:10px; }
+@media (max-width:420px) { .cho { font-size:1.7rem; letter-spacing:.1em; } }
+</style>
+</head>
+<body>
+<div class="game">
+  <div class="topbar"><a href="../games.html">← 책 게임 모음</a><span class="stat" id="stat" hidden></span></div>
+  <main id="app"></main>
+  <div class="sr" aria-live="polite" id="live"></div>
+  <p class="credit">책 목록: (사)어린이도서연구회 추천도서목록(9세부터)에서 120권을 골랐습니다. 표지는 카카오 책 검색에서 불러와 보여 주며 저작권은 각 출판사와 작가에게 있습니다.
+    이 게임은 이름을 묻지 않고 점수를 저장하거나 보내지 않습니다. 비영리 교육용입니다.</p>
+</div>
+<script src="game.js"></script>
+<script>
+'use strict';
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const chosung = (t) => [...t].map((ch) => { const c = ch.charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 ? CHO[Math.floor((c - 0xAC00) / 588)] : ch; }).join('');
+const norm = (t) => t.replace(/[^0-9A-Za-z가-힣]/g, '');
+const HINTS = [['g', '갈래'], ['a', '지은이'], ['k', '주제어'], ['first', '첫 글자'], ['cover', '표지']];
+const app = document.getElementById('app');
+const S = { books: [], qs: [], n: 0, score: 0, log: [], t0: 0, timer: null };
+
+function show(html, sel, quiet) { app.innerHTML = html; if (!quiet) G.focus(app.querySelector(sel || 'h2, h1')); }
+function stat() {
+  const s = document.getElementById('stat'); s.hidden = false;
+  s.innerHTML = `<span>문제 <b>${Math.min(S.n + 1, S.qs.length)}</b> / ${S.qs.length}</span><span>점수 <b>${S.score}</b></span><span id="clock">${G.fmt(Math.floor((Date.now() - S.t0) / 1000))}</span>`;
+}
+function start(first) {
+  clearInterval(S.timer); document.getElementById('stat').hidden = true;
+  show(`<h1>책 제목 초성퀴즈</h1>
+    <div class="card"><p>책 제목의 첫 자음(초성)만 보고 제목을 맞혀 보세요. 띄어쓰기와 문장 부호는 틀려도 괜찮아요.
+    힌트를 쓸수록 얻는 점수가 줄어요(한 문제 5점, 힌트 하나에 1점씩, 맞히면 적어도 1점).</p>
+    <h2 tabindex="-1">몇 문제를 풀까요?</h2>
+    <div class="pick">
+      <button data-n="10"><b>10문제</b><span>5분쯤</span></button>
+      <button data-n="50"><b>50문제</b><span>20분쯤</span></button>
+      <button data-n="100"><b>100문제</b><span>도전</span></button>
+    </div></div>`, 'h2', first);
+  app.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => {
+    S.qs = G.shuffle(S.books).slice(0, +b.dataset.n); S.n = 0; S.score = 0; S.log = []; S.t0 = Date.now();
+    S.timer = setInterval(() => { const c = document.getElementById('clock'); if (c) c.textContent = G.fmt(Math.floor((Date.now() - S.t0) / 1000)); }, 1000);
+    ask();
+  });
+}
+function ask() {
+  const b = S.qs[S.n]; const used = new Set(); let tries = 0;
+  stat();
+  show(`<h2>${S.n + 1}번 책</h2><div class="card">
+    <p class="cho" aria-label="초성: ${G.esc([...chosung(b.t)].join(' '))}">${G.esc(chosung(b.t))}</p>
+    <form class="ans" autocomplete="off"><label class="sr" for="in">책 제목</label>
+      <input id="in" placeholder="책 제목을 써 보세요" enterkeyhint="done"><button class="primary">확인</button></form>
+    <div class="hints" role="group" aria-label="힌트">${HINTS.map(([k, n]) => `<button type="button" data-h="${k}">힌트: ${n}</button>`).join('')}</div>
+    <div class="hintbox" id="hb"></div><div id="fb"></div>
+    <div class="row"><button type="button" id="skip">모르겠어요, 답 보기</button></div></div>`, '#in');
+  const fb = document.getElementById('fb'), hb = document.getElementById('hb');
+  app.querySelectorAll('[data-h]').forEach((h) => h.onclick = () => {
+    const k = h.dataset.h; used.add(k); h.disabled = true;
+    const v = k === 'g' ? b.g : k === 'a' ? b.a : k === 'k' ? b.k.join(', ') : k === 'first' ? [...b.t][0] : null;
+    hb.insertAdjacentHTML('beforeend', k === 'cover'
+      ? `<p><img src="${G.esc(b.c)}" alt="표지 힌트(제목이 보일 수 있어요)" referrerpolicy="no-referrer"></p>`
+      : `<p><b>${HINTS.find((x) => x[0] === k)[1]}</b>: ${G.esc(v)}</p>`);
+    G.say(k === 'cover' ? '표지를 보여 줍니다.' : HINTS.find((x) => x[0] === k)[1] + ': ' + v);
+  });
+  const done = (ok) => {
+    const pts = ok ? Math.max(1, 5 - used.size) : 0; S.score += pts;
+    S.log.push({ b, ok, pts, hints: used.size });
+    app.querySelector('form.ans').remove(); app.querySelector('.hints').remove(); document.getElementById('skip').remove();
+    fb.innerHTML = `<div class="fb ${ok ? 'ok' : 'info'}"><strong>${ok ? `✓ 맞아요! ${pts}점` : '정답은 이 책이에요'}</strong>${G.info(b)}</div>
+      <div class="row"><button class="primary" id="nx">${S.n + 1 < S.qs.length ? '다음 책' : '결과 보기'}</button></div>`;
+    stat(); G.say((ok ? `맞아요. ${pts}점. ` : '정답은 ') + b.t);
+    const nx = document.getElementById('nx'); nx.focus();
+    nx.onclick = () => { S.n++; S.n < S.qs.length ? ask() : end(); };
+  };
+  app.querySelector('form.ans').onsubmit = (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('in'); const v = norm(inp.value);
+    if (!v) return;
+    if (v === norm(b.t)) { done(true); return; }
+    tries++;
+    const near = chosung(v) === chosung(norm(b.t));
+    const msg = near ? '초성은 맞는데 글자가 달라요. 다시 써 보세요.' : `아니에요. 초성 ${[...chosung(b.t)].filter((c) => CHO.includes(c)).length}자에 맞춰 다시 생각해 봐요.`;
+    fb.innerHTML = `<div class="fb no"><strong>✕ ${G.esc(inp.value)}</strong>${msg}${tries >= 3 ? ' 힌트를 써 보거나 답을 볼 수도 있어요.' : ''}</div>`;
+    G.say(msg); inp.select();
+  };
+  document.getElementById('skip').onclick = () => done(false);
+}
+function end() {
+  clearInterval(S.timer);
+  const sec = Math.floor((Date.now() - S.t0) / 1000), ok = S.log.filter((x) => x.ok).length;
+  document.getElementById('stat').hidden = true;
+  show(`<h1>결과</h1><div class="card"><p><b>${S.qs.length}문제 가운데 ${ok}권</b>을 맞혔어요. 점수 <b>${S.score}</b> / ${S.qs.length * 5}, 걸린 시간 ${G.fmt(sec)}</p>
+    <div class="row"><button class="primary" id="again">다시 하기</button></div></div>
+    <div class="card"><h2>오늘 만난 책</h2><p class="note">못 맞힌 책은 도서관에서 찾아 읽어 보세요.</p>
+    <table class="sum"><thead><tr><th>책</th><th>지은이</th><th>결과</th></tr></thead><tbody>
+    ${S.log.map((x) => `<tr><td>「${G.esc(x.b.t)}」</td><td>${G.esc(x.b.a)}</td><td>${x.ok ? `✓ ${x.pts}점` : '답 봄'}</td></tr>`).join('')}</tbody></table></div>`, 'h1');
+  G.say(`끝. ${S.qs.length}문제 가운데 ${ok}권을 맞혔습니다.`);
+  document.getElementById('again').onclick = () => start(false);
+}
+G.books().then((b) => { S.books = b; start(true); }).catch((e) => { app.innerHTML = `<p class="fb no">${G.esc(e.message)}</p>`; });
+</script>
+</body>
+</html>

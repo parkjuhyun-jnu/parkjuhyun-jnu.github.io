@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>책 게임 세 가지: 초성퀴즈, 표지 맞히기, 표지 사천성 | 박주현</title>
+<meta name="description" content="어린이 권장도서 120권의 제목과 표지로 만든 웹게임 세 가지(책 제목 초성퀴즈, 책 표지 맞히기, 표지 사천성)입니다. 로그인 없이 누구나 할 수 있고 기록을 저장하지 않습니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f3a5f'/%3E%3Cpath d='M9 8h6.2c.9 0 1.8.7 1.8 1.7V24c0-.9-.8-1.6-1.8-1.6H9z' fill='%23fbfaf6'/%3E%3Cpath d='M23 8h-6.2c-.9 0-1.8.7-1.8 1.7V24c0-.9.8-1.6 1.8-1.6H23z' fill='%23a8742f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+/* 이 페이지만 쓰는 부품. 색은 사이트 공통 변수에서 가져옵니다. */
+.la-back { font-size: .9rem; }
+.la-method { font-size: .88rem; color: var(--ink-soft); border-left: 3px solid var(--line); padding-left: .9rem; max-width: 70ch; margin-top: 1rem; }
+.la-note { font-size: .92rem; background: var(--gold-wash); border-radius: var(--radius-sm); padding: .8rem 1rem; margin-top: 1rem; max-width: 860px; }
+.bg-strip { display: flex; gap: .5rem; margin-top: 1.4rem; overflow: hidden; height: 104px; }
+.bg-strip img { height: 104px; width: 72px; object-fit: cover; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.18); flex: none; background: var(--surface-2); }
+.bg-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.1rem; }
+.bg-game { display: flex; flex-direction: column; gap: .5rem; }
+.bg-game h3 { font-family: var(--font-serif); font-size: 1.15rem; margin: 0; }
+.bg-game p { font-size: .95rem; margin: 0; }
+.bg-game ul { margin: 0; padding-left: 1.1rem; font-size: .92rem; color: var(--ink-soft); display: grid; gap: .2rem; }
+.bg-game .btn { margin-top: auto; align-self: flex-start; }
+.bg-game .ico { font-size: 1.8rem; line-height: 1; }
+.bg-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.1rem; }
+.bg-two .card h3 { font-family: var(--font-serif); font-size: 1.05rem; margin-top: 0; }
+.bg-two .card ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .35rem; font-size: .93rem; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="index.html">박주현<small>전남대학교 문헌정보학과</small></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="메뉴 열기">☰</button>
+    <nav class="nav" id="nav">
+      <a href="about.html">소개</a>
+      <a href="research.html">연구</a>
+      <a href="courses.html">수업</a>
+      <a href="media.html">미디어</a>
+      <a href="gallery.html">결과물</a>
+      <a href="surveys.html">설문</a>
+      <a href="resources.html" aria-current="page">자료실</a>
+      <a href="bk21.html">BK21</a>
+      <a href="en.html" class="nav-en" lang="en" aria-label="English">EN</a>
+      <button class="theme-toggle" type="button"></button>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="section">
+    <div class="wrap">
+      <p class="la-back"><a href="resources.html">← 자료실</a></p>
+      <p class="eyebrow">자료실 / 게임</p>
+      <h1 style="font-family:var(--font-serif); text-wrap:balance; word-break:keep-all">책 게임 세 가지: 초성퀴즈, 표지 맞히기, 표지 사천성</h1>
+      <p style="max-width:66ch; font-size:1.05rem; color:var(--ink-soft)">
+        어린이 권장도서 120권의 제목과 표지로 만든 웹게임입니다. 로그인이나 설치 없이 누구나 바로 할 수 있고, 도서관 행사나 독서 수업의 몸풀기로 쓰기 좋습니다.
+        게임이 끝나면 '오늘 만난 책' 목록이 나와 도서관에서 찾아 읽어 보게 이어 줍니다.
+      </p>
+      <p class="la-method">2026. 12. 6.에 만들고 시험했습니다. 책은 (사)어린이도서연구회 추천도서목록(9세부터)에서 갈래가 고르게 섞이도록 120권을 골랐습니다.
+        세 게임 모두 컴퓨터와 휴대폰(360px)에서 끝까지 해 보았고, 키보드만으로도 할 수 있게 만들었습니다.</p>
+      <div class="bg-strip" id="strip" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="bg-games">
+        <article class="card bg-game">
+          <span class="ico" aria-hidden="true">ㄱㄴ</span>
+          <h3>책 제목 초성퀴즈</h3>
+          <p>'ㅇㄷㅎㅁ ㅈㅈㅇ ㅇㄷ'처럼 제목의 첫 자음만 보고 책 제목을 써서 맞힙니다.</p>
+          <ul><li>10문제, 50문제, 100문제 가운데 고르기</li><li>힌트 다섯 가지(갈래, 지은이, 주제어, 첫 글자, 표지), 쓸수록 점수가 줄어듦</li><li>띄어쓰기와 문장 부호는 틀려도 정답</li></ul>
+          <a class="btn" href="games/chosung.html">초성퀴즈 하기</a>
+        </article>
+        <article class="card bg-game">
+          <span class="ico" aria-hidden="true">▦</span>
+          <h3>책 표지 맞히기</h3>
+          <p>조각으로 가린 표지를 조금씩 열어 보며 어떤 책인지 네 개 가운데 고릅니다.</p>
+          <ul><li>10문제, 50문제, 100문제 가운데 고르기</li><li>조각을 적게 열고 맞힐수록 점수가 큼(3점, 2점, 1점)</li><li>보기는 같은 갈래의 책에서 먼저 고름</li></ul>
+          <a class="btn" href="games/cover-quiz.html">표지 맞히기 하기</a>
+        </article>
+        <article class="card bg-game">
+          <span class="ico" aria-hidden="true">⇄</span>
+          <h3>표지 사천성</h3>
+          <p>같은 표지 두 장을 찾아 없애는 짝 맞추기입니다. 두 장을 잇는 길은 두 번까지만 꺾일 수 있습니다.</p>
+          <ul><li>쉬움 12쌍, 보통 24쌍, 어려움 40쌍</li><li>힌트와 섞기, 이을 짝이 없으면 저절로 섞기</li><li>화면낭독기는 표지마다 책 제목을 읽어 줌</li></ul>
+          <a class="btn" href="games/shisen.html">표지 사천성 하기</a>
+        </article>
+      </div>
+      <p class="la-note">학교도서관 이용교육용 게임은 <a href="game-escape-room.html">도서관 방탈출 웹게임</a>에 따로 있습니다. 같은 기획서로 AI 다섯 곳에 맡겨 만든 판도 견주어 두었습니다.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>이렇게 써 보세요</h2>
+      </div>
+      <div class="bg-two">
+        <div class="card"><h3>도서관 행사</h3><ul>
+          <li>도서관 주간이나 방학 독서 교실에 대형 화면으로 띄워 모둠 대항으로 합니다.</li>
+          <li>초성퀴즈 10문제는 5분 안팎이라 행사 첫머리 몸풀기로 알맞습니다.</li>
+          <li>끝난 뒤 '오늘 만난 책' 가운데 서가에 있는 책을 찾아오는 활동으로 잇습니다.</li></ul></div>
+        <div class="card"><h3>독서 수업과 연수</h3><ul>
+          <li>표지 맞히기를 하며 표지에서 무엇을 보고 골랐는지(그림, 글꼴, 색) 이야기해 봅니다.</li>
+          <li>표지 사천성 뒤에 가장 읽고 싶어진 책 한 권과 그 까닭을 씁니다.</li>
+          <li>사서교사 연수에서는 우리 학교 장서로 문제를 바꾸는 방법을 함께 봅니다(아래 '고쳐 쓰기').</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>개인정보와 권리</h2>
+      </div>
+      <div class="bg-two">
+        <div class="card"><h3>개인정보</h3><ul>
+          <li>이름이나 학번을 묻지 않습니다.</li>
+          <li>점수와 기록은 그 화면에만 있고, 저장하거나 어디로 보내지 않습니다. 새로고침하면 사라집니다.</li>
+          <li>게임 화면은 광고, 방문 추적, 바깥 글꼴을 쓰지 않습니다. 표지 그림만 카카오 책 검색 서버에서 불러옵니다.</li></ul></div>
+        <div class="card"><h3>책 표지와 목록</h3><ul>
+          <li>표지 그림의 저작권은 각 출판사와 작가에게 있습니다. 이 사이트에 그림을 복사해 두지 않고 카카오 책 검색의 그림 주소로 보여 줍니다.</li>
+          <li>책 목록은 (사)어린이도서연구회 추천도서목록에서 골랐습니다.</li>
+          <li>비영리 교육용으로만 씁니다. 출판사나 작가가 내려 달라고 하면 바로 뺍니다.</li></ul></div>
+      </div>
+      <div class="card" style="margin-top:1.1rem">
+        <h3 style="font-family:var(--font-serif); font-size:1.05rem; margin-top:0">고쳐 쓰기</h3>
+        <p style="font-size:.94rem; margin:.3rem 0 0">세 게임은 같은 책 목록 파일 <a href="games/books.json"><code>games/books.json</code></a>을 읽습니다. 이 파일의 책을 우리 학교 장서로 바꾸면 세 게임이 모두 바뀝니다.
+          책마다 제목(<code>t</code>), 지은이(<code>a</code>), 출판사(<code>p</code>), 갈래(<code>g</code>), 주제어(<code>k</code>), 작은 표지(<code>c</code>)와 큰 표지(<code>cl</code>) 주소가 있습니다.
+          화면 모양은 <code>games/game.css</code>, 공통 기능은 <code>games/game.js</code>에 있습니다.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/layout.js"></script>
+<script>
+// 위쪽 띠에 표지 몇 장을 무작위로 보여 준다(꾸밈).
+fetch('games/books.json').then((r) => r.json()).then((d) => {
+  const b = d.books.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+  const strip = document.getElementById('strip');
+  b.slice(0, 14).forEach((x) => { const im = new Image(); im.src = x.c; im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.onerror = () => im.remove(); strip.appendChild(im); });
+}).catch(() => {});
+</script>
+</body>
+</html>

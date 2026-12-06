@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>도서관 방탈출: 문 닫기 10분 전</title>
+<style>
+*{
+  box-sizing: border-box;
+}
+html,body{
+  margin:0;
+  padding:0;
+  background:#f4f1e8;
+  color:#222;
+  font-family: sans-serif;
+  line-height:1.5;
+}
+body{
+  min-height:100vh;
+  padding:12px;
+}
+.app{
+  max-width:420px;
+  margin:0 auto;
+  background:#fff;
+  border-radius:12px;
+  padding:14px;
+  box-shadow:0 2px 10px rgba(40,30,10,.12);
+}
+header h1{
+  font-size:18px;
+  margin:0 0 4px;
+}
+header .sub{
+  font-size:13px;
+  color:#5a4a2a;
+  margin:0 0 8px;
+}
+section{
+  margin-bottom:14px;
+}
+.screen{
+  display:block;
+}
+.screen[data-hidden="true"]{
+  display:none;
+}
+.choice{
+  display:block;
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  font-size:16px;
+  border:2px solid #c9b88b;
+  background:#fbf6ec;
+  border-radius:8px;
+  cursor:pointer;
+}
+.choice:focus-visible{
+  outline:3px solid #3a5a8c;
+  outline-offset:2px;
+}
+.btn-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:8px 0;
+}
+.btn{
+  flex:1 1 auto;
+  min-width:80px;
+  padding:10px;
+  font-size:16px;
+  border:2px solid #c9b88b;
+  background:#fbf6ec;
+  border-radius:8px;
+  cursor:pointer;
+  color:#222;
+}
+.btn:hover{
+  background:#efe6cf;
+}
+.btn:focus-visible{
+  outline:3px solid #3a5a8c;
+  outline-offset:2px;
+}
+.btn.primary{
+  background:#3a5a8c;
+  color:#fff;
+  border-color:#2a436b;
+}
+.btn.primary:hover{
+  background:#2a436b;
+}
+.btn:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+.live{
+  font-size:14px;
+  min-height:18px;
+  margin:6px 0;
+}
+.live.ok{
+  color:#1c7a3c;
+}
+.live.no{
+  color:#a8341f;
+}
+.book{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  background:#fdf8ea;
+  border:2px solid #d8c79a;
+  border-radius:8px;
+  padding:8px 6px;
+  margin:8px 0;
+}
+.book .spine{
+  font-family: cursive;
+  font-size:20px;
+  line-height:1.3;
+  text-align:center;
+  border-left:3px solid #b98a3a;
+  padding:2px 4px;
+}
+.book .label{
+  font-size:13px;
+}
+.book .head{
+  font-size:13px;
+  color:#5a4a2a;
+  margin-bottom:4px;
+}
+.card{
+  border:1px solid #c9b88b;
+  border-radius:8px;
+  padding:8px;
+  margin:6px 0;
+  background:#fffdf6;
+}
+.card h3{
+  margin:0 0 4px;
+  font-size:15px;
+}
+.card p{
+  margin:0 0 4px;
+  font-size:14px;
+}
+.sit{
+  font-size:13px;
+  margin:0 0 4px;
+}
+.start-screen .story{
+  font-size:14px;
+  margin-bottom:10px;
+}
+.start-screen .wrap{
+  background:#fdf8ea;
+  border:2px dashed #c9b88b;
+  border-radius:8px;
+  padding:10px;
+}
+.hint-box{
+  background:#eef2f7;
+  border-left:4px solid #3a5a8c;
+  padding:8px;
+  margin:8px 0;
+  font-size:13px;
+  border-radius:4px;
+}
+.hint-box button{
+  margin-top:6px;
+}
+ul.badges{
+  margin:6px 0;
+  padding-left:20px;
+}
+.spacer{height:6px;}
+.keyboard-note{
+  font-size:12px;
+  color:#6a5a3a;
+  margin-top:8px;
+}
+.foot{
+  font-size:12px;
+  color:#666;
+  border-top:1px solid #ddd;
+  padding-top:8px;
+  margin-top:10px;
+}
+@media (max-width:360px){
+  .app{
+    padding:10px;
+  }
+  .btn{
+    min-width:60px;
+    padding:8px;
+    font-size:15px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app" role="main">
+<header>
+  <h1>도서관 방탈출: 문 닫기 10분 전</h1>
+  <div class="sub">서가 네 개의 자물쇠를 풀면 문이 열려요</div>
+</header>
+
+<section id="s-start" class="screen start-screen" aria-labelledby="start-title">
+<h2 id="start-title">이야기</h2>
+<div class="story">
+도서관 문이 닫히기 10분 전, 반납하러 온 나는 서가 사이에 갇히고 말았다.
+사서 선생님이 남긴 쪽지: “책이 제자리를 찾으면 문이 열린단다.”
+</div>
+<div class="wrap">
+  <p style="font-size:14px;margin:0 0 6px;">어느 방부터 시작할까요?</p>
+  <div class="btn-row">
+    <button class="btn primary" id="b-easy" type="button">쉬움</button>
+    <button class="btn primary" id="b-normal" type="button">보통</button>
+  </div>
+  <p style="font-size:12px;color:#6a5a3a;margin-top:6px;">쉬움: 방1·2·3·4가 짧고, 보통: 문제가 더 많아요.</p>
+</div>
+</section>
+
+<section id="s-room1" class="screen" aria-labelledby="r1-title" data-hidden="true">
+<h2 id="r1-title">방 1. 이 책은 몇 번 서가로? (KDC 주류)</h2>
+<p style="font-size:13px;color:#5a4a2a;">책 제목을 읽고, 알맞은 KDC 주류를 고르세요.</p>
+<div id="r1-problem" class="card"></div>
+<div class="btn-row" id="r1-choices"></div>
+<div class="btn-row">
+  <button class="btn" id="r1-hint" type="button">[힌트]</button>
+  <button class="btn primary" id="r1-next" type="button" disabled>다음</button>
+</div>
+</section>
+
+<section id="s-room2" class="screen" aria-labelledby="r2-title" data-hidden="true">
+<h2 id="r2-title">방 2. 서가에 순서대로 꽂기</h2>
+<p style="font-size:13px;color:#5a4a2a;">청구기호를 위부터 아래까지 순서대로 배열하세요. [위로]·[아래로]로 옮기고, [확인]으로 점검합니다.</p>
+<div id="r2-rules" class="hint-box" style="display:none">
+  <button type="button" id="r2-rules-show">규칙 보기</button>
+  <div id="r2-rules-content" style="display:none;"></div>
+</div>
+<div id="r2-list"></div>
+<div class="btn-row">
+  <button class="btn" id="r2-hint" type="button">[힌트]</button>
+  <button class="btn" id="r2-check" type="button">[확인]</button>
+  <button class="btn primary" id="r2-next" type="button" disabled>다음</button>
+</div>
+<div class="live" id="r2-live" aria-live="polite"></div>
+<div class="keyboard-note">Tab으로 책이나 단추를 이동하고, Enter 또는 Space로 선택해요.</div>
+</section>
+
+<section id="s-room3" class="screen" aria-labelledby="r3-title" data-hidden="true">
+<h2 id="r3-title">방 3. 책등 라벨 읽기</h2>
+<div class="book" aria-label="책등 라벨">
+  <div class="head">책등 라벨(위에서 아래로)</div>
+  <div class="spine">아</div>
+  <div class="spine">813</div>
+  <div class="spine">이576ㅅ</div>
+  <div class="spine">v.2</div>
+  <div class="spine">c.2</div>
+</div>
+<p style="font-size:13px;color:#5a4a2a;">아래 물음에 알맞은 답을 고르세요.</p>
+<div id="r3-problem" class="card"></div>
+<div class="btn-row" id="r3-choices"></div>
+<div class="btn-row">
+  <button class="btn" id="r3-hint" type="button">[힌트]</button>
+  <button class="btn primary" id="r3-next" type="button" disabled>다음</button>
+</div>
+</section>
+
+<section id="s-room4" class="screen" aria-labelledby="r4-title" data-hidden="true">
+<h2 id="r4-title">방 4. 30초 멈추기: 이 정보 믿어도 될까?</h2>
+<p style="font-size:13px;color:#5a4a2a;">상황 카드를 읽고, 가장 알맞은 행동을 고르세요.</p>
+<div id="r4-card" class="card"></div>
+<div class="btn-row" id="r4-choices"></div>
+<div class="btn-row">
+  <button class="btn" id="r4-hint" type="button">[힌트]</button>
+  <button class="btn primary" id="r4-next" type="button" disabled>다음</button>
+</div>
+</section>
+
+<section id="s-final" class="screen" aria-labelledby="final-title" data-hidden="true">
+<h2 id="final-title">마지막 문</h2>
+<p style="font-size:14px;">네 방에서 얻은 숫자를 이 순서로 누르면 문이 열려요.</p>
+<div class="btn-row" id="final-digits" role="group" aria-label="비밀번호 입력"></div>
+<div class="live" id="final-live" aria-live="polite"></div>
+</section>
+
+<section id="s-escape" class="screen" aria-labelledby="esc-title" data-hidden="true">
+<h2 id="esc-title">탈출!</h2>
+<p style="font-size:14px;">서가 네 개의 자물쇠가 풀리고 도서관 문이 열렸어요!</p>
+<div id="escape-stats"></div>
+<p class="foot">이 게임은 개인정보를 모으지 않습니다. 책 제목은 연습용으로 지어낸 것입니다.</p>
+</section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- 상태 ----------
+  var mode = null; // 'easy' | 'normal'
+  var timerStart = null;
+  var elapsedSec = 0;
+  var timerTimer = null;
+
+  var wrongCounts = { r1:0, r2:0, r3:0, r4:0 };
+
+  // 방1 정답 인덱스(쉬움 6개, 보통 12개 전체 순서상 앞부터)
+  var r1Answers = {
+    '공룡 뼈를 찾아서':0,
+    '엄마랑 김치 담그기':1,
+    '처음 치는 피아노':2,
+    '영어 단어 100개':3,
+    '바람이 부르는 동시':4,
+    '한눈에 보는 어린이 백과사전':5,
+    '세종대왕 이야기':6,
+    '축구 규칙 다 알기':7,
+    '용돈으로 배우는 경제':8,
+    '세계 여행 지도책':9,
+    '생각이 자라는 철학 수업':10,
+    '세계의 종교 축제':11
+  };
+
+  var r1Items = [
+    {name:'공룡 뼈를 찾아서', ans:0, why:'공룡과 화석은 자연을 연구하는 학문(고생물학)이라 400이다.', diff:'쉬움', fb:'공룡과 화석은 자연을 연구하는 학문(고생물학)이라 400입니다.'},
+    {name:'엄마랑 김치 담그기', ans:1, why:'요리는 생활 기술(가정학)이라 500이다. \'먹는 것\'이라 자연과학으로 헷갈리기 쉽다.', diff:'쉬움', fb:'요리는 생활 기술(가정학)이라 500입니다. \'먹는 것\'이라 자연과학으로 헷갈리기 쉽지만, 요리 자체는 가정학입니다.'},
+    {name:'처음 치는 피아노', ans:2, why:'음악은 예술(670)이다.', diff:'쉬움', fb:'음악은 예술(670)이라 600입니다.'},
+    {name:'영어 단어 100개', ans:3, why:'말과 글을 배우는 책은 700이다. 영어로 쓴 소설은 800이다.', diff:'쉬움', fb:'말과 글을 배우는 책은 700입니다. 영어로 쓴 소설은 800이지만, 단어 학습은 언어입니다.'},
+    {name:'바람이 부르는 동시', ans:4, why:'시, 소설, 동화는 문학이다.', diff:'쉬움', fb:'시, 소설, 동화는 문학이라 800입니다.'},
+    {name:'한눈에 보는 어린이 백과사전', ans:5, why:'여러 주제를 모두 다루는 백과사전은 000이다.', diff:'쉬움', fb:'여러 주제를 모두 다루는 백과사전은 000입니다.'},
+    {name:'세종대왕 이야기', ans:6, why:'한 사람의 삶을 쓴 전기는 900(990)에 둔다. \'이야기\'라 문학으로 헷갈리기 쉽다.', diff:'보통', fb:'한 사람의 삶을 쓴 전기는 900(990)입니다. \'이야기\'라 문학으로 헷갈리기 쉽지만, 사람의 삶을 다룬 책은 역사입니다.'},
+    {name:'축구 규칙 다 알기', ans:7, why:'스포츠와 놀이는 600(690)에 들어 있다.', diff:'보통', fb:'스포츠와 놀이는 600(690)입니다. 규칙·놀이 관련 책은 예술 쪽입니다.'},
+    {name:'용돈으로 배우는 경제', ans:8, why:'경제, 정치, 법, 교육은 사회과학이다.', diff:'보통', fb:'경제, 정치, 법, 교육은 사회과학이라 300입니다.'},
+    {name:'세계 여행 지도책', ans:9, why:'지리와 여행은 900(980)에 함께 있다.', diff:'보통', fb:'지리와 여행은 900(980)에 함께 있습니다.'},
+    {name:'생각이 자라는 철학 수업', ans:10, why:'생각하는 법, 마음, 윤리는 100이다.', diff:'보통', fb:'생각하는 법, 마음, 윤리는 100입니다.'},
+    {name:'세계의 종교 축제', ans:11, why:'여러 종교를 다루면 200이다.', diff:'보통', fb:'여러 종교를 다루면 200입니다.'}
+  ];
+
+  var kdcList = [
+    ['000','총류'],['100','철학'],['200','종교'],['300','사회과학'],
+    ['400','자연과학'],['500','기술과학'],['600','예술'],['700','언어'],
+    ['800','문학'],['900','역사']
+  ];
+
+  // 방2
+  var r2EasyOrder = [
+    '400 김123ㄱ',
+    '457 나456ㅇ',
+    '594 김789ㄱ',
+    '670 박234ㅊ',
+    '813 김345ㅂ'
+  ];
+  var r2NormalOrder = [
+    '911 이234ㅎ',
+    '911.05 김567ㅈ',
+    '911.5 김123ㄷ',
+    '913 김456ㄱ',
+    '913 김456ㅅ',
+    '913 박123ㅅ v.1'
+  ];
+
+  // 방3
+  var r3Items = [
+    {q:'맨 위 \'아\'는 무엇일까?', opts:[
+        '어린이 자료를 따로 모아 둔 곳 표시(별치기호)',
+        '책 제목 첫 글자',
+        '도서관에서 쓰는 비밀번호',
+        '읽은 횟수'
+      ], ans:0,
+      fb:'별치기호는 책을 둘 자리를 알려 줍니다. 학교마다 쓰는 글자가 다르니 도서관 안내를 봅니다.',
+      why:'어린이 자료를 따로 모아 둔 곳 표시(별치기호)입니다.'},
+    {q:'813은 무엇을 알려 줄까?', opts:[
+        '주제(분류기호): 한국 소설',
+        '지은이 이름',
+        '출판사',
+        '대출 횟수'
+      ], ans:0,
+      fb:'첫 줄 숫자는 주제입니다. 8은 문학, 81은 한국 문학, 813은 소설입니다.',
+      why:'주제(분류기호): 한국 소설입니다. 8은 문학, 81은 한국 문학, 813은 소설입니다.'},
+    {q:'이576ㅅ에서 \'이576\'은?', opts:[
+        '지은이(저자기호)',
+        '책 제목 첫 글자',
+        '출판사 번호',
+        '서가 번호'
+      ], ans:0,
+      fb:'지은이 성(이)과 이름에 따라 정한 숫자입니다. 끝의 \'ㅅ\'은 책 제목 첫 자음입니다.',
+      why:'지은이(저자기호)입니다. 지은이 성(이)과 이름에 따라 정한 숫자이고, 끝의 \'ㅅ\'은 책 제목 첫 자음입니다.'},
+    {q:'v.2는?', opts:[
+        '여러 권 가운데 둘째 권',
+        '둘째 복본',
+        '두 번째 출판사',
+        '두 번째 판'
+      ], ans:0,
+      fb:'v는 volume(권)입니다. 여러 권 가운데 둘째 권을 뜻합니다.',
+      why:'여러 권 가운데 둘째 권입니다. v는 volume(권)입니다.'},
+    {q:'c.2는?', opts:[
+        '같은 책이 여러 권 있을 때 둘째 복본',
+        '두 번째 권',
+        '두 번째 도서관',
+        '두 번째 판'
+      ], ans:0,
+      fb:'c는 copy(복본)입니다. 내용은 c.1과 같습니다.',
+      why:'같은 책이 여러 권 있을 때 둘째 복본입니다. c는 copy(복본)이고, 내용은 c.1과 같습니다.'}
+  ];
+  var r3NormalExtra = {
+    q:'이 책과 같은 책(c.1)은 서가 어디에 있을까?',
+    opts:[
+      '바로 왼쪽(같은 청구기호, 복본 차례)',
+      '바로 오른쪽',
+      '어린이 서가',
+      '서가 맨 끝'
+    ],
+    ans:0,
+    fb:'같은 청구기호이고 복본 차례이므로 바로 왼쪽입니다.',
+    why:'바로 왼쪽(같은 청구기호, 복본 차례)입니다.'
+  };
+
+  // 방4
+  var r4Items = [
+    {sit:'친구 단체방: "내일부터 도서관 책을 한 번에 20권 빌릴 수 있대!" 글쓴이는 모르고 날짜가 없다.',
+     opts:[
+       '학교도서관 공식 안내(누리집, 게시판)나 사서 선생님께 확인한다',
+       '재미있으니 바로 공유한다',
+       '좋아요가 많으니 믿는다',
+       '댓글을 보고 판단한다'
+     ], ans:0,
+     fb:'글쓴이와 날짜가 없으면 먼저 공식 출처에서 확인합니다. 바로 퍼뜨리지 않는다.',
+     why:'학교도서관 공식 안내(누리집, 게시판)나 사서 선생님께 확인해요. 글쓴이와 날짜가 없으면 먼저 공식 출처에서 확인하고, 바로 퍼뜨리지 않습니다.'},
+    {sit:'"공룡은 사실 모두 깃털이 있었다"는 짧은 영상. 출처가 화면에 없다.',
+     opts:[
+       '도서관의 과학책이나 믿을 만한 기관 자료로 확인한다',
+       '짧은 영상이니 바로 믿는다',
+       '댓글이 많으니 사실로 본다',
+       '공유 버튼을 먼저 누른다'
+     ], ans:0,
+     fb:'짧은 영상은 일부만 보여 줄 때가 많다. 다른 믿을 만한 자료와 맞춰 본다.',
+     why:'도서관의 과학책이나 믿을 만한 기관 자료로 확인해요. 짧은 영상은 일부만 보여 줄 때가 많으니 다른 믿을 만한 자료와 맞춰 봅니다.'},
+    {sit:'뉴스처럼 보이는 그림: 유명 작가가 "책 읽기는 쓸모없다"고 말했다는 문장이 적혀 있다.',
+     opts:[
+       '같은 말을 다른 언론이나 작가의 공식 계정에서도 찾을 수 있는지 본다',
+       '그림이 뉴스처럼 보이니 믿는다',
+       '댓글이 달리면 사실로 본다',
+       '사진이 있으니 바로 공유한다'
+     ], ans:0,
+     fb:'사진에 글만 얹은 그림은 쉽게 꾸민다. 다른 곳에도 있는지(가로 읽기) 확인한다.',
+     why:'같은 말을 다른 언론이나 작가의 공식 계정에서도 찾을 수 있는지 봐요. 사진에 글만 얹은 그림은 쉽게 꾸미니까 다른 곳에도 있는지(가로 읽기) 확인합니다.'}
+  ];
+  var r4NormalExtra = {
+    sit:'AI 챗봇이 책 「바다 밑 도서관」(2019)을 추천했다. 먼저 할 일은?',
+    opts:[
+      '도서관 목록(OPAC)에서 그 책이 정말 있는지 찾아본다',
+      'AI가 추천했으니 바로 믿는다',
+      '책 제목이 그럴듯하니 바로 빌린다',
+      '댓글을 보고 판단한다'
+    ],
+    ans:0,
+    fb:'AI는 없는 책을 지어낼 때가 있다.',
+    why:'도서관 목록(OPAC)에서 그 책이 정말 있는지 찾아봐요. AI는 없는 책을 지어낼 때가 있습니다.'
+  };
+
+  // ---------- 유틸 ----------
+  function shuffle(arr){
+    for(var i=arr.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1));
+      var t=arr[i];arr[i]=arr[j];arr[j]=t;
+    }
+    return arr;
+  }
+
+  function $(id){ return document.getElementById(id); }
+
+  function hideAll(){
+    ['s-start','s-room1','s-room2','s-room3','s-room4','s-final','s-escape']
+      .forEach(function(id){ $(id).setAttribute('data-hidden','true'); });
+  }
+
+  function show(id){ $(id).setAttribute('data-hidden','false'); }
+
+  function liveEl(id){ var el=$(id); el.textContent=''; return el; }
+
+  function startTimer(){
+    timerStart = Date.now();
+    if(timerTimer) clearInterval(timerTimer);
+    timerTimer = setInterval(function(){
+      elapsedSec = Math.floor((Date.now()-timerStart)/1000);
+      updateElapsed();
+    },250);
+  }
+  function stopTimer(){ if(timerTimer){ clearInterval(timerTimer); timerTimer=null; } }
+
+  function updateElapsed(){
+    var el=document.getElementById('elapsed');
+    if(!el) return;
+    var m=Math.floor(elapsedSec/60);
+    var s=elapsedSec%60;
+    el.textContent = m+'분 '+s+'초';
+  }
+
+  function escTime(){
+    stopTimer();
+    var m=Math.floor(elapsedSec/60);
+    var s=elapsedSec%60;
+    return m+'분 '+s+'초';
+  }
+
+  // ---------- 방1 ----------
+  function buildR1(){
+    var prob=$('r1-problem');
+    var choices=$('r1-choices');
+    prob.innerHTML='';
+    choices.innerHTML='';
+    var list = mode==='easy' ? r1Items.slice(0,6) : r1Items.slice(0);
+    var order = shuffle(list.slice());
+    var currentIdx = 0;
+    var total = order.length;
+
+    // 첫 문제 표시
+    var item = order[currentIdx];
+    prob.innerHTML = '<p style="font-size:15px;margin:6px 0;">「'+item.name+'」</p>';
+
+    // 보기 10개
+    kdcList.forEach(function(k,i){
+      var b=document.createElement('button');
+      b.type='button';
+      b.className='choice';
+      b.dataset.k=i;
+      b.textContent = k[0]+' '+k[1];
+      b.addEventListener('click',function(){
+        handleR1Choice(parseInt(b.dataset.k));
+      });
+      // 키보드: Enter/Space가 click으로 처리됨(버튼 기본)
+      choices.appendChild(b);
+    });
+
+    // 힌트
+    $('r1-hint').onclick = function(){
+      showR1Hint(item);
+    };
+
+    // 다음
+    $('r1-next').onclick = function(){
+      currentIdx++;
+      if(currentIdx>=total){
+        finishR1();
+        return;
+      }
+      var next = order[currentIdx];
+      prob.innerHTML = '<p style="font-size:15px;margin:6px 0;">「'+next.name+'」</p>';
+      resetR1Choices();
+      $('r1-next').disabled = true;
+      showR1Hint = null; // re-bind hint per problem? keep generic
+      // rebind hint for new problem
+      // (hint content depends on item; rebind)
+      bindR1Hint(next);
+    };
+
+    // 힌트 바인딩 (초기)
+    function bindR1Hint(it){
+      $('r1-hint').onclick = function(){
+        showR1Hint(it);
+      };
+    }
+
+    function showR1Hint(it){
+      var live = liveEl('r1-live');
+      live.className='live ok';
+      live.textContent = '힌트: 책의 주제(무엇을 다루는지)를 먼저 생각해 보세요. '+it.why;
+    }
+
+    function resetR1Choices(){
+      var cs = choices.querySelectorAll('.choice');
+      cs.forEach(function(c){
+        c.disabled=false;
+        c.style.borderColor='#c9b88b';
+        c.style.backgroundColor='#fbf6ec';
+      });
+    }
+
+    function handleR1Choice(idx){
+      if($('r1-next').disabled===false) return; // 이미 답함
+      var cs = choices.querySelectorAll('.choice');
+      cs.forEach(function(c){ c.disabled=true; });
+      var correct = idx===item.ans;
+      if(correct){
+        var live = liveEl('r1-live');
+        live.className='live ok';
+        live.textContent = '✓ 맞아요. '+item.fb;
+        // 강조
+        cs[idx].style.borderColor='#1c7a3c';
+        cs[idx].style.backgroundColor='#e3f3e6';
+      }else{
+        wrongCounts.r1++;
+        var live = liveEl('r1-live');
+        live.className='live no';
+        live.textContent = '✕ 다시 생각해 봐요. '+item.fb;
+        // 틀린 보기 강조, 정답 보기 힌트
+        cs[idx].style.borderColor='#a8341f';
+        cs[idx].style.backgroundColor='#fbe7e2';
+        // 정답 단추 테두리 다르게
+        var correctBtn = cs[item.ans];
+        correctBtn.style.borderColor='#3a5a8c';
+        correctBtn.style.backgroundColor='#e7eef7';
+      }
+      $('r1-next').disabled = false;
+    }
+
+    // 초기 힌트 바인딩
+    bindR1Hint(item);
+
+    // 저장해서 finishR1에서 사용
+    window.__r1State = {order:order,currentIdx:currentIdx,total:total};
+  }
+
+  function finishR1(){
+    var live = liveEl('r1-live');
+    live.textContent='방 1 완료! 비밀번호 숫자: 8';
+    // 다음 방으로
+    setTimeout(function(){
+      show('s-room2');
+      buildR2();
+    },600);
+  }
+  var showR1Hint = null;
+
+  // ---------- 방2 ----------
+  var r2State = null;
+
+  function buildR2(){
+    var listEl = $('r2-list');
+    listEl.innerHTML='';
+    var rulesShow=$('r2-rules-show');
+    var rulesContent=$('r2-rules-content');
+
+    var order = mode==='easy' ? r2EasyOrder.slice() : r2NormalOrder.slice();
+    var correctOrder = mode==='easy' ? r2EasyOrder.slice() : r2NormalOrder.slice();
+    var items = shuffle(order.slice());
+    var cur = 0;
+    var checked = false;
+
+    r2State = {items:items, correctOrder:correctOrder, cur:cur, checked:checked};
+
+    function renderList(){
+      listEl.innerHTML='';
+      items.forEach(function(val,idx){
+        var div=document.createElement('div');
+        div.className='book';
+        div.dataset.idx=idx;
+        div.innerHTML = '<div class="head">'+ (idx+1)+'번째</div>'+
+          '<div class="spine">'+escapeHtml(val)+'</div>'+
+          '<div class="label">청구기호</div>';
+        listEl.appendChild(div);
+      });
+    }
+
+    function escapeHtml(s){
+      return s.replace(/[&<>"']/g,function(c){
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+      });
+    }
+
+    function up(idx){
+      if(idx<=0) return;
+      var tmp=items[idx-1];items[idx-1]=items[idx];items[idx]=tmp;
+      r2State.cur = idx-1;
+      renderList();
+      // 자동 포커스 이동
+      var books=listEl.querySelectorAll('.book');
+      if(books[r2State.cur]) books[r2State.cur].focus();
+      resetR2Live();
+    }
+    function down(idx){
+      if(idx>=items.length-1) return;
+      var tmp=items[idx+1];items[idx+1]=items[idx];items[idx]=tmp;
+      r2State.cur = idx+1;
+      renderList();
+      var books=listEl.querySelectorAll('.book');
+      if(books[r2State.cur]) books[r2State.cur].focus();
+      resetR2Live();
+    }
+
+    // 단추 클릭: 각 책에 [위로]/[아래로] 추가
+    function attachArrows(){
+      // 기존 remove
+      var oldRows = listEl.querySelectorAll('.arw-row');
+      oldRows.forEach(function(r){ r.remove(); });
+      var books = listEl.querySelectorAll('.book');
+      books.forEach(function(b,idx){
+        var row=document.createElement('div');
+        row.className='arw-row';
+        row.style.display='flex';
+        row.style.gap='6px';
+        row.style.marginTop='4px';
+        row.style.alignItems='center';
+        var u=document.createElement('button');
+        u.type='button';u.className='btn';u.textContent='[위로]';
+        u.style.flex='1 1 auto';
+        u.addEventListener('click',function(){ up(idx); });
+        var d=document.createElement('button');
+        d.type='button';d.className='btn';d.textContent='[아래로]';
+        d.style.flex='1 1 auto';
+        d.addEventListener('click',function(){ down(idx); });
+        row.appendChild(u);row.appendChild(d);
+        b.appendChild(row);
+        // 키보드: 화살표 위/아래로도 이동
+        b.tabIndex=0;
+        b.addEventListener('keydown',function(e){
+          var k=e.key;
+          if(k==='ArrowUp'){ e.preventDefault(); up(idx); }
+          else if(k==='ArrowDown'){ e.preventDefault(); down(idx); }
+        });
+      });
+    }
+
+    function resetR2Live(){ $('r2-live').textContent=''; }
+
+    // 규칙 보기
+    rulesShow.onclick = function(){
+      if(rulesContent.style.display==='none'){
+        rulesContent.style.display='block';
+        rulesShow.textContent='규칙 접기';
+      }else{
+        rulesContent.style.display='none';
+        rulesShow.textContent='규칙 보기';
+      }
+    };
+    rulesContent.innerHTML =
+      '① 분류기호를 먼저 견준다.<br>'+
+      '② 소수점 아래는 한 자리씩 견준다(예: 911.05가 911.5보다 앞).<br>'+
+      '③ 분류기호가 같으면 저자기호 첫 글자(지은이 성)를 가나다 순으로 견준다.<br>'+
+      '④ 그다음 저자기호 숫자.<br>'+
+      '⑤ 그다음 저자기호 끝의 서명 첫 자음.<br>'+
+      '⑥ 그다음 권차(v.1, v.2)와 복본(c.2).';
+
+    attachArrows();
+    // 초기 포커스
+    var firstBook = listEl.querySelector('.book');
+    if(firstBook) firstBook.focus();
+
+    // 힌트
+    $('r2-hint').onclick = function(){
+      var live = liveEl('r2-live');
+      live.className='live ok';
+      live.textContent='힌트: 분류기호(첫 숫자)부터 견주고, 같으면 지은이 성(가나다) → 숫자 → 책 제목 첫 자음 → 권차·복본 순서예요.';
+    };
+
+    // 확인
+    $('r2-check').onclick = function(){
+      if(checked){
+        $('r2-live').textContent='이미 확인했어요. 고친 뒤 다시 [확인] 하세요.';
+        return;
+      }
+      checked = true;
+      var wrong = false;
+      var details = [];
+      for(var i=0;i<items.length;i++){
+        if(items[i]!==correctOrder[i]){
+          wrong = true;
+          // 앞뒤 책이 왜 그 순서인지 규칙 번호로 설명
+          var curItem = items[i];
+          var nextItem = (i+1<items.length) ? items[i+1] : null;
+          // 설명 생성: 현재 자리 기준 앞뒤 설명
+          // 실제로는 정답과 비교해서 틀린 위치 표시 + 앞뒤 설명 생성
+          // 여기서는 간단히: 오답 위치의 전후 관계 설명
+          var exp = explainPair(curItem, nextItem, correctOrder[i], i);
+          details.push(exp);
+        }
+      }
+      if(!wrong){
+        $('r2-live').className='live ok';
+        $('r2-live').textContent='✓ 모두 맞아요! 비밀번호 숫자: 1';
+        $('r2-next').disabled=false;
+      }else{
+        wrongCounts.r2++;
+        var live = liveEl('r2-live');
+        live.className='live no';
+        var msg = '✕ 다시 생각해 봐요. 틀린 자리를 표시했어요.\n';
+        details.forEach(function(d){ msg += '\n'+d; });
+        live.textContent = msg.replace(/\n/g,' ');
+        // 틀린 자리 표시: 책 테두리 색
+        for(var i=0;i<items.length;i++){
+          var cur=document.querySelectorAll('.book')[i];
+          if(items[i]!==correctOrder[i]){
+            cur.style.borderColor='#a8341f';
+            cur.style.backgroundColor='#fbe7e2';
+          }else{
+            cur.style.borderColor='#1c7a3c';
+            cur.style.backgroundColor='#e3f3e6';
+          }
+        }
+      }
+    };
+
+    function explainPair(curItem, nextItem, correctItem, i){
+      // curItem가 정답과 다를 때, 왜 그 순서가 되어야 하는지
+      // 정답과 현재 항목 비교 + 전후 항목 비교
+      var parts=[];
+      if(i>0){
+        var prevCorrect = correctOrder[i-1];
+        parts.push('앞 책 "'+escapeHtml(prevCorrect)+'" 다음에 '+(i+1)+'번째가 와야 해요.');
+      }
+      // 현재 정답과 실제 항목 비교
+      if(curItem!==correctItem){
+        parts.push('"'+(i+1)+'번째" 자리에는 사실 "'+escapeHtml(correctItem)+'"가 와야 해요.');
+        // 소수점 규칙 설명 예시
+        if(curItem.indexOf('.')>-1 || correctItem.indexOf('.')>-1){
+          var a=curItem, b=correctItem;
+          // 예시: "911.05와 911.5: 소수점 아래 첫 자리 0이 5보다 작아서 앞"
+          // 여기서는 정답과 현재 항목의 소수점 비교 예시
+          if(a.indexOf('.')>-1 && b.indexOf('.')>-1){
+            var aNum=parseFloat(a), bNum=parseFloat(b);
+            if(aNum<bNum){
+              parts.push('소수점 비교: "'+a+'"가 "'+b+'"보다 작아서 앞이야.');
+            }else{
+              parts.push('소수점 비교: "'+b+'"가 "'+a+'"보다 작아서 앞이야.');
+            }
+          }
+        }else{
+          // 글자(가나다) 비교 예시
+          var aFirst = firstCharOf(a), bFirst = firstCharOf(b);
+          if(aFirst && bFirst){
+            var order = 가나다순서(aFirst, bFirst);
+            if(order==='a<b'){
+              parts.push('지은이 성 첫 글자 비교: "'+aFirst+'"가 "'+bFirst+'"보다 앞이야.');
+            }else{
+              parts.push('지은이 성 첫 글자 비교: "'+bFirst+'"가 "'+aFirst+'"보다 앞이야.');
+            }
+          }
+        }
+      }
+      if(nextItem){
+        if(nextItem!==correctOrder[i+1]){
+          parts.push('뒤 책 "'+(i+2)+'번째"도 다시 확인해 보세요.');
+        }
+      }
+      return parts.join(' ');
+    }
+
+    function firstCharOf(s){
+      // 첫 글자(한글/영문) 추출 시도
+      // 예: '김123ㄱ' -> '김'
+      var m = s.match(/^([^0-9.]+)/);
+      return m ? m[1] : '';
+    }
+    function 가나다순서(a,b){
+      // 한글 자모 순서 비교(간단한 sorter)
+      return a<b ? 'a<b' : 'a>b';
+    }
+
+    $('r2-next').onclick = function(){
+      if($('r2-next').disabled) return;
+      finishR2();
+    };
+
+    function finishR2(){
+      show('s-room3');
+      buildR3();
+    }
+
+    renderList();
+  }
+
+  // ---------- 방3 ----------
+  var r3Idx = 0;
+  function buildR3(){
+    r3Idx = 0;
+    $('r3-next').disabled=true;
+    $('r3-live')||($('r3-live')&&($('r3-live').textContent=''));
+    showR3Problem();
+    $('r3-hint').onclick = function(){
+      var live = liveEl('r3-live');
+      live.className='live ok';
+      live.textContent='힌트: 책등 라벨은 위에서 아래로 읽어요. 첫 줄은 별치기호, 둘째 줄은 분류기호(주제), 셋째 줄은 저자기호(지은이), 넷째·다섯째 줄은 권차와 복본이에요.';
+    };
+  }
+
+  function showR3Problem(){
+    var container = $('r3-problem');
+    var choices = $('r3-choices');
+    container.innerHTML='';
+    choices.innerHTML='';
+    var items = mode==='easy' ? r3Items.slice() : r3Items.concat([r3NormalExtra]);
+    var item = items[r3Idx];
+    container.innerHTML = '<p style="font-size:15px;margin:6px 0;">'+item.q+'</p>';
+    item.opts.forEach(function(o,i){
+      var b=document.createElement('button');
+      b.type='button';b.className='choice';
+      b.textContent=o;
+      b.addEventListener('click',function(){
+        handleR3(i);
+      });
+      choices.appendChild(b);
+    });
+  }
+
+  function handleR3(i){
+    var choices = $('r3-choices').querySelectorAll('.choice');
+    choices.forEach(function(c){ c.disabled=true; });
+    var item = (mode==='easy'?r3Items:r3Items.concat([r3NormalExtra]))[r3Idx];
+    if(i===item.ans){
+      var live = liveEl('r3-live');
+      live.className='live ok';
+      live.textContent = '✓ 맞아요. '+item.why;
+      choices[i].style.borderColor='#1c7a3c';
+      choices[i].style.backgroundColor='#e3f3e6';
+    }else{
+      wrongCounts.r3++;
+      var live = liveEl('r3-live');
+      live.className='live no';
+      live.textContent = '✕ 다시 생각해 봐요. '+item.fb;
+      choices[i].style.borderColor='#a8341f';
+      choices[i].style.backgroundColor='#fbe7e2';
+      var correctBtn = choices[item.ans];
+      correctBtn.style.borderColor='#3a5a8c';
+      correctBtn.style.backgroundColor='#e7eef7';
+    }
+    $('r3-next').disabled=false;
+  }
+
+  $('r3-next').onclick = function(){
+    if($('r3-next').disabled) return;
+    r3Idx++;
+    if(mode==='easy'){
+      if(r3Idx>=r3Items.length){ finishR3(); return; }
+    }else{
+      if(r3Idx>=(r3Items.length+1)){ finishR3(); return; }
+    }
+    showR3Problem();
+  };
+
+  function finishR3(){
+    show('s-room4');
+    buildR4();
+  }
+
+  // ---------- 방4 ----------
+  var r4Idx=0;
+  function buildR4(){
+    r4Idx=0;
+    $('r4-next').disabled=true;
+    showR4Problem();
+    $('r4-hint').onclick = function(){
+      var live= liveEl('r4-live');
+      live.className='live ok';
+      live.textContent='힌트: 출처·글쓴이·날짜가 없으면 바로 믿지 말고, 공식 안내나 다른 믿을 만한 자료와 맞춰 보세요.';
+    };
+  }
+
+  function showR4Problem(){
+    var card=$('r4-card');
+    var choices=$('r4-choices');
+    card.innerHTML=''; choices.innerHTML='';
+    var pool = mode==='easy' ? r4Items.slice() : r4Items.concat([r4NormalExtra]);
+    var item = pool[r4Idx];
+    card.innerHTML = '<p class="sit">'+item.sit+'</p>';
+    item.opts.forEach(function(o,i){
+      var b=document.createElement('button');
+      b.type='button';b.className='choice';
+      b.textContent=o;
+      b.addEventListener('click',function(){
+        handleR4(i);
+      });
+      choices.appendChild(b);
+    });
+  }
+
+  function handleR4(i){
+    var choices=$('r4-choices').querySelectorAll('.choice');
+    choices.forEach(function(c){ c.disabled=true; });
+    var pool = mode==='easy' ? r4Items.slice() : r4Items.concat([r4NormalExtra]);
+    var item = pool[r4Idx];
+    if(i===item.ans){
+      var live=liveEl('r4-live');
+      live.className='live ok';
+      live.textContent='✓ 맞아요. '+item.why;
+      choices[i].style.borderColor='#1c7a3c';
+      choices[i].style.backgroundColor='#e3f3e6';
+    }else{
+      wrongCounts.r4++;
+      var live=liveEl('r4-live');
+      live.className='live no';
+      live.textContent='✕ 다시 생각해 봐요. '+item.fb;
+      choices[i].style.borderColor='#a8341f';
+      choices[i].style.backgroundColor='#fbe7e2';
+      var correctBtn=choices[item.ans];
+      correctBtn.style.borderColor='#3a5a8c';
+      correctBtn.style.backgroundColor='#e7eef7';
+    }
+    $('r4-next').disabled=false;
+  }
+
+  $('r4-next').onclick = function(){
+    if($('r4-next').disabled) return;
+    r4Idx++;
+    var pool = mode==='easy' ? r4Items.slice() : r4Items.concat([r4NormalExtra]);
+    if(r4Idx>=pool.length){ finishR4(); return; }
+    showR4Problem();
+  };
+
+  function finishR4(){
+    show('s-final');
+    buildFinal();
+  }
+
+  // ---------- 마지막 ----------
+  var finalDigits = ['8','1','3','7'];
+  var finalIdx=0;
+  var finalUsed=[];
+  function buildFinal(){
+    var digitsEl=$('final-digits');
+    digitsEl.innerHTML='';
+    finalIdx=0; finalUsed=[];
+    // 이미 눌린 숫자와 남은 숫자
+    finalDigits.forEach(function(d,i){
+      var b=document.createElement('button');
+      b.type='button';
+      b.className='btn';
+      b.textContent=d;
+      b.dataset.d=d;
+      b.addEventListener('click',function(){
+        pressFinal(d,i);
+      });
+      digitsEl.appendChild(b);
+    });
+    var live=liveEl('final-live');
+    live.textContent='숫자를 누를 때마다 색이 달라져요. 순서대로 눌러 보세요.';
+  }
+
+  function pressFinal(d, idx){
+    // 올바른 순서 검사
+    if(d!==finalDigits[finalIdx]){
+      // 틀리면 피드백(색+글)
+      var live=liveEl('final-live');
+      live.className='live no';
+      live.textContent='✕ 다시 생각해 봐요. 아직 이 숫자가 아니에요.';
+      // 누른 버튼 강조
+      var btns= $('final-digits').querySelectorAll('.btn');
+      btns.forEach(function(b){
+        if(b.dataset.d===d) {
+          b.style.borderColor='#a8341f';
+          b.style.backgroundColor='#fbe7e2';
+        }
+      });
+      wrongCounts.r4++; // 마지막 문에서 틀리면 방4에 포함(기획서 흐름상 방4에서 얻은 숫자; 여기선 편의상 방4 카운트에 반영)
+      return;
+    }
+    // 맞음
+    var btns=$('final-digits').querySelectorAll('.btn');
+    btns.forEach(function(b){
+      if(b.dataset.d===d){
+        b.style.borderColor='#1c7a3c';
+        b.style.backgroundColor='#e3f3e6';
+        b.disabled=true;
+      }
+    });
+    finalIdx++;
+    var live= liveEl('final-live');
+    live.className='live ok';
+    live.textContent='✓ 맞아요! 숫자 하나를 풀었어요.';
+    if(finalIdx>=finalDigits.length){
+      live.textContent='✓ 네 자리 비밀번호 8137 입력 완료!';
+      setTimeout(function(){ showEscape(); },500);
+    }
+  }
+
+  function showEscape(){
+    hideAll();
+    show('s-escape');
+    var stats=$('escape-stats');
+    stats.innerHTML='';
+    var h3=document.createElement('h3');
+    h3.textContent='걸린 시간과 방별 틀린 횟수';
+    stats.appendChild(h3);
+    var ul=document.createElement('ul');
+    ul.className='badges';
+    var rows=[
+      ['방 1 (KDC 주류)', wrongCounts.r1],
+      ['방 2 (청구기호 순서)', wrongCounts.r2],
+      ['방 3 (책등 라벨)', wrongCounts.r3],
+      ['방 4 (정보 확인)', wrongCounts.r4],
+      ['마지막 문(틀린 횟수 합산)', wrongCounts.r4]
+    ];
+    rows.forEach(function(r){
+      var li=document.createElement('li');
+      li.textContent = r[0]+': '+r[1]+'번';
+      ul.appendChild(li);
+    });
+    var li2=document.createElement('li');
+    li2.textContent='총 걸린 시간: '+escTime();
+    ul.appendChild(li2);
+    stats.appendChild(ul);
+    var p=document.createElement('p');
+    p.style.fontSize='14px';
+    p.textContent='비밀번호: 8137';
+    stats.appendChild(p);
+  }
+
+  // ---------- 시작 ----------
+  $('b-easy').addEventListener('click',function(){
+    mode='easy';
+    hideAll();
+    show('s-room1');
+    wrongCounts={r1:0,r2:0,r3:0,r4:0};
+    buildR1();
+    startTimer();
+  });
+  $('b-normal').addEventListener('click',function(){
+    mode='normal';
+    hideAll();
+    show('s-room1');
+    wrongCounts={r1:0,r2:0,r3:0,r4:0};
+    buildR1();
+    startTimer();
+  });
+
+  // 전역 노출(에러 최소화)
+  window.__r1State = null;
+})();
+</script>
+</body>
+</html>

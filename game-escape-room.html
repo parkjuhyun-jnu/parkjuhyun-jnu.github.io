@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도서관 방탈출 웹게임: 기획서 한 장으로 AI 다섯 곳에 맡겨 보고 견주기 | 박주현</title>
+<meta name="description" content="KDC 주류, 청구기호 순서, 책등 라벨, 정보 확인을 담은 학교도서관 이용교육 방탈출 웹게임입니다. 같은 기획서로 Claude Code와 전남대 AI의 GPT, Claude, Gemini, Solar에 맡겨 만든 판을 플레이하고 견주었고, 교육용 게임 점검표와 개인정보, 크레딧 표기, 수업 활동을 정리했습니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f3a5f'/%3E%3Cpath d='M9 8h6.2c.9 0 1.8.7 1.8 1.7V24c0-.9-.8-1.6-1.8-1.6H9z' fill='%23fbfaf6'/%3E%3Cpath d='M23 8h-6.2c-.9 0-1.8.7-1.8 1.7V24c0-.9.8-1.6 1.8-1.6H23z' fill='%23a8742f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+/* 이 페이지만 쓰는 부품. 색은 모두 사이트 공통 변수(assets/css/style.css :root)에서 가져옵니다. */
+.la-back { font-size: .9rem; }
+.la-method { font-size: .88rem; color: var(--ink-soft); border-left: 3px solid var(--line); padding-left: .9rem; max-width: 70ch; margin-top: 1rem; }
+.la-toc { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.4rem; }
+.la-toc a { font-size: .88rem; padding: .32rem .85rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); text-decoration: none; }
+.la-toc a:hover { border-color: var(--navy); color: var(--navy); }
+.la-sec { scroll-margin-top: 90px; }
+
+.la-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.1rem; }
+.la-two .card h3 { font-family: var(--font-serif); font-size: 1.05rem; margin-top: 0; }
+.la-two .card ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .35rem; font-size: .93rem; }
+.la-two .card p { font-size: .94rem; margin: .3rem 0 0; }
+
+.la-table-box { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.la-table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+.la-table th, .la-table td { border-bottom: 1px solid var(--line-soft); padding: .65rem .85rem; text-align: left; vertical-align: top; }
+.la-table thead th { font-size: .8rem; font-weight: 600; color: var(--ink-soft); background: var(--navy-wash); }
+.la-table tbody th { font-weight: 700; white-space: nowrap; }
+.la-table tbody tr:last-child th, .la-table tbody tr:last-child td { border-bottom: 0; }
+.la-table.wide { min-width: 720px; }
+.la-table td.num { white-space: nowrap; }
+
+.la-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; counter-reset: s; max-width: 860px; }
+.la-steps li { counter-increment: s; display: grid; grid-template-columns: 2.4rem 1fr; gap: .2rem .8rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.la-steps li::before { content: counter(s); grid-row: span 2; font-family: var(--font-serif); font-size: 1.5rem; font-weight: 700; color: var(--gold); line-height: 1.1; }
+.la-steps b { font-size: 1rem; }
+.la-steps span { font-size: .92rem; color: var(--ink-soft); }
+
+.la-prompt { font-size: .88rem; background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: .8rem 1rem; margin: .6rem 0 0; white-space: pre-wrap; word-break: keep-all; line-height: 1.7; max-width: 860px; }
+.la-note { font-size: .92rem; background: var(--gold-wash); border-radius: var(--radius-sm); padding: .8rem 1rem; margin-top: 1rem; max-width: 860px; }
+.la-list { margin: 0; padding-left: 1.15rem; display: grid; gap: .55rem; max-width: 860px; }
+.la-list li { font-size: .96rem; }
+.la-h3 { font-family: var(--font-serif); font-size: 1.12rem; margin: 2rem 0 .8rem; }
+
+.la-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; margin: 0 0 1rem; }
+.la-gallery figure { margin: 0; display: grid; gap: .45rem; align-content: start; }
+.la-gallery img { width: 100%; height: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); }
+.la-gallery figcaption { font-size: .84rem; color: var(--ink-soft); line-height: 1.5; }
+.la-gallery figcaption b { color: var(--ink); }
+.la-gallery .wide { grid-column: span 2; }
+@media (max-width: 520px) { .la-gallery .wide { grid-column: auto; } }
+.la-figure { margin: 0 0 1rem; max-width: 980px; display: grid; gap: .5rem; }
+.la-figure img, .la-figure video { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface); }
+.la-figure figcaption { font-size: .86rem; color: var(--ink-soft); line-height: 1.6; }
+.la-video { max-width: 520px; }
+
+.la-audio { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: .9rem; margin: 0 0 1rem; }
+.la-audio figure { margin: 0; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); display: grid; gap: .45rem; }
+.la-audio figcaption { font-size: .88rem; line-height: 1.55; }
+.la-audio figcaption small { display: block; color: var(--ink-faint); font-size: .8rem; }
+.la-audio audio { width: 100%; }
+
+.la-tag { display: inline-block; font-size: .74rem; font-weight: 600; padding: .05rem .45rem; border-radius: 999px; background: var(--navy-wash); color: var(--navy); margin-left: .3rem; vertical-align: 1px; }
+.la-tag.web { background: var(--gold-wash); color: var(--gold); }
+
+.sd-details { max-width: 860px; margin-top: 1rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); padding: .7rem 1rem; }
+.sd-details summary { cursor: pointer; font-weight: 600; font-size: .94rem; }
+.sd-small { font-size: .85rem; color: var(--ink-soft); }
+.sd-transcript, .sd-script { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .3rem; font-size: .92rem; line-height: 1.65; }
+.sd-t { display: inline-block; min-width: 3.2rem; font-variant-numeric: tabular-nums; color: var(--ink-faint); font-size: .82rem; }
+.sd-script b { display: inline-block; min-width: 1.6rem; color: var(--navy); }
+.sd-text { white-space: pre-line; font-size: .95rem; line-height: 1.8; margin: .6rem 0 0; }
+.vd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; margin: 0 0 1rem; max-width: 980px; }
+.vd-grid figure { margin: 0; display: grid; gap: .45rem; align-content: start; }
+.vd-grid video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: contain; background: #111; border-radius: var(--radius-sm); border: 1px solid var(--line); }
+.vd-grid figcaption { font-size: .85rem; color: var(--ink-soft); line-height: 1.55; }
+.vd-grid figcaption b { color: var(--ink); }
+/* 게임 페이지 부품 */
+.gm-frame { max-width: 760px; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: #f7f5f0; margin-top: .4rem; }
+.gm-frame[hidden], .gm-bar[hidden] { display: none; }
+.gm-frame iframe { display: block; width: 100%; height: min(80vh, 760px); border: 0; }
+.gm-bar, .gm-pick { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .8rem; }
+.gm-pick .btn[aria-pressed="true"] { background: var(--navy); color: var(--paper); border-color: var(--navy); }
+.gm-ai-note { max-width: 760px; font-size: .95rem; margin-top: .8rem; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="index.html">박주현<small>전남대학교 문헌정보학과</small></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" aria-label="메뉴 열기">☰</button>
+    <nav class="nav" id="nav">
+      <a href="about.html">소개</a>
+      <a href="research.html">연구</a>
+      <a href="courses.html">수업</a>
+      <a href="media.html">미디어</a>
+      <a href="gallery.html">결과물</a>
+      <a href="surveys.html">설문</a>
+      <a href="resources.html" aria-current="page">자료실</a>
+      <a href="bk21.html">BK21</a>
+      <a href="en.html" class="nav-en" lang="en" aria-label="English">EN</a>
+      <button class="theme-toggle" type="button"></button>
+    </nav>
+  </div>
+</header>
+
+
+<main>
+  <section class="section">
+    <div class="wrap">
+      <p class="la-back"><a href="resources.html">← 자료실</a></p>
+      <p class="eyebrow">자료실 / 게임</p>
+      <h1 style="font-family:var(--font-serif); text-wrap:balance; word-break:keep-all">도서관 방탈출 웹게임: 기획서 한 장으로 AI 다섯 곳에 맡겨 보고 견주기</h1>
+      <p style="max-width:66ch; font-size:1.05rem; color:var(--ink-soft)">
+        한국십진분류법(KDC) 주류, 청구기호 순서, 책등 라벨, 정보 확인을 방 네 개에 담은 학교도서관 이용교육 웹게임입니다.
+        먼저 정답표와 지킬 것을 적은 기획서를 쓰고, 그 기획서로 Claude Code가 만든 뒤 직접 플레이하며 고친 판을 이 페이지에 올렸습니다.
+        같은 기획서를 전남대 AI의 GPT, Claude, Gemini, Solar에도 한 번씩 주고, 받은 판을 고치지 않고 함께 두었습니다.
+      </p>
+      <p class="la-method">2026. 12. 6.에 만들고 시험한 기록입니다. AI 판은 전남대 AI(타임리 게이트웨이) API로 받았고, 모두 보통 난이도로 끝까지 풀어 보며 방마다 오답을 한 번 이상 골라 보았습니다.
+        휴대폰 폭(360px)도 확인했습니다. 책 제목과 청구기호는 연습용으로 지어낸 것입니다. 모델 이름과 무료 범위는 자주 바뀌니 쓰기 전에 다시 확인하세요.</p>
+      <nav class="la-toc" aria-label="이 페이지 차례">
+        <a href="#play">해 보기</a>
+        <a href="#compare">다섯 판 견주기</a>
+        <a href="#plan">기획서</a>
+        <a href="#ai">AI가 만든 판</a>
+        <a href="#check">교육용 게임 점검표</a>
+        <a href="#rights">개인정보와 권리</a>
+        <a href="#class">수업 활동</a>
+      </nav>
+    </div>
+  </section>
+
+  <!-- 1. 해 보기 -->
+  <section class="section la-sec" id="play" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>해 보기: 도서관 방탈출, 문 닫기 10분 전</h2>
+        <p>쉬움은 5~10분, 보통은 10~15분쯤 걸립니다. 키보드(Tab, Enter)만으로 끝까지 갈 수 있고, 이름을 묻지 않으며 아무것도 저장하지 않습니다.</p>
+      </div>
+      <div class="gm-frame">
+        <iframe data-game="games/escape-room.html" title="도서관 방탈출 게임(Claude Code가 만들고 시험한 판)" sandbox="allow-scripts"></iframe>
+      </div>
+      <div class="gm-bar">
+        <button class="btn btn--sm" type="button" data-open="games/escape-room.html">새 창에서 크게 열기</button>
+        <a class="btn btn--sm btn--ghost" href="games/escape-room.html" download="도서관 방탈출 20261206.html">HTML 파일 내려받기(인터넷 없이 열림)</a>
+      </div>
+      <div class="la-table-box">
+        <table class="la-table wide">
+          <thead><tr><th scope="col">방</th><th scope="col">연습하는 것</th><th scope="col">쉬움</th><th scope="col">보통</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1. KDC 서가 찾기</th><td>책 제목을 보고 주류(000~900) 고르기. 요리책(500), 전기(900), 스포츠(600), 지리(900)처럼 헷갈리는 책을 넣음</td><td>6권</td><td>12권</td></tr>
+            <tr><th scope="row">2. 청구기호 순서대로 꽂기</th><td>[위로], [아래로]로 서가 순서 맞추기. 분류기호(소수점은 한 자리씩), 저자기호, 서명 자음, 권차 차례</td><td>5권</td><td>6권(911.05와 911.5, 같은 지은이)</td></tr>
+            <tr><th scope="row">3. 책등 라벨 읽기</th><td>별치기호, 분류기호, 저자기호, 권차(v.), 복본(c.)이 무엇인지</td><td>5물음</td><td>6물음</td></tr>
+            <tr><th scope="row">4. 30초 멈추기</th><td>출처와 날짜 없는 소문, 짧은 영상, 글을 얹은 사진, AI가 추천한 책을 믿기 전에 할 일</td><td>3상황</td><td>4상황</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="sd-details">
+        <summary>교사용 정답표 보기</summary>
+        <div class="sd-small">
+          <p><b>방 1</b>: 공룡 뼈를 찾아서 400, 엄마랑 김치 담그기 500, 처음 치는 피아노 600, 영어 단어 100개 700, 바람이 부르는 동시 800, 한눈에 보는 어린이 백과사전 000 (여기까지 쉬움) / 세종대왕 이야기 900, 축구 규칙 다 알기 600, 용돈으로 배우는 경제 300, 세계 여행 지도책 900, 생각이 자라는 철학 수업 100, 세계의 종교 축제 200</p>
+          <p><b>방 2</b>: 쉬움 400 김123ㄱ → 457 나456ㅇ → 594 김789ㄱ → 670 박234ㅊ → 813 김345ㅂ / 보통 911 이234ㅎ → 911.05 김567ㅈ → 911.5 김123ㄷ → 913 김456ㄱ → 913 김456ㅅ → 913 박123ㅅ v.1</p>
+          <p><b>방 3</b>(라벨: 아 / 813 / 이576ㅅ / v.2 / c.2): 아는 어린이 자료 별치기호, 813은 주제(한국 소설), 이576은 지은이(저자기호), v.2는 둘째 권, c.2는 둘째 복본, c.1은 바로 왼쪽</p>
+          <p><b>방 4</b>: 공식 안내나 사서 선생님께 확인, 과학책이나 믿을 만한 기관 자료로 확인, 다른 언론이나 공식 계정에서도 찾기(가로 읽기), 도서관 목록(OPAC)에서 그 책이 있는지 찾기</p>
+          <p><b>마지막 문</b>: 8137</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 2. 견주기 -->
+  <section class="section la-sec" id="compare">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>다섯 판 견주기</h2>
+        <p>모두 같은 기획서와 같은 요청문("설명 없이 HTML 한 파일로")을 받았습니다. Claude Code만 만든 뒤 스스로 플레이하며 고쳤고, 나머지 네 판은 한 번 받은 그대로입니다.</p>
+      </div>
+      <div class="la-table-box">
+        <table class="la-table wide">
+          <thead><tr><th scope="col">판(모델)</th><th scope="col">받기까지</th><th scope="col">끝까지 풀리나</th><th scope="col">틀렸을 때</th><th scope="col">보기 순서</th><th scope="col">접근성과 휴대폰(360px)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Claude Code<br><span class="sd-small">에이전트, 이 페이지의 판</span></th>
+              <td>만들고 직접 플레이하며 여섯 군데 고침</td><td>○ 정답표와 모두 일치</td>
+              <td>방 1은 정답 대신 '고른 서가에 어떤 책이 꽂히는지'를 알려 줌. 방 2는 틀린 자리와 규칙 번호</td>
+              <td>방 2 처음 순서, 방 3과 4 보기 섞음</td><td>넘침 없음, 글자 16px 이상, 시작하면 초점이 방 제목으로, 알림을 화면낭독기가 읽음</td></tr>
+            <tr><th scope="row">GPT<br><span class="sd-small">gpt-6.1-terra</span></th>
+              <td>107초, 한 번에</td><td>○ 정답표와 모두 일치</td>
+              <td>까닭과 함께 정답을 바로 말함. 틀린 보기가 잠기지 않아 같은 보기를 거듭 누르면 틀린 횟수가 계속 오름</td>
+              <td>방 3과 4는 <b>정답이 늘 첫째 보기</b>, 방 2 처음 순서도 늘 같음</td><td>넘침 없음, 16px, 초점 이동과 알림 있음</td></tr>
+            <tr><th scope="row">Claude<br><span class="sd-small">claude-sonnet-5-5</span></th>
+              <td>1차와 2차는 <b>본문 없음</b>(출력 한도 16,000, 32,000토큰을 생각 단계에 다 쓴 것으로 보임). 3차에 생각 단계를 끄고 71초</td><td>○ 정답표와 모두 일치</td>
+              <td>정답을 바로 말함. 기획서 문장을 그대로 붙여 '~이다'와 '~요'가 섞이고 '자연과학예요', '숫자 8를' 같은 조사 오류</td>
+              <td>섞음</td><td>넘침 없음, 16px, 초점 이동과 알림 있음</td></tr>
+            <tr><th scope="row">Gemini<br><span class="sd-small">gemini-4-carbon, gemini-3.8-flash</span></th>
+              <td>Carbon 1차는 216초 뒤 <b>코드가 중간에서 끊김</b>(출력 한도), 2차는 연결이 끊김. Flash로 바꿔 82초</td><td>○(Flash) 정답표와 모두 일치</td>
+              <td>"틀렸습니다."로 시작하고 정답을 바로 말함. 방 2는 까닭 없이 두 책 이름만 보여 줌</td>
+              <td>방 3과 4는 <b>정답이 늘 첫째 보기</b></td><td>넘침 없음, 16px. 방을 풀 때 alert 창을 띄워 화면낭독기와 일부 브라우저(이 페이지 안 포함)에서 막힘</td></tr>
+            <tr><th scope="row">Solar<br><span class="sd-small">solar-pro4</span></th>
+              <td>111초, 한 번에</td><td><b>✕ 방 1 첫 답에서 멈춤</b>(없는 요소를 불러 오류)</td>
+              <td>확인 못 함</td><td>확인 못 함</td><td>가장 작은 글자 12px, 걸린 시간이 보이지 않고 시작해도 초점이 그대로</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="la-note"><b>정답은 모두 맞았고, 차이는 정답 밖에서 났습니다.</b> 정답표를 기획서에 박아 두자 끝까지 돌아간 네 판은 정답을 하나도 틀리지 않았습니다.
+        갈린 곳은 틀렸을 때 생각할 틈을 주는지, 정답이 늘 같은 자리에 있지 않은지, 알림을 화면낭독기가 읽는지, 그리고 무엇보다 '돌아가는가'였습니다.
+        Solar 판은 코드만 보면 완성된 것처럼 보였지만 첫 단추에서 멈췄습니다. 한 번 받은 코드는 사람이 끝까지 플레이해 보기 전에는 믿을 수 없습니다.</p>
+
+      <h3 class="la-h3">Claude Code가 직접 플레이하며 고친 것</h3>
+      <ul class="la-list">
+        <li>위쪽 '걸린 시간' 줄이 시작 화면에도 보였습니다. CSS의 display가 hidden 속성을 덮어서였습니다.</li>
+        <li>'방 2을', '911과 913를'처럼 숫자 뒤 조사가 틀렸습니다. 조사가 필요 없는 문장(911 &lt; 913, 김 → 이)으로 바꿨습니다.</li>
+        <li>휴대폰에서 작은 글자가 15.3px였습니다. 모두 16px 이상으로 올렸습니다.</li>
+        <li>휴대폰에서 방 1 보기가 한 줄에 하나씩 쌓여 오답 피드백이 화면 밖에 나왔습니다. 보기를 두 줄로 놓고 피드백이 보이게 화면을 옮겼습니다.</li>
+        <li>좁은 폭에서 청구기호가 아무 데서나 줄이 바뀌었습니다. 책등 라벨처럼 분류기호, 저자기호, 권차를 한 줄씩 놓았습니다.</li>
+        <li>"000 총류에는 백과사전…에 관한 책이 있어요"처럼 어색한 오답 문장을 "000 총류 서가에는 주로 백과사전처럼 여러 주제를 한꺼번에 다루는 책이 꽂혀요"로 다듬었습니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. 기획서 -->
+  <section class="section la-sec" id="plan">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>기획서: AI에게 준 하네스</h2>
+        <p><a href="resources-ai-harness.html">에이전틱 AI 하네스 설계 실습</a>에서 말한 정본과 관문을 게임 하나에 맞춰 줄였습니다. 정답은 사람이 정하고, AI는 그 정답을 바꾸지 않고 화면과 동작만 만들게 했습니다.</p>
+      </div>
+      <ol class="la-steps">
+        <li><b>한 줄 요약과 대상</b><span>문 닫기 전에 방 네 개의 자물쇠를 푸는 게임, 초등 고학년~중학생, 한 차시 안에서 10~15분</span></li>
+        <li><b>반드시 지킬 것(관문 8개)</b><span>파일 하나, 바깥 자원 없음, 개인정보와 저장 없음, 정답표 그대로, 틀린 까닭 알려 주기, 시간 제한으로 탈락시키지 않기, 키보드와 화면낭독기, 360px와 16px, 쉬움과 보통</span></li>
+        <li><b>흐름</b><span>시작(이야기, 난이도) → 방 1~4 → 마지막 문(8137) → 탈출 화면(걸린 시간, 방마다 틀린 횟수)</span></li>
+        <li><b>정답표(정본)</b><span>방마다 문제, 정답, 틀렸을 때 알려 줄 말, 난이도를 표로 적음</span></li>
+        <li><b>화면과 말투</b><span>존댓말, 짧은 문장, 색만으로 맞고 틀림을 알리지 않기</span></li>
+        <li><b>다 만든 뒤 스스로 점검할 것</b><span>정답표 대조, 키보드만으로 탈출, 360px 넘침, 바깥 주소, 저장 여부</span></li>
+      </ol>
+      <p class="la-prompt">아래 기획서대로 학교도서관 이용교육 웹게임을 HTML 파일 하나로 만들어 주세요.
+- 기획서의 "반드시 지킬 것"과 정답표를 그대로 따르세요.
+- 답은 설명 없이 ```html 코드 블록 하나만 주세요. 코드는 끝까지 완성해 주세요.
+
+(그 아래에 기획서 전문)</p>
+      <div class="gm-bar"><a class="btn btn--sm btn--ghost" href="games/escape-room-plan.md" download="도서관방탈출-기획서-20261206.md">기획서 내려받기(md)</a></div>
+      <p class="la-note"><b>정답표를 AI에게 맡기지 않은 까닭.</b> 시험 삼아 전남대 AI의 Claude에게 "KDC 주류 열 개를 쉼표로 나열"하라고 하자 400을 '순수과학'으로 답했습니다.
+        지금 쓰는 6판의 이름은 '자연과학'입니다. 그럴듯하지만 옛 판의 이름이 섞이는 일은 흔합니다. 분류와 청구기호처럼 정답이 있는 내용은 사람이 정하고, 게임 속 정답과 문제마다 맞춰 봅니다.</p>
+      <p class="la-note"><b>모델마다 '받아 내기'부터 달랐습니다.</b> 게임 하나는 출력이 1만 토큰을 넘습니다. 생각 단계가 있는 모델은 그 단계에 출력 한도를 다 써서 본문이 비거나(Claude) 코드가 중간에서 끊겼습니다(Gemini Carbon).
+        출력 한도를 넉넉히 주거나, 생각 단계를 끄거나, 더 빠른 모델(Gemini Flash)로 바꾸어야 받을 수 있었습니다. 웹 채팅 화면에서는 이 설정이 보이지 않으니, 답이 끊기면 "이어서 써 줘"보다 처음부터 다시 받는 편이 안전합니다.</p>
+    </div>
+  </section>
+
+  <!-- 4. AI 판 -->
+  <section class="section la-sec" id="ai">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>AI가 만든 판, 받은 그대로 플레이해 보기</h2>
+        <p>고치지 않고 받은 그대로 둡니다. 결함을 찾아보는 수업 재료로 쓰세요. 바깥과 이어지지 않도록 따로 떨어진 틀(sandbox) 안에서 돌립니다.</p>
+      </div>
+      <div class="gm-pick" role="group" aria-label="불러올 판 고르기">
+        <button class="btn btn--sm btn--ghost" type="button" data-ai="gpt" aria-pressed="false">GPT</button>
+        <button class="btn btn--sm btn--ghost" type="button" data-ai="claude" aria-pressed="false">Claude</button>
+        <button class="btn btn--sm btn--ghost" type="button" data-ai="gemini" aria-pressed="false">Gemini Flash</button>
+        <button class="btn btn--sm btn--ghost" type="button" data-ai="solar" aria-pressed="false">Solar</button>
+      </div>
+      <p class="gm-ai-note" id="gm-ai-note" aria-live="polite">위에서 판을 하나 고르면 여기에 불러옵니다.</p>
+      <div class="gm-frame" id="gm-ai-box" hidden>
+        <iframe id="gm-ai-frame" title="AI가 만든 판" sandbox="allow-scripts"></iframe>
+      </div>
+      <div class="gm-bar" id="gm-ai-bar" hidden>
+        <button class="btn btn--sm" type="button" id="gm-ai-open">새 창에서 크게 열기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 점검표 -->
+  <section class="section la-sec" id="check">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>학교도서관 교육용 게임 점검표</h2>
+        <p>AI로 만들었든 사람이 만들었든, 학생 앞에 내놓기 전에 봅니다. 오른쪽 칸은 이번 시험에서 걸린 판입니다.</p>
+      </div>
+      <div class="la-table-box">
+        <table class="la-table wide">
+          <thead><tr><th scope="col">점검할 것</th><th scope="col">물음</th><th scope="col">이번에 걸린 판</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">학습 목표</th><td>방(단계)마다 무엇을 배우는지 한 줄로 말할 수 있나? 재미 장치가 목표를 가리지 않나?</td><td>없음</td></tr>
+            <tr><th scope="row">정답</th><td>정답표(정본)와 문제마다 맞춰 보았나? 교사가 정답표를 따로 볼 수 있나?</td><td>없음(정답표를 기획서에 넣었기 때문)</td></tr>
+            <tr><th scope="row">끝까지 돌아가나</th><td>사람이 모든 방을, 쉬움과 보통 모두, 오답을 섞어 끝까지 풀어 보았나?</td><td>Solar</td></tr>
+            <tr><th scope="row">오답 피드백</th><td>정답을 바로 말하지 않고 생각할 실마리를 주나? 같은 오답을 거듭 눌러도 괜찮나?</td><td>GPT, Claude, Gemini</td></tr>
+            <tr><th scope="row">보기 순서</th><td>정답이 늘 같은 자리에 있지 않나? 정렬 문제가 처음부터 맞춰져 나오지 않나?</td><td>GPT, Gemini</td></tr>
+            <tr><th scope="row">난이도와 시간</th><td>한 차시 안에 끝나나? 시간 제한으로 탈락시키지 않나? 쉬운 단계가 있나?</td><td>없음</td></tr>
+            <tr><th scope="row">접근성</th><td>키보드만으로 끝까지 가나? 알림을 화면낭독기가 읽나(alert 창 대신)? 색만으로 알리지 않나? 360px에서 넘치지 않고 글자가 16px 이상인가?</td><td>Solar(12px, 초점), Gemini(alert)</td></tr>
+            <tr><th scope="row">개인정보</th><td>이름, 학번, 사진을 받지 않나? 점수를 서버로 보내거나 브라우저에 저장하지 않나?</td><td>없음</td></tr>
+            <tr><th scope="row">바깥 자원</th><td>바깥 글꼴, 그림, 라이브러리, 분석 도구를 부르지 않나? 학교 인터넷이 끊겨도 되나?</td><td>없음</td></tr>
+            <tr><th scope="row">권리와 표시</th><td>쓴 그림, 소리, 글꼴, 코드의 이용 조건을 확인했나? AI로 만든 부분을 밝혔나?</td><td>(그림과 소리를 쓰지 않음)</td></tr>
+            <tr><th scope="row">말투와 맞춤법</th><td>학생 눈높이의 존댓말인가? 문체가 섞이거나 조사가 틀리지 않나?</td><td>Claude, Gemini('틀렸습니다.')</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 권리 -->
+  <section class="section la-sec" id="rights">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>개인정보, 라이선스, 크레딧 표기</h2>
+        <p>게임은 학생이 직접 만지는 매체라서, 공개하기 전에 모으는 것과 쓰는 것을 줄여 둡니다.</p>
+      </div>
+      <div class="la-two">
+        <div class="card">
+          <h3>개인정보는 모으지 않는다</h3>
+          <ul>
+            <li>이름이나 별명을 받지 않습니다. 점수와 기록은 화면에만 보여 주고 닫으면 사라지게 합니다.</li>
+            <li>브라우저 저장(localStorage, 쿠키)도 쓰지 않습니다. 학교 공용 PC에는 다음 학생에게 기록이 남습니다.</li>
+            <li>결과를 걷어야 하면 학생이 탈출 화면을 보여 주거나 활동지에 적게 합니다. 설문 도구를 이어 붙이면 개인정보 수집 동의 절차가 따로 필요합니다.</li>
+            <li>AI에게 게임을 맡길 때도 학생 이름, 반, 실제 대출 기록을 기획서에 넣지 않습니다.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>쓴 것은 밝힌다</h3>
+          <ul>
+            <li>바깥 라이브러리, 글꼴, 그림, 효과음을 쓰면 이용 조건(라이선스)을 확인하고 게임 끝에 출처를 적습니다.</li>
+            <li>실제 책 표지와 실제 사람 사진은 쓰지 않습니다. 이 게임이 지어낸 책 제목을 쓴 까닭입니다.</li>
+            <li>AI가 만든 코드와 문장임을 밝히고, 사람이 시험하고 고쳤는지도 적습니다.</li>
+            <li>학교 누리집에 올리기 전에 학교의 게시 절차를 따릅니다.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="la-prompt">크레딧 예시(게임 끝 화면이나 안내문)
+만든 곳: ○○학교 도서관, 2026. 12.
+기획과 정답표: 사람이 씀(사서교사 ○○○)
+코드: AI(도구 이름)로 만들고 사람이 시험해 고침
+그림과 소리: 쓰지 않음 / 쓴 경우 출처와 이용 조건
+개인정보: 모으지 않음, 저장하지 않음
+책 제목과 청구기호: 연습용으로 지어냄</p>
+    </div>
+  </section>
+
+  <!-- 7. 수업 -->
+  <section class="section la-sec" id="class">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>수업 활동: 우리 도서관 방탈출 방 하나 만들기</h2>
+        <p>문헌정보학과 수업이나 사서교사 연수에서 80분 안팎으로 해 봅니다. 학교도서관 이용교육에는 위 게임을 그대로 써도 됩니다.</p>
+      </div>
+      <ol class="la-steps">
+        <li><b>플레이(10분)</b><span>이 페이지의 판을 쉬움과 보통으로 풀어 보고, 헷갈렸던 문제와 그 까닭을 적습니다.</span></li>
+        <li><b>결함 찾기(15분)</b><span>AI 판 하나를 골라 점검표로 평가합니다. Solar 판은 왜 멈추는지 브라우저 개발자 도구의 콘솔에서 찾아봅니다.</span></li>
+        <li><b>기획서 쓰기(20분)</b><span>우리 도서관에 맞는 방 하나(예: 우리 학교 별치기호, 신착 도서 서가, 연속간행물 자리)의 정답표와 틀렸을 때 알려 줄 말을 씁니다.</span></li>
+        <li><b>AI에 맡기기(15분)</b><span>기획서를 AI에 주고 받은 판을 플레이합니다. 정답표와 문제마다 맞춰 보고 점검표에 표시합니다.</span></li>
+        <li><b>고치고 공개 전 점검(20분)</b><span>고칠 점을 AI에 다시 요청하거나 직접 고칩니다. 개인정보, 바깥 자원, 크레딧을 확인하고 공개할지 정합니다.</span></li>
+      </ol>
+      <p class="la-note">학생에게 맡길 때 꼭 남길 한 줄: <b>정답표는 사람이 쓰고, AI가 만든 게임은 사람이 끝까지 풀어 본 뒤에 내놓는다.</b></p>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/layout.js"></script>
+<script>
+/* 게임 틀: 게임 파일을 받아 따로 떨어진 틀(sandbox)에 넣습니다. AI가 만든 코드가 사이트 주소로 돌지 않게 합니다. */
+(function () {
+  const AI = {
+    gpt: { f: 'games/escape-room-ai-gpt.html', n: 'GPT(gpt-6.1-terra) 판: 끝까지 풀립니다. 방 3과 방 4에서 정답이 어느 자리에 놓이는지 살펴보세요.' },
+    claude: { f: 'games/escape-room-ai-claude.html', n: 'Claude(claude-sonnet-5-5) 판: 끝까지 풀립니다. 틀렸을 때 나오는 문장의 문체와 조사를 살펴보세요.' },
+    gemini: { f: 'games/escape-room-ai-gemini-flash.html', n: 'Gemini(gemini-3.8-flash) 판: 끝까지 풀립니다. 방을 풀 때 띄우는 alert 창은 이 틀 안에서는 막혀 보이지 않고, 새 창에서 열면 보입니다.' },
+    solar: { f: 'games/escape-room-ai-solar.html', n: 'Solar(solar-pro4) 판: 방 1에서 아무 답이나 고르면 멈춥니다. 왜 멈추는지 찾아보세요.' }
+  };
+  const FAIL = '<p style="font-family:sans-serif;padding:1rem">게임을 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.</p>';
+  async function getHtml(src) { const r = await fetch(src); if (!r.ok) throw new Error(src); return r.text(); }
+  async function fill(frame, src) { try { frame.srcdoc = await getHtml(src); } catch (e) { frame.srcdoc = FAIL; } }
+  // 새 창도 사이트 주소에서 바로 돌리지 않고, 빈 창 안의 따로 떨어진 틀에서 돌립니다.
+  async function openNew(src, title) {
+    const w = window.open('', '_blank');
+    if (!w) { alert('새 창이 막혔습니다. 브라우저의 팝업 허용을 확인해 주세요.'); return; }
+    w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + title +
+      '</title><style>html,body{margin:0;height:100%}iframe{display:block;border:0;width:100%;height:100%}</style></head><body><iframe sandbox="allow-scripts allow-modals" title="' + title + '"></iframe></body></html>');
+    w.document.close();
+    let html = FAIL;
+    try { html = await getHtml(src); } catch (e) { /* 실패 문구 */ }
+    w.document.querySelector('iframe').srcdoc = html;
+  }
+  document.querySelectorAll('iframe[data-game]').forEach((f) => fill(f, f.dataset.game));
+  document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => openNew(b.dataset.open, '도서관 방탈출')));
+  const frame = document.getElementById('gm-ai-frame');
+  const note = document.getElementById('gm-ai-note');
+  let cur = null;
+  document.querySelectorAll('[data-ai]').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.ai;
+    cur = k;
+    document.querySelectorAll('[data-ai]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.getElementById('gm-ai-box').hidden = false;
+    document.getElementById('gm-ai-bar').hidden = false;
+    note.textContent = AI[k].n;
+    frame.title = AI[k].n.split(':')[0];
+    fill(frame, AI[k].f);
+  }));
+  document.getElementById('gm-ai-open').addEventListener('click', () => { if (cur) openNew(AI[cur].f, '도서관 방탈출(' + cur + ')'); });
+})();
+</script>
+</body>
+</html>
