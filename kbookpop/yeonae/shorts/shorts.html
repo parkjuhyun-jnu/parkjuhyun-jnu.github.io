@@ -165,12 +165,12 @@
   </div>
   <div id="play"><div>▶ 재생</div></div>
 </div>
-<audio id="aud" src="연애의조건_30초_짧은가사_05.mp3" preload="auto"></audio>
+<audio id="aud" src="연애의조건_새노래판_소리_30초.wav" preload="auto"></audio>
 <script src="shots.js"></script>
 <script>
 window.READY = false;
 const Q = new URLSearchParams(location.search);
-const DURATION = Q.has('clean') ? 30 : 33.5, FPS = 30;
+const DURATION = 30, FPS = 30;
 const BGBASE = Q.get('bg');
 const CLEAN = Q.has('clean');      // 가사 없는 판(원곡판처럼 앱에서 음악을 붙일 때). bg는 배경 프레임 폴더(만든 뒤에만), 없으면 자리표시
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -179,7 +179,7 @@ const back = x => { x = clamp(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x
 const win = (t, a, b, fi = .2, fo = .2) => clamp((t - a) / fi) * (1 - clamp((t - (b - fo)) / fo));
 const $ = id => document.getElementById(id);
 
-// 가사(연애의조건_30초_짧은가사_05.mp3 받아쓰기 낱말 시각, 끝 줄은 목소리 크기로 잡음)
+// 가사(새노래판 소리: 짧은가사 05 노래, '책 읽는 남자' 줄 자리에 「서시」 낭독이 들어감)
 const LINES = [
   {t0: 0.00, t1: 3.00, lab: '쉿!',   w: [['쉿,', 0.02], ['여긴', 0.98], ['도서관이에요', 1.70]]},
   {t0: 3.00, t1: 4.95, lab: '조건 1', w: [['책', 3.10], ['조금', 3.40], ['많고', 4.14]], chk: 4.80},
@@ -187,12 +187,12 @@ const LINES = [
   {t0: 8.30, t1: 10.85, lab: '조건 3', w: [['책', 8.42], ['잘', 8.70], ['읽는', 9.02], ['것', 9.94], ['말고는', 10.22]]},
   {t0: 10.85, t1: 13.80, lab: '♥', big: true, w: [['바라는', 10.92], ['것', 11.96], ['없어요', 12.28]], hearts: 12.5},
   {t0: 13.80, t1: 15.65, lab: '밤 11:30', night: true, w: [['잠들기', 13.92], ['전', 14.60], ['전화로', 14.95]]},
-  {t0: 15.65, t1: 21.10, lab: '밤 11:30', night: true, w: [['한', 15.70], ['쪽만', 16.62], ['읽어', 17.60], ['줄래요?', 17.82]]},
-  {t0: 21.10, t1: 25.15, lab: '♥', w: [['책', 21.30], ['읽는', 21.65], ['남자,', 23.30]]},
-  {t0: 25.15, t1: 28.00, lab: '♥', big: true, w: [['그거면', 25.30], ['돼요', 26.20]], hearts: 26.4},
+  {t0: 15.65, t1: 20.60, lab: '밤 11:30', night: true, w: [['한', 15.70], ['쪽만', 16.62], ['읽어', 17.60], ['줄래요?', 17.82]]},
+  {t0: 25.15, t1: 27.00, lab: '♥', big: true, w: [['그거면', 25.30], ['돼요', 26.20]], hearts: 26.3},
 ];
-const CARD = CLEAN ? [99, 99] : [28.00, 30.20], END = CLEAN ? 27.9 : 30.20, FLASH = CLEAN ? [] : [3.10, 21.30];
-const POEM = {t: 23.2, l2: 25.46, by: 26.2, end: 27.9};   // 원곡판: 「서시」 낭독(서시낭독_남자_01.wav, 4.96초)
+const CARD = CLEAN ? [99, 99] : [27.00, 28.40], END = CLEAN ? 27.9 : 28.40, FLASH = CLEAN ? [] : [3.10, 25.30];
+// 「서시」 낭독 자막: 원곡판은 23.2초, 새노래판은 20.9초부터(서시낭독_남자_01.wav, 4.96초)
+const POEM = CLEAN ? {t: 23.2, l2: 25.46, by: 26.2, end: 27.9} : {t: 20.9, l2: 22.85, by: 23.6, end: 24.9};
 const SH = CLEAN ? window.SHOTS_CLEAN : window.SHOTS;
 const PH_COL = {'01': ['#f6c9a8', '#c98a6b'], '02': ['#f3d9b1', '#b98c5a'], '03': ['#e9c6a0', '#94633f'], '04': ['#2b2f55', '#0d1026'],
   '05': ['#ffd9a0', '#c7864a'], '06': ['#3a2f5c', '#120c24'], '07': ['#4a3a2a', '#15100c'], '08': ['#efcf9f', '#9e6b3c'],
@@ -244,7 +244,7 @@ async function render(t) {
   $('head').style.opacity = clamp((t - 3.8) / .4) * (1 - clamp((t - END) / .3));
   $('ai').style.opacity = clamp((t - 0.4) / .4) * (1 - clamp((t - END) / .3));
   // 통화 중
-  const ca = win(t, 13.8, 21.0, .25, .3);
+  const ca = win(t, 13.8, 20.6, .25, .3);
   $('call').style.opacity = ca; $('call').style.transform = `translateX(-50%) translateY(${(1 - ease((t - 17.9) / .35)) * -30}px)`;
   const ct = Math.max(0, Math.floor(t - 13.92) + 41);
   $('callt').textContent = `00:${String(ct).padStart(2, '0')}`;
@@ -297,7 +297,7 @@ async function render(t) {
   $('dim').style.opacity = (t >= CARD[0] && t < CARD[1]) ? .9 * cIn * (1 - cOut) : 0;
   $('bg').style.filter = (t >= CARD[0] && t < CARD[1]) ? `blur(${6 * cIn * (1 - cOut)}px)` : '';
   if (CLEAN) ['strip', 'call', 'hearts'].forEach(id => $(id).style.opacity = 0);
-  const po = CLEAN ? win(t, POEM.t - .1, POEM.end + .2, .4, .4) : 0;
+  const po = win(t, POEM.t - .1, POEM.end + .2, .4, .4);
   $('poem').style.opacity = po;
   $('p1').style.opacity = clamp((t - POEM.t + .1) / .5); $('p2').style.opacity = clamp((t - POEM.l2 + .1) / .5);
   $('pby').style.opacity = clamp((t - POEM.by) / .5);
