@@ -1217,3 +1217,28 @@ textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
 .res-media-list { display: flex; flex-wrap: wrap; gap: .3rem; margin: .1rem 0 .35rem; }
 .res-media { font-size: .74rem; font-weight: 600; padding: .05rem .5rem; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-soft); }
 .res-media--main { background: var(--navy-wash); border-color: transparent; color: var(--navy); }
+
+/* 수업 자료 페이지의 '이해가 안 돼요' 단추와 칸 (assets/js/page-feedback.js) */
+.fb-btn { font: inherit; font-size: .74rem; font-weight: 600; margin-left: .55rem; padding: .08rem .55rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-soft); cursor: pointer; vertical-align: middle; white-space: nowrap; }
+.fb-btn:hover { border-color: var(--gold); color: var(--gold); }
+.fb-form { background: var(--gold-wash); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .75rem .9rem; margin: .5rem 0 .9rem; max-width: 52rem; display: grid; gap: .5rem; font-size: .9rem; }
+.fb-form label { display: grid; gap: .2rem; font-weight: 600; color: var(--ink); }
+.fb-form textarea, .fb-form input { font: inherit; font-weight: 400; font-size: .9rem; padding: .4rem .55rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); width: 100%; }
+.fb-lead { margin: 0; line-height: 1.6; color: var(--ink-soft); }
+.fb-req { color: var(--danger); }
+.fb-row { display: flex; gap: .4rem; flex-wrap: wrap; }
+.fb-msg { margin: 0; min-height: 1.1em; }
+.fb-msg.fb-ok { color: var(--ok); } .fb-msg.fb-bad { color: var(--danger); }
+.fb-note { margin: 0; font-size: .8rem; color: var(--ink-faint); }
+.fb-page { margin-top: 2.6rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.fb-page__h { font-size: 1.05rem; margin: 0 0 .3rem; }
+/* 의견을 반영한 뒤 페이지에 싣는 '고친 내용'과 '질문과 답' */
+.changes { background: var(--navy-wash); border-radius: var(--radius-sm); padding: .7rem 1rem; margin: 1rem 0; max-width: 64rem; font-size: .9rem; line-height: 1.7; }
+.changes b { color: var(--navy); }
+.changes ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+.qa { border-left: 3px solid var(--gold); padding: .3rem 0 .3rem .9rem; margin: .8rem 0; max-width: 64rem; font-size: .92rem; line-height: 1.7; }
+.qa dt { font-weight: 700; color: var(--ink); margin-top: .5rem; }
+.qa dt::before { content: "질문 "; color: var(--gold); }
+.qa dd { margin: .1rem 0 .4rem; color: var(--ink-soft); }
+.qa dd::before { content: "답 "; color: var(--navy); font-weight: 700; }
+@media print { .fb-btn, .fb-form, .fb-page { display: none !important; } }
