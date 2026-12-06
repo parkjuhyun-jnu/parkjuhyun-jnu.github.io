@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>도서관 방탈출: 문 닫기 10분 전</title>
 <style>
-/* 파일 하나로 돌아가는 학교도서관 이용교육 게임. 바깥 글꼴, 그림, 라이브러리를 부르지 않고 아무것도 저장하지 않습니다. */
+/* 파일 하나로 돌아가는 학교도서관 이용교육 게임(수정판 v2: 이야기 틀). 바깥 글꼴, 그림, 라이브러리를 부르지 않고 아무것도 저장하지 않습니다. */
 :root { --navy:#1f3a5f; --navy-2:#2c4f7c; --gold:#b8862f; --gold-soft:#f6ecd6; --ink:#1b2430; --soft:#4a5565;
   --line:#d5dbe3; --bg:#f7f5f0; --card:#fff; --ok:#1d6b3a; --ok-bg:#e5f3ea; --no:#a3271f; --no-bg:#fbe9e7; }
 * { box-sizing:border-box; }
@@ -67,6 +67,23 @@ button:disabled { cursor:default; opacity:.55; }
 .code-in { font:inherit; font-size:1.6rem; letter-spacing:.4em; width:9em; max-width:100%; padding:8px 10px; border:2px solid var(--navy); border-radius:10px; text-align:center; }
 table.sum { width:100%; border-collapse:collapse; margin-top:10px; font-size:.95rem; }
 table.sum th, table.sum td { border-bottom:1px solid var(--line); padding:6px 4px; text-align:left; }
+.scene { background:var(--navy); color:#fff; border-radius:14px; padding:16px 18px; margin:12px 0; }
+.scene h2 { color:#fff; }
+.scene .narr { margin:.2em 0 .6em; }
+.say { display:flex; gap:10px; align-items:flex-start; margin:.6em 0 .2em; }
+.say .bubble { background:#fff; color:var(--ink); border-radius:4px 14px 14px 14px; padding:8px 12px; margin:0; flex:1; }
+.card .say .bubble { background:var(--gold-soft); }
+.say .bubble b { display:block; color:var(--navy); font-size:.95rem; }
+.duri { flex:none; width:52px; height:52px; }
+.toggle { display:flex; gap:8px; align-items:center; margin-top:10px; }
+.toggle input { width:22px; height:22px; flex:none; }
+.memo label { display:block; font-weight:700; margin-top:10px; }
+.memo input, .memo textarea { font:inherit; width:100%; padding:8px 10px; border:2px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); }
+.memo textarea { min-height:5.5em; resize:vertical; }
+.slip { border:2px dashed var(--gold); border-radius:12px; padding:14px; background:#fffdf7; margin-top:12px; }
+.slip h3 { margin:0 0 .3em; color:var(--navy); font-size:1.1rem; }
+.slip p { margin:.2em 0; white-space:pre-wrap; }
+@media print { body * { visibility:hidden; } #slip, #slip * { visibility:visible; } #slip { position:absolute; left:0; top:0; width:100%; } }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 @media (max-width:420px) { .choices.one { grid-template-columns:1fr; } .level { grid-template-columns:1fr; } h1 { font-size:1.4rem; } }
 @media (prefers-reduced-motion:no-preference) { .fb { animation:pop .2s ease-out; } @keyframes pop { from { transform:translateY(4px); opacity:0; } } }
@@ -159,8 +176,37 @@ const HINTS = [
   '라벨은 위에서부터 놓는 곳(별치기호), 주제(분류기호), 지은이와 제목(저자기호), 권, 복본 차례예요.',
   '누가, 언제 쓴 말인지, 다른 믿을 만한 곳에서도 같은 말을 찾을 수 있는지 떠올려 보세요.'];
 
+/* ---------------- 이야기(수정판 v2) ---------------- */
+// 두리: 반납 책수레 로봇. 그림은 이 파일 안에서 그린 것입니다.
+const DURI = '<svg class="duri" viewBox="0 0 52 52" aria-hidden="true"><line x1="26" y1="11" x2="26" y2="5" stroke="#b8862f" stroke-width="2"/><circle cx="26" cy="4.5" r="3" fill="#b8862f"/>'
+  + '<rect x="8" y="11" width="36" height="25" rx="7" fill="#f6ecd6" stroke="#b8862f" stroke-width="2"/><circle cx="19" cy="22" r="3.2" fill="#1f3a5f"/><circle cx="33" cy="22" r="3.2" fill="#1f3a5f"/>'
+  + '<path d="M20 29q6 4 12 0" stroke="#1f3a5f" stroke-width="2.2" fill="none" stroke-linecap="round"/><rect x="10" y="37" width="32" height="6" rx="2" fill="#2c4f7c"/>'
+  + '<rect x="14" y="31" width="5" height="6" fill="#a3271f"/><rect x="20" y="30" width="4" height="7" fill="#1d6b3a"/><circle cx="16" cy="47" r="3.6" fill="#1b2430"/><circle cx="36" cy="47" r="3.6" fill="#1b2430"/></svg>';
+const duri = (t) => `<div class="say">${DURI}<p class="bubble"><b>두리<span class="sr">:</span></b>${t}</p></div>`;
+const SCENES = [
+  { title: '흩어진 책', narr: '손전등을 켜니 바닥에 책이 흩어져 있다. 서가 옆면마다 000부터 900까지 번호표가 붙어 있다.',
+    duri: '책이 무엇에 관한 것인지 한 낱말로 떠올려 봐. 그러면 갈 서가가 보여!' },
+  { title: '뒤죽박죽 서가 한 칸', narr: '손전등 빛이 닿은 서가 한 칸. 누가 급하게 꽂았는지 책 순서가 엉망이다.',
+    duri: '책등 아래 번호(청구기호)가 작은 것부터 왼쪽에 꽂는 거야. 숫자가 같으면 지은이 기호를 봐.' },
+  { title: '내가 반납하려던 책', narr: '품에 안고 있던 책을 꺼내 보았다. 책등에 라벨이 붙어 있다.',
+    duri: '라벨을 줄마다 읽을 줄 알면 이 책이 어디로 가야 하는지 알 수 있어.' },
+  { title: '어둠 속에 쏟아지는 소식', narr: '휴대폰이 연달아 울린다. 정전 소식에 단체방이 시끄럽고, 문 옆 게시판에도 쪽지가 잔뜩 붙어 있다.',
+    duri: '급한 소식일수록 30초만 멈추자. 누가 언제 썼는지, 다른 곳에서도 확인되는지!' }];
+const MEMORY = [
+  '첫 조각이 돌아왔어! 생각났다, 내일 아침 8시에 도서관 책 축제가 열려. 그 전에 책을 다 꽂아야 해.',
+  '두 번째 조각! 문 비밀번호는 네 자리였어. 조각을 모은 차례가 곧 비밀번호 차례야.',
+  '세 번째 조각! 이 책은 어린이 자료 칸, 한국 소설(813) 자리에 둘째 권, 둘째 복본으로 꽂으면 돼.',
+  '마지막 조각! 마침 사서 선생님의 진짜 공지가 왔어. "정전 복구 중, 곧 도착합니다."'];
+function scene(i, next) {
+  if (!S.story) { next(); return; }
+  const s = SCENES[i];
+  show(`<p class="progress">이야기 ${i + 1} / 4</p><div class="scene"><h2>${s.title}</h2><p class="narr">${s.narr}</p>${duri(s.duri)}</div>
+    <div class="row"><button class="primary" id="go">방 ${i + 1}에 들어가기</button></div>`);
+  $('#go').onclick = next;
+}
+
 /* ---------------- 상태 ---------------- */
-const S = { level: 'easy', room: -1, wrong: [0, 0, 0, 0], got: [], t0: 0, timer: null };
+const S = { story: true, level: 'easy', room: -1, wrong: [0, 0, 0, 0], got: [], t0: 0, timer: null };
 const $ = (sel, el = document) => el.querySelector(sel);
 const app = $('#app');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -181,12 +227,13 @@ function drawKeys() {
 }
 function roomHead(i, sub) {
   return `<p class="progress">방 ${i + 1} / 4</p><h2>방 ${i + 1}. ${ROOMS[i]}</h2><p class="note">${sub}</p>
-    <details class="note"><summary>힌트 보기</summary><p>${HINTS[i]}</p></details>`;
+    <details class="note"><summary>${S.story ? '두리에게 힌트 듣기' : '힌트 보기'}</summary><p>${HINTS[i]}</p></details>`;
 }
 function clearRoom(i, next) {
   S.got[i] = true; drawKeys();
   show(`<div class="card"><h2>방 ${i + 1}의 자물쇠가 열렸어요!</h2>
-    <p>자물쇠 안에서 쪽지가 나왔습니다. 마지막 문 비밀번호 숫자 하나: <b style="font-size:1.4rem;color:var(--navy)">${DIGITS[i]}</b></p>
+    <p>${S.story ? '두리의 기억 조각 하나가 돌아왔어요.' : '자물쇠 안에서 쪽지가 나왔습니다.'} 마지막 문 비밀번호 숫자 하나: <b style="font-size:1.4rem;color:var(--navy)">${DIGITS[i]}</b></p>
+    ${S.story ? duri(MEMORY[i]) : ''}
     <p class="note">이 방에서 다시 생각해 본 횟수: ${S.wrong[i]}번</p>
     <div class="row"><button class="primary" id="go">${i < 3 ? '다음 방으로' : '마지막 문으로'}</button></div></div>`);
   say(`방 ${i + 1} 통과. 비밀번호 숫자 ${DIGITS[i]}.`);
@@ -197,18 +244,20 @@ function clearRoom(i, next) {
 function start(first) {
   S.room = -1; S.wrong = [0, 0, 0, 0]; S.got = []; clearInterval(S.timer); $('#top').hidden = true;
   show(`<div class="story"><h1>도서관 방탈출: 문 닫기 10분 전</h1>
-    <p>도서관 문이 닫히기 10분 전, 책을 반납하러 온 나는 서가 사이에 갇히고 말았다.
-    책상 위에 사서 선생님이 남긴 쪽지가 있다. <b>"책이 제자리를 찾으면 문이 열린단다."</b></p></div>
+    <p>도서관 문이 닫히기 10분 전, 반납할 책을 안고 뛰어 들어온 순간 불이 탁 꺼지고 문이 철컥 잠겼다.
+    어둠 속에서 반납 책수레 로봇 두리가 삐걱거리며 말했다.</p>
+    ${duri('큰일이야! 정전 때 넘어지면서 책을 다 쏟았고, 문 비밀번호를 담은 내 기억도 네 조각으로 흩어졌어. 책이 제자리를 찾을 때마다 기억이 한 조각씩 돌아와. 도와줄래?')}</div>
     <div class="card"><h2 tabindex="-1">난이도를 고르세요</h2>
-    <p class="note">방 네 개의 자물쇠를 풀면 마지막 문 비밀번호 네 자리를 얻습니다. 시간 제한은 없어요.</p>
+    <p class="note">방 네 개를 풀면 마지막 문 비밀번호 네 자리를 얻습니다. 시간 제한은 없어요.</p>
+    <label class="toggle"><input type="checkbox" id="st" ${S.story ? 'checked' : ''}> 방 사이 이야기 장면 보기(끄면 문제만 바로 풀어요)</label>
     <div class="level">
       <button data-lv="easy" aria-label="쉬움: 책 6권, 청구기호 5권, 라벨 물음 5개, 상황 3개"><b>쉬움</b> 책 6권, 청구기호 5권, 라벨 물음 5개, 상황 3개</button>
       <button data-lv="normal" aria-label="보통: 책 12권, 소수점이 든 청구기호 6권, 라벨 물음 6개, 상황 4개"><b>보통</b> 책 12권, 소수점이 든 청구기호 6권, 라벨 물음 6개, 상황 4개</button>
     </div></div>
     <p class="note">이 게임은 개인정보를 모으지 않고 아무것도 저장하지 않습니다. 책 제목과 청구기호는 연습용으로 지어낸 것입니다.</p>`, 'h2', first);
   app.querySelectorAll('[data-lv]').forEach((b) => b.onclick = () => {
-    S.level = b.dataset.lv; S.t0 = Date.now(); $('#top').hidden = false; drawKeys(); tick();
-    S.timer = setInterval(tick, 1000); room1();
+    S.level = b.dataset.lv; S.story = $('#st').checked; S.t0 = Date.now(); $('#top').hidden = false; drawKeys(); tick();
+    S.timer = setInterval(tick, 1000); scene(0, room1);
   });
 }
 
@@ -232,7 +281,7 @@ function room1() {
           <div class="row"><button class="primary" id="nx">${n + 1 < qs.length ? '다음 책' : '자물쇠 열기'}</button></div>`;
         say('맞아요. ' + q.why);
         $('#nx').focus();
-        $('#nx').onclick = () => { n++; n < qs.length ? ask() : clearRoom(0, room2); };
+        $('#nx').onclick = () => { n++; n < qs.length ? ask() : clearRoom(0, () => scene(1, room2)); };
       } else {
         S.wrong[0]++;
         b.classList.add('picked-no'); b.disabled = true;
@@ -294,7 +343,7 @@ function room2() {
     });
     $('#ck').onclick = () => {
       checked = true;
-      if (cur.every((x, i) => x === right[i])) { clearRoom(1, room3); return; }
+      if (cur.every((x, i) => x === right[i])) { clearRoom(1, () => scene(2, room3)); return; }
       S.wrong[1]++;
       const i = cur.findIndex((x, k) => x !== right[k]);
       const should = right[i], there = cur[i];
@@ -342,7 +391,7 @@ function room3() {
   const qs = ROOM3.filter((q) => S.level === 'normal' || q.lv === 1);
   quiz(2, '서가에서 꺼낸 책의 등에 붙은 라벨입니다. 줄마다 무슨 뜻인지 골라 보세요.', qs, (q) =>
     `<div class="spine-wrap"><div class="spine" aria-hidden="true"><div class="label">${LABEL.map((x, i) => `<span class="${i === q.at ? 'now' : ''}">${esc(x)}</span>`).join('')}</div></div>
-     <div><p class="sr">라벨 내용: ${LABEL.join(', ')}</p><p id="qq" style="font-weight:700;font-size:1.1rem">${esc(q.q)}</p></div></div>`, room4);
+     <div><p class="sr">라벨 내용: ${LABEL.join(', ')}</p><p id="qq" style="font-weight:700;font-size:1.1rem">${esc(q.q)}</p></div></div>`, () => scene(3, room4));
 }
 function room4() {
   const qs = ROOM4.filter((q) => S.level === 'normal' || q.lv === 1);
@@ -353,7 +402,7 @@ function room4() {
 /* ---------------- 마지막 문 ---------------- */
 function door() {
   show(`<p class="progress">마지막 문</p><h2>비밀번호 네 자리를 넣으세요</h2>
-    <div class="card"><p>방에서 얻은 숫자: ${DIGITS.map((d, i) => `방 ${i + 1} → <b>${d}</b>`).join(', ')}</p>
+    <div class="card">${S.story ? duri('기억이 다 돌아왔어! 비밀번호는 네가 모은 조각을 방 차례대로 넣으면 돼.') : ''}<p>방에서 얻은 숫자: ${DIGITS.map((d, i) => `방 ${i + 1} → <b>${d}</b>`).join(', ')}</p>
     <form id="df"><label for="code">비밀번호(숫자 네 자리)</label><br>
     <input id="code" class="code-in" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]*">
     <div class="row"><button class="primary">문 열기</button></div></form><div id="fb"></div></div>`, '#code');
@@ -369,15 +418,35 @@ function door() {
 function finish() {
   clearInterval(S.timer);
   const sec = Math.floor((Date.now() - S.t0) / 1000);
-  show(`<div class="story"><h1 tabindex="-1">탈출 성공!</h1><p>문이 열리고, 사서 선생님이 웃으며 말했어요.
-    "이제 어느 책이든 제자리에서 찾을 수 있겠구나."</p></div>
+  const top = S.story
+    ? `<div class="story"><h1 tabindex="-1">탈출 성공!</h1><p>불이 켜지고 문이 열렸다. 달려온 사서 선생님이 가지런한 서가를 보고 눈이 동그래졌다.
+      "내일 아침 책 축제 준비를 네가 다 해 놓았구나!"</p>${duri('축제 날에는 \'친구에게 권하는 책\' 게시판이 열려. 너도 한 권 적어 볼래?')}</div>`
+    : `<div class="story"><h1 tabindex="-1">탈출 성공!</h1><p>문이 열리고, 사서 선생님이 웃으며 말했어요.
+      "이제 어느 책이든 제자리에서 찾을 수 있겠구나."</p></div>`;
+  show(`${top}
+    <div class="card memo"><h2>친구에게 권하는 책 쪽지</h2>
+    <p class="note">하고 싶은 사람만 적어요. 이름은 쓰지 않아요. 적은 내용은 이 화면에만 있고 저장하거나 어디로 보내지 않으며, 화면을 닫으면 사라집니다.</p>
+    <label for="mt">책 제목</label><input id="mt" maxlength="60" autocomplete="off">
+    <label for="mw">이 책을 친구에게 권하는 까닭</label><textarea id="mw" maxlength="300"></textarea>
+    <div class="slip" id="slip"><h3>친구에게 권하는 책</h3><p id="slipT">「 」</p><p id="slipW" class="note">까닭을 적으면 여기에 나타나요.</p></div>
+    <div class="row"><button id="pr">쪽지 인쇄하기</button></div>
+    <p class="note">인쇄가 되지 않는 화면(웹 페이지 안 미리 보기 등)에서는 화면을 찍어 두세요.</p></div>
     <div class="card"><h2>내 기록</h2><p>난이도: ${S.level === 'easy' ? '쉬움' : '보통'}, 걸린 시간: ${fmt(sec)}</p>
     <table class="sum"><thead><tr><th>방</th><th>배운 것</th><th>다시 생각한 횟수</th></tr></thead><tbody>
     ${ROOMS.map((r, i) => `<tr><td>${i + 1}</td><td>${r}</td><td>${S.wrong[i]}</td></tr>`).join('')}</tbody></table>
     <div class="row"><button class="primary" id="again">처음부터 다시 하기</button></div></div>
     <p class="note">이 게임은 개인정보를 모으지 않고 기록을 저장하지 않습니다. 화면을 닫으면 기록이 사라져요.
-    책 제목과 청구기호는 연습용으로 지어낸 것입니다. 한국십진분류법(KDC)의 주류 이름을 썼습니다.</p>`, 'h1');
+    책 제목과 청구기호는 연습용으로 지어낸 것입니다. 한국십진분류법(KDC)의 주류 이름을 썼습니다.
+    이야기 틀과 마무리 쓰기는 광주 사서교사들이 만든 방탈출 게임 「도서관을 지켜줘」를 참고해 새로 지었습니다.</p>`, 'h1');
   say(`탈출 성공. 걸린 시간 ${fmt(sec)}.`);
+  const sync = () => {
+    $('#slipT').textContent = '「' + ($('#mt').value.trim() || ' ') + '」';
+    const w = $('#mw').value.trim();
+    $('#slipW').textContent = w || '까닭을 적으면 여기에 나타나요.';
+    $('#slipW').className = w ? '' : 'note';
+  };
+  $('#mt').oninput = sync; $('#mw').oninput = sync;
+  $('#pr').onclick = () => { try { window.print(); } catch (e) { /* 막힌 곳에서는 아무 일도 하지 않음 */ } };
   $('#again').onclick = () => start(false);
 }
 start(true);

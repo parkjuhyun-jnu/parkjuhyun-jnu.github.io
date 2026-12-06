@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도서관 방탈출: 문 닫기 10분 전</title>
+<style>
+/* 파일 하나로 돌아가는 학교도서관 이용교육 게임. 바깥 글꼴, 그림, 라이브러리를 부르지 않고 아무것도 저장하지 않습니다. */
+:root { --navy:#1f3a5f; --navy-2:#2c4f7c; --gold:#b8862f; --gold-soft:#f6ecd6; --ink:#1b2430; --soft:#4a5565;
+  --line:#d5dbe3; --bg:#f7f5f0; --card:#fff; --ok:#1d6b3a; --ok-bg:#e5f3ea; --no:#a3271f; --no-bg:#fbe9e7; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html { font-size:17px; }
+body { margin:0; background:var(--bg); color:var(--ink); line-height:1.6; word-break:keep-all; overflow-wrap:anywhere;
+  font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; }
+.game { max-width:720px; margin:0 auto; padding:16px 14px 40px; }
+.top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:.95rem; color:var(--soft); margin-bottom:10px; }
+.keys { display:flex; gap:6px; flex-wrap:wrap; }
+.key { min-width:2.2em; text-align:center; border:1px dashed var(--line); border-radius:8px; padding:2px 6px; background:var(--card); }
+.key.got { border-style:solid; border-color:var(--gold); background:var(--gold-soft); color:var(--ink); font-weight:700; }
+h1, h2 { line-height:1.35; margin:.2em 0 .5em; color:var(--navy); }
+h1 { font-size:1.6rem; } h2 { font-size:1.3rem; }
+h2:focus { outline:none; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin:12px 0; }
+.story { background:var(--navy); color:#fff; border-radius:14px; padding:16px 18px; }
+.story h1 { color:#fff; }
+.note { font-size:.95rem; color:var(--soft); }
+.progress { font-size:.95rem; color:var(--soft); margin:0 0 4px; }
+.book { display:flex; align-items:center; gap:12px; font-size:1.15rem; font-weight:700; }
+.book .cover { flex:none; width:42px; height:58px; border-radius:4px 8px 8px 4px; background:linear-gradient(90deg,var(--navy) 0 7px,var(--navy-2) 7px); box-shadow:inset -3px 0 0 rgba(255,255,255,.25); }
+button { font:inherit; font-size:1rem; cursor:pointer; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); padding:10px 12px; min-height:44px; }
+button:hover { border-color:var(--navy-2); }
+button:focus-visible, input:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+button:disabled { cursor:default; opacity:.55; }
+.primary { background:var(--navy); color:#fff; border-color:var(--navy); font-weight:700; }
+.primary:hover { background:var(--navy-2); }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
+.choices.one { grid-template-columns:1fr; }
+.choices button { text-align:left; }
+.choices button.picked-no { background:var(--no-bg); border-color:var(--no); color:var(--ink); opacity:1; }
+.choices button.picked-ok { background:var(--ok-bg); border-color:var(--ok); color:var(--ink); opacity:1; font-weight:700; }
+.fb { border-radius:10px; padding:10px 12px; margin-top:12px; }
+.fb.ok { background:var(--ok-bg); border-left:5px solid var(--ok); }
+.fb.no { background:var(--no-bg); border-left:5px solid var(--no); }
+.fb strong { display:block; }
+.row { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.level { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+.level button { text-align:left; }
+.level b { display:block; font-size:1.1rem; color:var(--navy); }
+.shelf { list-style:none; margin:12px 0 0; padding:0; display:grid; gap:8px; }
+.shelf li { display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px; }
+.shelf li.bad { border-color:var(--no); background:var(--no-bg); }
+.shelf li.good { border-color:var(--ok); background:var(--ok-bg); }
+.pos { flex:none; width:1.6em; text-align:center; color:var(--soft); font-size:.95rem; }
+.callno { flex:1; font-family:"D2Coding","Consolas",monospace; font-size:1.08rem; font-weight:700; letter-spacing:.02em; }
+.callno span { display:block; }
+.mark { flex:none; width:1.4em; text-align:center; font-weight:700; }
+.mv { min-width:44px; padding:6px 8px; }
+.spine-wrap { display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; }
+.spine { width:120px; border-radius:6px; background:var(--navy); padding:14px 10px 30px; flex:none; }
+.label { background:#fff; border-radius:4px; padding:8px 4px; text-align:center; font-family:"D2Coding","Consolas",monospace; font-weight:700; font-size:1.1rem; line-height:1.5; }
+.label span { display:block; border-bottom:1px dotted #c9ced6; }
+.label span:last-child { border-bottom:0; }
+.label span.now { background:var(--gold-soft); outline:2px solid var(--gold); }
+.situ { background:var(--gold-soft); border-radius:12px; padding:12px 14px; }
+.situ .who { font-size:.95rem; color:var(--soft); }
+.code-in { font:inherit; font-size:1.6rem; letter-spacing:.4em; width:9em; max-width:100%; padding:8px 10px; border:2px solid var(--navy); border-radius:10px; text-align:center; }
+table.sum { width:100%; border-collapse:collapse; margin-top:10px; font-size:.95rem; }
+table.sum th, table.sum td { border-bottom:1px solid var(--line); padding:6px 4px; text-align:left; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+@media (max-width:420px) { .choices.one { grid-template-columns:1fr; } .level { grid-template-columns:1fr; } h1 { font-size:1.4rem; } }
+@media (prefers-reduced-motion:no-preference) { .fb { animation:pop .2s ease-out; } @keyframes pop { from { transform:translateY(4px); opacity:0; } } }
+</style>
+</head>
+<body>
+<div class="game">
+  <div class="top" id="top" hidden>
+    <span id="clock">걸린 시간 0:00</span>
+    <span class="keys" aria-label="얻은 비밀번호 숫자" id="keys"></span>
+  </div>
+  <main id="app"></main>
+  <div class="sr" aria-live="polite" id="live"></div>
+</div>
+<script>
+'use strict';
+/* ---------------- 정답표(기획서 5절 그대로) ---------------- */
+const CLASSES = [
+  ['000', '총류'], ['100', '철학'], ['200', '종교'], ['300', '사회과학'], ['400', '자연과학'],
+  ['500', '기술과학'], ['600', '예술'], ['700', '언어'], ['800', '문학'], ['900', '역사']];
+const CLASS_HINT = { '000': '백과사전처럼 여러 주제를 한꺼번에 다루는 책', '100': '생각, 마음, 윤리를 다루는 책', '200': '종교와 신화를 다루는 책',
+  '300': '사회, 경제, 법, 교육을 다루는 책', '400': '동물, 식물, 우주, 지구처럼 자연을 다루는 책', '500': '기계, 의학, 요리, 농사처럼 기술을 다루는 책',
+  '600': '그림, 음악, 운동, 놀이를 다루는 책', '700': '말과 글을 배우는 책', '800': '시, 소설, 동화 같은 문학 작품', '900': '역사, 지리, 사람의 일생(전기)을 다루는 책' };
+const ROOM1 = [
+  { t: '공룡 뼈를 찾아서', a: '400', why: '공룡과 화석은 자연을 연구하는 학문(고생물학)이라 400입니다.', lv: 1 },
+  { t: '엄마랑 김치 담그기', a: '500', why: '요리는 생활 기술(가정학)이라 500입니다. \'먹는 것\'이라 자연과학으로 헷갈리기 쉬워요.', lv: 1 },
+  { t: '처음 치는 피아노', a: '600', why: '음악은 예술(670)입니다.', lv: 1 },
+  { t: '영어 단어 100개', a: '700', why: '말과 글을 배우는 책은 700입니다. 영어로 쓴 소설이라면 800이에요.', lv: 1 },
+  { t: '바람이 부르는 동시', a: '800', why: '시, 소설, 동화는 문학(800)입니다.', lv: 1 },
+  { t: '한눈에 보는 어린이 백과사전', a: '000', why: '여러 주제를 모두 다루는 백과사전은 000입니다.', lv: 1 },
+  { t: '세종대왕 이야기', a: '900', why: '한 사람의 삶을 쓴 전기는 900(990)에 둡니다. \'이야기\'라 문학으로 헷갈리기 쉬워요.', lv: 2 },
+  { t: '축구 규칙 다 알기', a: '600', why: '스포츠와 놀이는 600(690)에 들어 있습니다.', lv: 2 },
+  { t: '용돈으로 배우는 경제', a: '300', why: '경제, 정치, 법, 교육은 사회과학(300)입니다.', lv: 2 },
+  { t: '세계 여행 지도책', a: '900', why: '지리와 여행은 900(980)에 함께 있습니다.', lv: 2 },
+  { t: '생각이 자라는 철학 수업', a: '100', why: '생각하는 법, 마음, 윤리는 철학(100)입니다.', lv: 2 },
+  { t: '세계의 종교 축제', a: '200', why: '여러 종교를 다루면 종교(200)입니다.', lv: 2 }];
+const ROOM2 = {
+  easy: ['400 김123ㄱ', '457 나456ㅇ', '594 김789ㄱ', '670 박234ㅊ', '813 김345ㅂ'],
+  normal: ['911 이234ㅎ', '911.05 김567ㅈ', '911.5 김123ㄷ', '913 김456ㄱ', '913 김456ㅅ', '913 박123ㅅ v.1'] };
+const LABEL = ['아', '813', '이576ㅅ', 'v.2', 'c.2'];
+const ROOM3 = [
+  { at: 0, q: '맨 위 \'아\'는 무엇일까요?', ok: '어린이 자료를 따로 모아 둔 곳 표시(별치기호)',
+    no: ['지은이 이름의 첫 글자', '책 제목의 첫 글자', '아홉 번째 서가'],
+    why: '별치기호는 책을 둘 자리를 알려 줍니다. 학교마다 쓰는 글자가 다르니 도서관 안내를 보세요.', lv: 1 },
+  { at: 1, q: '813은 무엇을 알려 줄까요?', ok: '주제(분류기호): 한국 소설',
+    no: ['책이 도서관에 들어온 순서 번호', '책의 쪽수', '책을 펴낸 해'],
+    why: '첫 숫자 줄은 주제입니다. 8은 문학, 81은 한국 문학, 813은 소설이에요.', lv: 1 },
+  { at: 2, q: '이576ㅅ에서 \'이576\'은 무엇일까요?', ok: '지은이(저자기호)',
+    no: ['책 제목', '출판사', '빌린 사람 번호'],
+    why: '지은이 성(이)과 이름에 따라 정한 숫자입니다. 끝의 \'ㅅ\'은 책 제목 첫 자음이에요.', lv: 1 },
+  { at: 3, q: 'v.2는 무엇일까요?', ok: '여러 권 가운데 둘째 권',
+    no: ['같은 책의 둘째 복본', '두 번째로 고친 판', '2학년용 책'],
+    why: 'v는 volume(권)입니다. 같은 책이 여러 권 있다는 표시는 c예요.', lv: 1 },
+  { at: 4, q: 'c.2는 무엇일까요?', ok: '같은 책이 여러 권 있을 때 둘째 복본',
+    no: ['여러 권 가운데 둘째 권', '2층 서가', '두 번 빌린 책'],
+    why: 'c는 copy(복본)입니다. 내용은 c.1과 같아요.', lv: 1 },
+  { at: 4, q: '이 책(v.2 c.2)과 내용이 같은 c.1은 서가 어디에 있을까요?', ok: '바로 왼쪽(같은 청구기호, 복본 차례)',
+    no: ['800번 서가 맨 끝', '참고 자료 서가', '사서 선생님 책상'],
+    why: '청구기호가 같으면 권차, 복본 차례로 나란히 꽂습니다. c.1은 c.2 바로 앞(왼쪽)이에요.', lv: 2 }];
+const ROOM4 = [
+  { who: '친구 단체방', s: '"내일부터 도서관 책을 한 번에 20권 빌릴 수 있대!" 글쓴이는 모르고 날짜도 없습니다.',
+    ok: '학교도서관 공식 안내(누리집, 게시판)나 사서 선생님께 확인한다',
+    no: [['재미있으니 바로 친구들에게 퍼뜨린다', '확인하지 않은 말을 퍼뜨리면 틀린 정보가 더 멀리 갑니다.'],
+         ['좋아요가 많으니 믿는다', '좋아요 수는 사실인지와 상관이 없어요.'],
+         ['댓글 분위기를 보고 판단한다', '댓글도 근거가 아닐 수 있어요.']],
+    why: '글쓴이와 날짜가 없으면 먼저 공식 출처에서 확인합니다. 바로 퍼뜨리지 않아요.', lv: 1 },
+  { who: '짧은 영상', s: '"공룡은 사실 모두 깃털이 있었다!" 화면에 출처가 없습니다.',
+    ok: '도서관의 과학책이나 믿을 만한 기관 자료로 확인한다',
+    no: [['조회수가 많으니 사실이다', '조회수는 정확성을 알려 주지 않아요.'],
+         ['영상을 끝까지 한 번 더 본다', '같은 영상을 다시 봐도 새 근거는 생기지 않아요.'],
+         ['처음 듣는 말이니 무조건 가짜다', '처음 듣는 말도 사실일 수 있어요. 확인해 보고 판단해요.']],
+    why: '짧은 영상은 일부만 보여 줄 때가 많아요. 다른 믿을 만한 자료와 맞춰 봅니다.', lv: 1 },
+  { who: '뉴스처럼 보이는 그림', s: '유명 작가 사진 위에 "책 읽기는 쓸모없다"는 문장이 적혀 있습니다.',
+    ok: '같은 말을 다른 언론이나 작가의 공식 계정에서도 찾을 수 있는지 본다',
+    no: [['사진이 있으니 진짜다', '사진에 글만 얹은 그림은 쉽게 꾸밀 수 있어요.'],
+         ['유명한 사람이 한 말이니 믿는다', '정말 그 사람이 한 말인지부터 확인해야 해요.'],
+         ['화가 나니 바로 반박 댓글을 단다', '먼저 사실인지 확인해요. 꾸민 그림이라면 반박도 퍼뜨리는 셈이 됩니다.']],
+    why: '사진에 글만 얹은 그림은 쉽게 꾸밉니다. 다른 곳에도 있는지 옆으로 찾아 읽어요(가로 읽기).', lv: 1 },
+  { who: 'AI 챗봇', s: 'AI 챗봇이 책 「바다 밑 도서관」(2019)을 추천했습니다.',
+    ok: '도서관 목록(OPAC)에서 그 책이 정말 있는지 찾아본다',
+    no: [['AI가 말했으니 바로 독서 기록장에 적는다', 'AI는 없는 책을 지어낼 때가 있어요.'],
+         ['AI에게 "정말이야?"라고 한 번 더 묻는다', '같은 AI의 대답만으로는 확인이 되지 않아요.'],
+         ['제목이 그럴듯하니 믿는다', '그럴듯한 제목도 지어낸 것일 수 있어요.']],
+    why: 'AI는 없는 책을 지어낼 때가 있어요. 도서관 목록이나 서지 정보로 확인합니다.', lv: 2 }];
+const DIGITS = ['8', '1', '3', '7'];
+const ROOMS = ['KDC 서가 찾기', '청구기호 순서대로 꽂기', '책등 라벨 읽기', '30초 멈추기'];
+const HINTS = [
+  '책이 무엇에 관한 것인지 한 낱말로 말해 보세요. 그 낱말이 자연, 기술, 예술, 언어, 문학, 역사 가운데 어디에 가까운가요?',
+  '첫 줄 숫자부터 견줍니다. 소수점 아래는 한 자리씩 읽어요(911.05의 0은 911.5의 5보다 작아요). 숫자가 같으면 지은이 성을 가나다 순으로, 그다음 숫자, 제목 자음 순입니다.',
+  '라벨은 위에서부터 놓는 곳(별치기호), 주제(분류기호), 지은이와 제목(저자기호), 권, 복본 차례예요.',
+  '누가, 언제 쓴 말인지, 다른 믿을 만한 곳에서도 같은 말을 찾을 수 있는지 떠올려 보세요.'];
+
+/* ---------------- 상태 ---------------- */
+const S = { level: 'easy', room: -1, wrong: [0, 0, 0, 0], got: [], t0: 0, timer: null };
+const $ = (sel, el = document) => el.querySelector(sel);
+const app = $('#app');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function seeFb() { const f = $('#fb'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'nearest' }); }
+function say(text) { const l = $('#live'); l.textContent = ''; setTimeout(() => { l.textContent = text; }, 30); }
+function shuffle(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+function show(html, focusSel, quiet) {
+  app.innerHTML = html;
+  if (quiet) return; // 처음 열 때는 초점을 옮기지 않습니다(페이지에 넣었을 때 바깥 화면이 내려가지 않게).
+  const f = focusSel ? $(focusSel, app) : $('h2, h1', app);
+  if (f) { if (!f.hasAttribute('tabindex') && /^H\d$/.test(f.tagName)) f.setAttribute('tabindex', '-1'); f.focus(); }
+  window.scrollTo(0, 0);
+}
+function fmt(sec) { return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+function tick() { $('#clock').textContent = '걸린 시간 ' + fmt(Math.floor((Date.now() - S.t0) / 1000)); }
+function drawKeys() {
+  $('#keys').innerHTML = DIGITS.map((d, i) => `<span class="key${S.got[i] ? ' got' : ''}" title="방 ${i + 1}">${S.got[i] ? d : '?'}</span>`).join('');
+}
+function roomHead(i, sub) {
+  return `<p class="progress">방 ${i + 1} / 4</p><h2>방 ${i + 1}. ${ROOMS[i]}</h2><p class="note">${sub}</p>
+    <details class="note"><summary>힌트 보기</summary><p>${HINTS[i]}</p></details>`;
+}
+function clearRoom(i, next) {
+  S.got[i] = true; drawKeys();
+  show(`<div class="card"><h2>방 ${i + 1}의 자물쇠가 열렸어요!</h2>
+    <p>자물쇠 안에서 쪽지가 나왔습니다. 마지막 문 비밀번호 숫자 하나: <b style="font-size:1.4rem;color:var(--navy)">${DIGITS[i]}</b></p>
+    <p class="note">이 방에서 다시 생각해 본 횟수: ${S.wrong[i]}번</p>
+    <div class="row"><button class="primary" id="go">${i < 3 ? '다음 방으로' : '마지막 문으로'}</button></div></div>`);
+  say(`방 ${i + 1} 통과. 비밀번호 숫자 ${DIGITS[i]}.`);
+  $('#go').onclick = next;
+}
+
+/* ---------------- 시작 ---------------- */
+function start(first) {
+  S.room = -1; S.wrong = [0, 0, 0, 0]; S.got = []; clearInterval(S.timer); $('#top').hidden = true;
+  show(`<div class="story"><h1>도서관 방탈출: 문 닫기 10분 전</h1>
+    <p>도서관 문이 닫히기 10분 전, 책을 반납하러 온 나는 서가 사이에 갇히고 말았다.
+    책상 위에 사서 선생님이 남긴 쪽지가 있다. <b>"책이 제자리를 찾으면 문이 열린단다."</b></p></div>
+    <div class="card"><h2 tabindex="-1">난이도를 고르세요</h2>
+    <p class="note">방 네 개의 자물쇠를 풀면 마지막 문 비밀번호 네 자리를 얻습니다. 시간 제한은 없어요.</p>
+    <div class="level">
+      <button data-lv="easy" aria-label="쉬움: 책 6권, 청구기호 5권, 라벨 물음 5개, 상황 3개"><b>쉬움</b> 책 6권, 청구기호 5권, 라벨 물음 5개, 상황 3개</button>
+      <button data-lv="normal" aria-label="보통: 책 12권, 소수점이 든 청구기호 6권, 라벨 물음 6개, 상황 4개"><b>보통</b> 책 12권, 소수점이 든 청구기호 6권, 라벨 물음 6개, 상황 4개</button>
+    </div></div>
+    <p class="note">이 게임은 개인정보를 모으지 않고 아무것도 저장하지 않습니다. 책 제목과 청구기호는 연습용으로 지어낸 것입니다.</p>`, 'h2', first);
+  app.querySelectorAll('[data-lv]').forEach((b) => b.onclick = () => {
+    S.level = b.dataset.lv; S.t0 = Date.now(); $('#top').hidden = false; drawKeys(); tick();
+    S.timer = setInterval(tick, 1000); room1();
+  });
+}
+
+/* ---------------- 방 1: KDC 주류 ---------------- */
+function room1() {
+  const qs = ROOM1.filter((q) => S.level === 'normal' || q.lv === 1);
+  let n = 0;
+  const ask = () => {
+    const q = qs[n];
+    show(`${roomHead(0, '책 제목을 보고, 이 책이 꽂힐 서가(한국십진분류법 주류)를 고르세요.')}
+      <div class="card"><p class="progress">책 ${n + 1} / ${qs.length}</p>
+      <div class="book"><span class="cover" aria-hidden="true"></span><span id="bk">「${esc(q.t)}」</span></div>
+      <div class="choices" role="group" aria-labelledby="bk">${CLASSES.map(([c, nm]) => `<button data-c="${c}">${c} ${nm}</button>`).join('')}</div>
+      <div id="fb"></div></div>`);
+    app.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => {
+      const c = b.dataset.c;
+      if (c === q.a) {
+        b.classList.add('picked-ok');
+        app.querySelectorAll('[data-c]').forEach((x) => { x.disabled = true; });
+        $('#fb').innerHTML = `<div class="fb ok"><strong>✓ 맞아요! ${q.a} ${CLASSES[+q.a[0]][1]}</strong>${esc(q.why)}</div>
+          <div class="row"><button class="primary" id="nx">${n + 1 < qs.length ? '다음 책' : '자물쇠 열기'}</button></div>`;
+        say('맞아요. ' + q.why);
+        $('#nx').focus();
+        $('#nx').onclick = () => { n++; n < qs.length ? ask() : clearRoom(0, room2); };
+      } else {
+        S.wrong[0]++;
+        b.classList.add('picked-no'); b.disabled = true;
+        const msg = `${c} ${CLASSES[+c[0]][1]} 서가에는 주로 ${CLASS_HINT[c]}이 꽂혀요. 「${q.t}」는 무엇을 다루는 책일까요?`;
+        $('#fb').innerHTML = `<div class="fb no"><strong>✕ 다시 생각해 봐요</strong>${esc(msg)}</div>`;
+        say('다시 생각해 봐요. ' + msg); seeFb();
+      }
+    });
+  };
+  ask();
+}
+
+/* ---------------- 방 2: 청구기호 순서 ---------------- */
+function parseCall(s) {
+  const p = s.split(' ');
+  const [ip, dp = ''] = p[0].split('.');
+  const m = p[1].match(/^(.)(\d+)(.)$/);
+  const vol = p[2] ? +p[2].replace('v.', '') : 0;
+  return { raw: s, cls: p[0], ip: +ip, dp, sur: m[1], num: m[2], ti: m[3], vol };
+}
+// a가 b보다 앞이면 음수. 어떤 규칙으로 정해졌는지 함께 돌려줍니다.
+function cmpCall(A, B) {
+  const a = parseCall(A), b = parseCall(B);
+  if (a.ip !== b.ip) return { d: a.ip - b.ip, rule: `① 분류기호를 먼저 견줘요: ${a.ip} < ${b.ip}` };
+  for (let i = 0; i < Math.max(a.dp.length, b.dp.length); i++) {
+    const x = a.dp[i], y = b.dp[i];
+    if (x === y) continue;
+    if (x === undefined) return { d: -1, rule: `① 분류기호: 소수점 아래가 없는 ${a.cls} 쪽이 앞이에요(${a.cls} → ${b.cls}).` };
+    if (y === undefined) return { d: 1, rule: `① 분류기호: 소수점 아래가 없는 ${b.cls} 쪽이 앞이에요(${b.cls} → ${a.cls}).` };
+    return { d: +x - +y, rule: `① 분류기호: 소수점 아래는 한 자리씩 견줘요. ${i + 1}째 자리가 ${x} < ${y}예요. 911.05는 '구백십일 점 오'가 아니라 '구백십일 점 영 오'로 읽어요.` };
+  }
+  if (a.sur !== b.sur) return { d: a.sur.localeCompare(b.sur, 'ko'), rule: `② 분류기호가 같으면 지은이 성을 가나다 순으로 견줘요(${a.sur} → ${b.sur}).` };
+  if (a.num !== b.num) return { d: +a.num - +b.num, rule: `③ 지은이 성이 같으면 저자기호 숫자를 견줘요(${a.num} → ${b.num}).` };
+  if (a.ti !== b.ti) return { d: a.ti.localeCompare(b.ti, 'ko'), rule: `④ 숫자까지 같으면 끝의 제목 첫 자음을 견줘요(${a.ti} → ${b.ti}).` };
+  return { d: a.vol - b.vol, rule: '⑤ 그다음은 권차(v.1, v.2) 차례예요.' };
+}
+function room2() {
+  const right = ROOM2[S.level];
+  let cur = shuffle(right);
+  while (cur.every((x, i) => x === right[i])) cur = shuffle(right);
+  let checked = false;
+  const draw = (focusId) => {
+    show(`${roomHead(1, '서가 왼쪽부터 오른쪽으로 꽂을 순서대로, 맨 위가 첫째가 되게 [위로], [아래로]로 옮긴 뒤 [확인]을 누르세요.')}
+      <div class="card"><ol class="shelf" aria-label="서가">${cur.map((c, i) => {
+        const st = checked ? (c === right[i] ? 'good' : 'bad') : '';
+        return `<li class="${st}"><span class="pos">${i + 1}</span><span class="callno">${c.split(' ').map((x) => `<span>${esc(x)}</span>`).join(' ')}</span>
+          <span class="mark" aria-hidden="true">${st === 'good' ? '✓' : st === 'bad' ? '✕' : ''}</span>
+          <button class="mv" id="u${i}" data-i="${i}" data-d="-1" aria-label="${esc(c)} 위로" ${i === 0 ? 'disabled' : ''}>▲</button>
+          <button class="mv" id="d${i}" data-i="${i}" data-d="1" aria-label="${esc(c)} 아래로" ${i === cur.length - 1 ? 'disabled' : ''}>▼</button></li>`;
+      }).join('')}</ol>
+      <div class="row"><button class="primary" id="ck">확인</button></div><div id="fb"></div></div>`, focusId ? '#' + focusId : null);
+    app.querySelectorAll('.mv').forEach((b) => b.onclick = () => {
+      const i = +b.dataset.i, d = +b.dataset.d, j = i + d;
+      [cur[i], cur[j]] = [cur[j], cur[i]];
+      checked = false;
+      const keep = (d < 0 ? (j === 0 ? 'd' : 'u') : (j === cur.length - 1 ? 'u' : 'd')) + j;
+      draw(keep);
+      say(`${cur[j]}, ${j + 1}번째`);
+    });
+    $('#ck').onclick = () => {
+      checked = true;
+      if (cur.every((x, i) => x === right[i])) { clearRoom(1, room3); return; }
+      S.wrong[1]++;
+      const i = cur.findIndex((x, k) => x !== right[k]);
+      const should = right[i], there = cur[i];
+      const r = cmpCall(should, there);
+      const bad = cur.filter((x, k) => x !== right[k]).length;
+      draw('ck');
+      const msg = `위에서 ${i + 1}번째 자리에는 [${should}] 책이 와야 해요. [${should}] 책이 [${there}] 책보다 앞인 까닭: ${r.rule} (자리가 틀린 책 ${bad}권)`;
+      $('#fb').innerHTML = `<div class="fb no"><strong>✕ 아직 순서가 달라요</strong>${esc(msg)}</div>`;
+      say(msg); seeFb();
+    };
+  };
+  draw();
+}
+
+/* ---------------- 방 3, 4: 고르기 문제 ---------------- */
+function quiz(idx, sub, qs, render, onDone) {
+  let n = 0;
+  const ask = () => {
+    const q = qs[n];
+    const opts = shuffle([{ t: q.ok, ok: true }].concat(q.no.map((x) => (Array.isArray(x) ? { t: x[0], f: x[1] } : { t: x }))));
+    show(`${roomHead(idx, sub)}<div class="card"><p class="progress">물음 ${n + 1} / ${qs.length}</p>${render(q)}
+      <div class="choices one" role="group" aria-labelledby="qq">${opts.map((o, k) => `<button data-k="${k}">${esc(o.t)}</button>`).join('')}</div>
+      <div id="fb"></div></div>`);
+    app.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => {
+      const o = opts[+b.dataset.k];
+      if (o.ok) {
+        b.classList.add('picked-ok');
+        app.querySelectorAll('[data-k]').forEach((x) => { x.disabled = true; });
+        $('#fb').innerHTML = `<div class="fb ok"><strong>✓ 맞아요!</strong>${esc(q.why)}</div>
+          <div class="row"><button class="primary" id="nx">${n + 1 < qs.length ? '다음 물음' : '자물쇠 열기'}</button></div>`;
+        say('맞아요. ' + q.why); $('#nx').focus();
+        $('#nx').onclick = () => { n++; n < qs.length ? ask() : clearRoom(idx, onDone); };
+      } else {
+        S.wrong[idx]++;
+        b.classList.add('picked-no'); b.disabled = true;
+        const msg = (o.f ? o.f + ' ' : '') + q.why;
+        $('#fb').innerHTML = `<div class="fb no"><strong>✕ 다시 생각해 봐요</strong>${esc(msg)}</div>`;
+        say('다시 생각해 봐요. ' + msg); seeFb();
+      }
+    });
+  };
+  ask();
+}
+function room3() {
+  const qs = ROOM3.filter((q) => S.level === 'normal' || q.lv === 1);
+  quiz(2, '서가에서 꺼낸 책의 등에 붙은 라벨입니다. 줄마다 무슨 뜻인지 골라 보세요.', qs, (q) =>
+    `<div class="spine-wrap"><div class="spine" aria-hidden="true"><div class="label">${LABEL.map((x, i) => `<span class="${i === q.at ? 'now' : ''}">${esc(x)}</span>`).join('')}</div></div>
+     <div><p class="sr">라벨 내용: ${LABEL.join(', ')}</p><p id="qq" style="font-weight:700;font-size:1.1rem">${esc(q.q)}</p></div></div>`, room4);
+}
+function room4() {
+  const qs = ROOM4.filter((q) => S.level === 'normal' || q.lv === 1);
+  quiz(3, '문 옆 게시판에 이런 소식이 붙어 있어요. 바로 믿거나 퍼뜨리기 전에 30초만 멈추고, 가장 알맞은 행동을 고르세요.', qs, (q) =>
+    `<div class="situ"><p class="who">${esc(q.who)}</p><p id="qq" style="margin:.2em 0 0;font-weight:700">${esc(q.s)}</p></div>`, door);
+}
+
+/* ---------------- 마지막 문 ---------------- */
+function door() {
+  show(`<p class="progress">마지막 문</p><h2>비밀번호 네 자리를 넣으세요</h2>
+    <div class="card"><p>방에서 얻은 숫자: ${DIGITS.map((d, i) => `방 ${i + 1} → <b>${d}</b>`).join(', ')}</p>
+    <form id="df"><label for="code">비밀번호(숫자 네 자리)</label><br>
+    <input id="code" class="code-in" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]*">
+    <div class="row"><button class="primary">문 열기</button></div></form><div id="fb"></div></div>`, '#code');
+  $('#df').onsubmit = (e) => {
+    e.preventDefault();
+    const v = $('#code').value.trim();
+    if (v === DIGITS.join('')) { finish(); return; }
+    const msg = '문이 열리지 않아요. 얻은 숫자를 방 1부터 차례대로 넣어 보세요.';
+    $('#fb').innerHTML = `<div class="fb no"><strong>✕ 다시 해 봐요</strong>${msg}</div>`;
+    say(msg);
+  };
+}
+function finish() {
+  clearInterval(S.timer);
+  const sec = Math.floor((Date.now() - S.t0) / 1000);
+  show(`<div class="story"><h1 tabindex="-1">탈출 성공!</h1><p>문이 열리고, 사서 선생님이 웃으며 말했어요.
+    "이제 어느 책이든 제자리에서 찾을 수 있겠구나."</p></div>
+    <div class="card"><h2>내 기록</h2><p>난이도: ${S.level === 'easy' ? '쉬움' : '보통'}, 걸린 시간: ${fmt(sec)}</p>
+    <table class="sum"><thead><tr><th>방</th><th>배운 것</th><th>다시 생각한 횟수</th></tr></thead><tbody>
+    ${ROOMS.map((r, i) => `<tr><td>${i + 1}</td><td>${r}</td><td>${S.wrong[i]}</td></tr>`).join('')}</tbody></table>
+    <div class="row"><button class="primary" id="again">처음부터 다시 하기</button></div></div>
+    <p class="note">이 게임은 개인정보를 모으지 않고 기록을 저장하지 않습니다. 화면을 닫으면 기록이 사라져요.
+    책 제목과 청구기호는 연습용으로 지어낸 것입니다. 한국십진분류법(KDC)의 주류 이름을 썼습니다.</p>`, 'h1');
+  say(`탈출 성공. 걸린 시간 ${fmt(sec)}.`);
+  $('#again').onclick = () => start(false);
+}
+start(true);
+</script>
+</body>
+</html>
