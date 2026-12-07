@@ -178,10 +178,26 @@
       scan(n);
     }))).observe(main, { childList: true, subtree: true });
     await runScripts(body.scripts || []);
+    addLogout();
     if (location.hash) {
       const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
       if (t) t.scrollIntoView();
     }
+  }
+
+  // 화면 오른쪽 아래 로그아웃 단추: 이 브라우저가 기억한 접근코드를 지우고 다시 잠급니다.
+  // 자료실의 잠긴 자료는 모두 같은 코드를 쓰므로, 한 곳에서 로그아웃하면 모두 잠깁니다.
+  function addLogout() {
+    if (document.getElementById('res-fab')) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'res-fab'; b.className = 'logout-fab';
+    b.textContent = '🔒 로그아웃';
+    b.title = '자료실 잠긴 자료를 모두 잠그고, 이 브라우저가 기억한 접근코드를 지웁니다';
+    b.addEventListener('click', () => {
+      store.del();
+      location.reload();
+    });
+    document.body.appendChild(b);
   }
 
   form.addEventListener('submit', async (e) => {

@@ -97,7 +97,8 @@
             <p class="eyebrow">BK21</p>
             <h1 style="font-family:var(--font-serif); margin-bottom:.4rem">BK21 사업 자료실</h1>
           </div>
-          <button class="btn btn--ghost btn--sm" type="button" id="bk-out">잠그기</button>
+          <div style="text-align:right"><button class="btn btn--sm" type="button" id="bk-out">🔒 로그아웃</button>
+            <p class="small muted" style="margin:.3rem 0 0">이 탭을 닫아도 저절로 잠깁니다.</p></div>
         </div>
         <p style="max-width:62ch; font-size:1.02rem; color:var(--ink-soft); margin:0">
           5단계 BK21 신청을 준비하며 교육부, 한국연구재단의 공식 자료와 여러 사업단이 공개한 사업계획서, 자체평가 보고서, 규정을 모았습니다.
@@ -325,6 +326,7 @@
       render(d);
       $('#bk-lock').classList.add('bk-hidden');
       $('#bk-body').classList.remove('bk-hidden');
+      fab(true);
     } catch (e) {
       ss.del();
       if (!quiet) msg.textContent = e.message;
@@ -336,12 +338,28 @@
     const code = $('#bk-code').value.trim();
     if (code) enter(code, false);
   });
-  $('#bk-out').addEventListener('click', () => {
+  // 화면 오른쪽 아래에 늘 보이는 로그아웃 단추
+  function fab(show) {
+    let b = document.getElementById('bk-fab');
+    if (!show) { if (b) b.remove(); return; }
+    if (b) return;
+    b = document.createElement('button');
+    b.type = 'button'; b.id = 'bk-fab'; b.className = 'logout-fab';
+    b.textContent = '🔒 로그아웃';
+    b.title = 'BK21 자료실을 잠그고 입장 코드를 이 탭에서 지웁니다';
+    b.addEventListener('click', logout);
+    document.body.appendChild(b);
+  }
+  function logout() {
     ss.del(); D = null;
+    fab(false);
+    window.scrollTo(0, 0);
     $('#bk-body').classList.add('bk-hidden');
     $('#bk-lock').classList.remove('bk-hidden');
     $('#bk-code').value = ''; $('#bk-code').focus();
-  });
+    $('#bk-msg').textContent = '로그아웃했습니다. 다시 보려면 입장 코드를 넣으세요.';
+  }
+  $('#bk-out').addEventListener('click', logout);
 
   const saved = ss.get();
   if (saved) enter(saved, true);
