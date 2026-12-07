@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>연애의 조건 : 책 읽는 남자 포스터 | K-Book Pop</title>
+<!-- 글꼴: Pretendard, Jua, Nanum Pen Script, Gowun Batang, Anton (모두 SIL Open Font License, 무료) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5.3.0/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script@5.3.0/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5.3.0/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5.3.0/index.css">
+<style>
+  :root{
+    --pink:#ffd3de;
+    --pink-2:#ffb8c9;
+    --berry:#d6336c;
+    --ink:#2b2233;
+    --card:#f7ecd2;
+    --card-line:#c9b58f;
+    --card-red:#c0392b;
+    --pocket:#e9d3a8;
+    --stamp:#7b4fd6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;background:var(--pink)}
+  body{font-family:'Pretendard',sans-serif;color:var(--ink);overflow:hidden}
+
+  .poster{position:relative;width:1080px;height:1350px;overflow:hidden;
+    background:
+      radial-gradient(700px 500px at 85% 8%, rgba(255,255,255,.75), transparent 70%),
+      radial-gradient(600px 500px at 0% 100%, rgba(214,51,108,.22), transparent 70%),
+      linear-gradient(180deg, #ffe3ea 0%, var(--pink) 60%, var(--pink-2) 100%);}
+  /* 책등 무늬 띠: 서가 느낌 */
+  .shelf{position:absolute;left:0;right:0;bottom:0;height:120px;display:flex;align-items:flex-end;gap:6px;padding:0 20px;opacity:.16}
+  .shelf i{display:block;border-radius:4px 4px 0 0;background:var(--berry)}
+
+  .top{position:absolute;top:44px;left:56px;right:56px;display:flex;justify-content:space-between;align-items:center;z-index:5}
+  .logo{display:flex;align-items:center;gap:12px;font-family:'Anton',sans-serif;font-size:34px;letter-spacing:.5px;color:var(--ink)}
+  .logo .mark{width:52px;height:52px;border-radius:14px;background:var(--ink);display:grid;place-items:center}
+  .logo b{color:var(--berry);font-weight:400}
+  .badge{font-weight:800;font-size:20px;letter-spacing:2px;padding:10px 18px;border:2px solid var(--ink);border-radius:999px}
+
+  .kicker{position:absolute;top:122px;left:0;right:0;text-align:center;font-weight:800;font-size:28px;letter-spacing:2px;color:var(--berry)}
+  .kicker::before,.kicker::after{content:"♥";margin:0 14px;font-size:22px;vertical-align:2px}
+  .title{position:absolute;top:158px;left:0;right:0;text-align:center;font-family:'Jua',sans-serif;font-weight:400;
+    font-size:136px;line-height:1;letter-spacing:-2px;color:var(--ink);
+    text-shadow:6px 6px 0 #fff}
+  .subtitle{position:absolute;top:298px;left:0;right:0;text-align:center;font-family:'Nanum Pen Script',cursive;
+    font-size:80px;line-height:1;color:var(--berry);transform:rotate(-3deg)}
+  .subtitle span{background:linear-gradient(transparent 62%, rgba(255,255,255,.85) 62%);padding:0 14px}
+
+  /* 대출 카드 주머니와 카드 */
+  .pocket{position:absolute;left:165px;top:1030px;width:750px;height:96px;z-index:3;
+    background:var(--pocket);border-radius:4px 4px 10px 10px;box-shadow:0 18px 36px rgba(80,30,50,.28);
+    display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px}
+  .pocket::before{content:"";position:absolute;left:0;right:0;top:0;height:26px;
+    background:linear-gradient(180deg, rgba(0,0,0,.12), transparent)}
+  .pocket p{font-family:'Gowun Batang',serif;font-weight:700;font-size:24px;color:#6b5634;letter-spacing:6px}
+
+  .card{position:absolute;left:180px;top:400px;width:720px;height:660px;z-index:2;transform:rotate(-3.5deg);
+    background:var(--card);border-radius:4px;box-shadow:0 20px 40px rgba(80,30,50,.3);padding:24px 34px 0;
+    background-image:repeating-linear-gradient(180deg, transparent 0 51px, var(--card-line) 51px 53px);
+    background-position:0 178px;background-repeat:no-repeat;background-size:100% 371px}
+  .card .head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:4px solid var(--card-red);padding-bottom:10px}
+  .card .head h2{font-family:'Gowun Batang',serif;font-weight:700;font-size:38px;letter-spacing:8px}
+  .card .head span{font-family:'Gowun Batang',serif;font-weight:700;font-size:20px;color:#6b5634}
+  .card .meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;font-family:'Gowun Batang',serif;font-weight:700;font-size:21px;padding:12px 0 10px;border-bottom:2px solid var(--card-red)}
+  .card .meta b{color:#6b5634;margin-right:8px}
+  .cols{display:grid;grid-template-columns:150px 1fr 70px;font-weight:800;font-size:18px;color:#6b5634;padding:8px 0 0;letter-spacing:1px}
+  .rows{list-style:none}
+  .rows li{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;height:53px}
+  .rows .date{font-family:'Anton',sans-serif;font-size:22px;color:var(--stamp);opacity:.85;letter-spacing:1px}
+  .rows .cond{font-family:'Nanum Pen Script',cursive;font-size:44px;line-height:1;color:#1f3a8a}
+  .rows .chk{font-size:38px;color:var(--card-red);text-align:center;font-weight:900}
+  .rows .no .cond{text-decoration:line-through;text-decoration-thickness:3px;color:#8a7a5a}
+  .rows .no .chk{font-family:'Nanum Pen Script';font-size:34px;color:#8a7a5a}
+
+  .heart{position:absolute;right:28px;top:905px;z-index:4;width:190px;transform:rotate(14deg);opacity:.92}
+  .heart text{font-family:'Jua';fill:var(--card-red)}
+
+  .shh{position:absolute;left:56px;top:392px;z-index:4;width:130px;height:130px;border-radius:50%;background:var(--ink);color:#fff;
+    display:grid;place-items:center;text-align:center;transform:rotate(-12deg);font-family:'Jua';font-size:34px;line-height:1.05;
+    box-shadow:0 10px 20px rgba(0,0,0,.2)}
+  .shh small{display:block;font-family:'Pretendard';font-weight:700;font-size:15px;opacity:.8;margin-top:4px}
+
+  .hook{position:absolute;left:0;right:0;top:1146px;text-align:center;z-index:5;font-family:'Jua';font-size:44px;line-height:1.25;color:var(--ink)}
+  .hook em{font-style:normal;color:var(--berry)}
+  .hook .qm{font-family:'Pretendard';font-weight:800;color:var(--berry)}
+  .foot{position:absolute;left:0;right:0;bottom:44px;text-align:center;z-index:5;font-weight:800;font-size:22px;letter-spacing:.5px}
+  .credit{position:absolute;left:0;right:0;bottom:16px;text-align:center;z-index:5;font-size:14.5px;color:rgba(43,34,51,.65)}
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <div class="shelf" aria-hidden="true" id="shelf"></div>
+
+  <header class="top">
+    <div class="logo">
+      <span class="mark" aria-hidden="true">
+        <svg width="34" height="28" viewBox="0 0 34 28"><path d="M17 5 C12 1,5 1,1 3 V26 C5 24,12 24,17 27 C22 24,29 24,33 26 V3 C29 1,22 1,17 5Z" fill="#ffd3de"/><path d="M17 5 V27" stroke="#d6336c" stroke-width="2.4"/></svg>
+      </span>
+      <span>K-<b>BOOK</b> POP</span>
+    </div>
+    <div class="badge">NEW SHORTS</div>
+  </header>
+
+  <p class="kicker">도서관 버전</p>
+  <h1 class="title">연애의 조건</h1>
+  <p class="subtitle"><span>책 읽는 남자</span></p>
+
+  <div class="shh" aria-hidden="true"><div>쉿—<small>여긴 도서관</small></div></div>
+
+  <section class="card" aria-label="도서 대출 카드">
+    <div class="head"><h2>도서 대출 카드</h2><span>K-Book Pop 도서관</span></div>
+    <div class="meta">
+      <div><b>서명</b>책 읽는 남자</div>
+      <div><b>청구기호</b>811 사랑</div>
+      <div><b>저자</b>그대</div>
+      <div><b>대출 기간</b>평생</div>
+    </div>
+    <div class="cols"><span>반납 예정일</span><span>조건</span><span>확인</span></div>
+    <ul class="rows">
+      <li><span class="date">26.12.06</span><span class="cond">책 조금 많고</span><span class="chk">✔</span></li>
+      <li><span class="date">26.12.10</span><span class="cond">윤동주 닮고</span><span class="chk">✔</span></li>
+      <li><span class="date">26.12.13</span><span class="cond">책 잘 읽고</span><span class="chk">✔</span></li>
+      <li><span class="date">26.12.20</span><span class="cond">주말엔 도서관 데려가고</span><span class="chk">✔</span></li>
+      <li><span class="date">26.12.24</span><span class="cond">자기 전 한 쪽 읽어 주고</span><span class="chk">✔</span></li>
+      <li><span class="date">26.12.31</span><span class="cond">윤동주처럼 시 써 주기</span><span class="chk">✔</span></li>
+      <li class="no"><span class="date">—</span><span class="cond">키, 차, 돈</span><span class="chk">상관<br>없음</span></li>
+    </ul>
+  </section>
+
+  <div class="pocket"><p>도서관은 공짜잖아요</p></div>
+
+  <svg class="heart" viewBox="0 0 200 180" aria-hidden="true">
+    <path d="M100 168 C40 128,6 92,6 54 C6 24,30 6,56 6 C76 6,92 18,100 34 C108 18,124 6,144 6 C170 6,194 24,194 54 C194 92,160 128,100 168Z"
+      fill="none" stroke="#c0392b" stroke-width="8"/>
+    <path d="M100 152 C48 116,20 86,20 56 C20 33,38 20,57 20 C76 20,92 32,100 50 C108 32,124 20,143 20 C162 20,180 33,180 56 C180 86,152 116,100 152Z"
+      fill="none" stroke="#c0392b" stroke-width="3"/>
+    <text x="100" y="78" text-anchor="middle" font-size="40">평생</text>
+    <text x="100" y="122" text-anchor="middle" font-size="40">대출</text>
+  </svg>
+
+  <p class="hook"><span class="qm">“</span>책 조금 많고, 윤동주 닮고,<br>책 잘 읽는 것 말고는 <em>바라는 것 없어요</em><span class="qm">”</span></p>
+  <p class="foot">K-Book Pop 유튜브 쇼츠 · #연애의조건_책읽는남자</p>
+  <p class="credit">베스티 '연애의 조건'(2013)에서 영감을 받은 오마주 창작곡입니다. 원곡의 음원과 멜로디는 쓰지 않았습니다. 시 인용: 윤동주 「서시」</p>
+</div>
+<script>
+  // 아래쪽 서가 무늬: 높이와 폭이 다른 책등
+  const shelf = document.getElementById('shelf');
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let x = 0; x < 1040;) {
+    const w = 18 + Math.round(rnd() * 26), h = 60 + Math.round(rnd() * 56);
+    const b = document.createElement('i');
+    b.style.width = w + 'px'; b.style.height = h + 'px';
+    if (rnd() < .3) b.style.background = '#2b2233';
+    shelf.appendChild(b); x += w + 6;
+  }
+</script>
+</body>
+</html>

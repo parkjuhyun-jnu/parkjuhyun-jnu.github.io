@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>연애의 조건 : 책 읽는 남자 쇼츠 | K-Book Pop</title>
+<!-- 1080x1920 세로 쇼츠 틀. 배경은 실사 AI 장면(가상 인물), 위에 대출 카드 가사를 얹는다.
+     ?t=12.3 그 시각에 멈춘 그림, ?frames=1 영상 뽑기용(render(t)를 밖에서 부름), ?bg=<배경 프레임 폴더 주소> -->
+<!-- 글꼴: Pretendard, Jua, Nanum Pen Script, Gowun Batang, Anton (모두 SIL Open Font License, 무료) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jua@5.3.0/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nanum-pen-script@5.3.0/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5.3.0/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/anton@5.3.0/index.css">
+<style>
+  :root{--pink:#ffd3de;--berry:#d6336c;--ink:#2b2233;--card:#f7ecd2;--card-line:#c9b58f;--card-red:#c0392b;
+        --pen:#1f3a8a;--stamp:#7b4fd6;--brown:#6b5634}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
+  body{font-family:'Pretendard',sans-serif;color:var(--ink)}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#1a1420}
+
+  /* 배경: AI 장면 프레임 또는 자리표시 */
+  #bgwrap{position:absolute;inset:0;transform-origin:50% 45%}
+  #bg{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover;display:none}
+  #ph{position:absolute;inset:0;display:grid;place-items:center}
+  #ph .box{width:860px;padding:44px 40px;border:4px dashed rgba(255,255,255,.55);border-radius:28px;text-align:center;color:#fff}
+  #ph .box b{display:block;font-family:'Anton';font-size:120px;line-height:1;opacity:.9}
+  #ph .box span{display:block;font-family:'Jua';font-size:56px;margin-top:10px}
+  #ph .box small{display:block;font-size:28px;opacity:.8;margin-top:14px;line-height:1.4}
+  .grade{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(120% 80% at 50% 40%, transparent 55%, rgba(40,10,30,.45) 100%),
+               linear-gradient(180deg, rgba(0,0,0,.28) 0%, transparent 16%, transparent 52%, rgba(40,10,30,.35) 100%)}
+  #dim{position:absolute;inset:0;background:rgba(30,10,25,.5);opacity:0}
+  #flash{position:absolute;inset:0;background:#fff;opacity:0}
+
+  /* 위쪽 머리띠 */
+  #head{position:absolute;top:170px;left:56px;right:56px;display:flex;align-items:center;gap:14px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:'Anton';font-size:32px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+  .logo .mark{width:48px;height:48px;border-radius:13px;background:var(--ink);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+  .logo b{color:var(--pink);font-weight:400}
+  .chip{margin-left:auto;font-family:'Jua';font-size:34px;color:var(--ink);background:var(--pink);padding:8px 22px;border-radius:999px;
+    box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .chip i{font-style:normal;color:var(--berry)}
+  #ai{position:absolute;top:236px;right:56px;font-size:24px;font-weight:600;color:rgba(255,255,255,.85);text-shadow:0 1px 6px rgba(0,0,0,.6)}
+
+  /* 처음 큰 제목 */
+  #title{position:absolute;top:330px;left:0;right:0;text-align:center}
+  #title h1{font-family:'Jua';font-weight:400;font-size:150px;line-height:1;color:#fff;letter-spacing:-2px;
+    text-shadow:6px 6px 0 var(--berry),0 10px 30px rgba(0,0,0,.35)}
+  #title p{font-family:'Nanum Pen Script';font-size:96px;line-height:1;color:var(--pink);margin-top:16px;transform:rotate(-3deg);
+    text-shadow:0 4px 14px rgba(0,0,0,.5)}
+
+  /* 통화 중 */
+  #call{position:absolute;top:318px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;
+    background:rgba(20,22,40,.82);color:#fff;border-radius:999px;padding:14px 30px 14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0}
+  #call .ph{width:60px;height:60px;border-radius:50%;background:#34c759;display:grid;place-items:center}
+  #call b{font-size:34px;font-weight:800}
+  #call span{font-family:'Anton';font-size:34px;letter-spacing:1px;color:#ffd166}
+
+  /* 가사: 대출 카드 띠 */
+  #strip{position:absolute;left:70px;width:900px;top:1110px;height:262px;border-radius:6px;background:var(--card);
+    box-shadow:0 18px 40px rgba(0,0,0,.38);padding:16px 30px 0;
+    background-image:repeating-linear-gradient(180deg, transparent 0 96px, var(--card-line) 96px 99px);
+    background-position:0 82px;background-repeat:no-repeat;background-size:100% 200px}
+  #strip::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:var(--card-red);border-radius:6px 6px 0 0}
+  #strip .top{display:flex;justify-content:space-between;align-items:center;height:54px}
+  #strip .lab{font-family:'Jua';font-size:34px;color:var(--stamp);border:4px solid var(--stamp);border-radius:10px;padding:0 14px;
+    transform:rotate(-4deg);opacity:.9;line-height:44px}
+  #strip .card-t{font-family:'Gowun Batang';font-weight:700;font-size:24px;color:var(--brown);letter-spacing:3px}
+  #strip .line{position:absolute;left:30px;right:130px;top:92px;height:150px;display:flex;align-items:center;white-space:nowrap}
+  #strip .txt{font-family:'Nanum Pen Script';font-size:132px;line-height:1;color:var(--pen)}
+  #strip.big .txt{color:var(--berry)}
+  #strip.night{background-color:#efe2c6}
+  .wd{position:relative;display:inline-block;margin-right:.22em}
+  .wd .g{color:rgba(31,58,138,.16)}
+  #strip.big .wd .g{color:rgba(214,51,108,.18)}
+  .wd .i{position:absolute;left:0;top:0;clip-path:inset(0 100% 0 0)}
+  #strip .chk{position:absolute;right:34px;top:96px;width:90px;height:120px;font-size:110px;line-height:120px;text-align:center;
+    color:var(--card-red);font-weight:900;font-family:'Pretendard';opacity:0}
+
+  /* 간주: 대출 카드 전체와 '평생 대출' 도장 */
+  #card{position:absolute;left:110px;top:560px;width:860px;padding:26px 40px 30px;background:var(--card);border-radius:6px;
+    box-shadow:0 24px 50px rgba(0,0,0,.45);opacity:0}
+  #card::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--card-red);border-radius:6px 6px 0 0}
+  #card h2{font-family:'Gowun Batang';font-weight:700;font-size:46px;letter-spacing:10px;padding:10px 0 12px;border-bottom:4px solid var(--card-red);
+    display:flex;justify-content:space-between;align-items:baseline}
+  #card h2 small{font-size:24px;letter-spacing:2px;color:var(--brown)}
+  #card ul{list-style:none;margin-top:8px}
+  #card li{display:grid;grid-template-columns:1fr 90px;align-items:center;height:92px;border-bottom:3px solid var(--card-line);opacity:0}
+  #card li .c{font-family:'Nanum Pen Script';font-size:70px;line-height:1;color:var(--pen)}
+  #card li .k{font-size:64px;color:var(--card-red);font-weight:900;text-align:center}
+  #card li.no .c{text-decoration:line-through;text-decoration-thickness:4px;color:#8a7a5a}
+  #card li.no .k{font-family:'Nanum Pen Script';font-size:46px;color:#8a7a5a;font-weight:400}
+  #stampL{position:absolute;right:-40px;bottom:-190px;width:320px;opacity:0;transform:rotate(14deg)}
+  #stampL text{font-family:'Jua';fill:var(--card-red)}
+
+  /* 원곡판: 「서시」 낭독 자막 */
+  #poem{position:absolute;left:60px;right:60px;top:1060px;text-align:center;opacity:0;color:#fff;
+    text-shadow:0 3px 14px rgba(0,0,20,.8),0 0 2px rgba(0,0,0,.6)}
+  #poem p{font-family:'Gowun Batang';font-weight:700;font-size:62px;line-height:1.5;letter-spacing:2px}
+  #poem small{display:block;margin-top:22px;font-family:'Gowun Batang';font-weight:700;font-size:34px;color:#ffe9a8;letter-spacing:3px}
+
+  /* 하트 */
+  #hearts{position:absolute;inset:0;pointer-events:none}
+  #hearts svg{position:absolute;width:64px;height:64px;opacity:0}
+
+  /* 끝 */
+  #end{position:absolute;left:0;right:0;top:0;bottom:0;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(90% 60% at 50% 45%, rgba(255,211,222,.94), rgba(255,184,201,.96))}
+  #end .big{font-family:'Jua';font-size:118px;line-height:1.08;text-align:center;color:var(--ink);text-shadow:6px 6px 0 #fff}
+  #end .big em{font-style:normal;color:var(--berry)}
+  #end .pen{font-family:'Nanum Pen Script';font-size:84px;color:var(--berry);margin-top:30px;transform:rotate(-3deg)}
+  #end .logo2{display:flex;align-items:center;gap:16px;margin-top:80px;font-family:'Anton';font-size:64px;color:var(--ink)}
+  #end .logo2 .mark{width:88px;height:88px;border-radius:24px;background:var(--ink);display:grid;place-items:center}
+  #end .logo2 b{color:var(--berry);font-weight:400}
+  #end .sub{font-size:34px;font-weight:700;color:var(--brown);margin-top:22px;letter-spacing:1px}
+  #end .note{position:absolute;bottom:90px;font-size:24px;color:rgba(43,34,51,.7);text-align:center;line-height:1.5}
+
+  #play{position:absolute;inset:0;display:none;place-items:center;background:rgba(0,0,0,.35);cursor:pointer;z-index:9}
+  #play div{font-family:'Jua';font-size:72px;color:#fff;background:var(--berry);padding:30px 60px;border-radius:999px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bgwrap"><div id="ph"><div class="box"><b id="phn">01</b><span id="phs">쉿</span><small id="phm">실사 AI 장면 자리</small></div></div><img id="bg" alt=""></div>
+  <div class="grade"></div>
+  <div id="dim"></div>
+  <div id="flash"></div>
+
+  <div id="head">
+    <div class="logo"><div class="mark"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M3 7c4-2 8-2 12 1v17c-4-3-8-3-12-1z" fill="#ffd3de"/><path d="M27 7c-4-2-8-2-12 1v17c4-3 8-3 12-1z" fill="#d6336c"/></svg></div>K-BOOK <b>POP</b></div>
+    <div class="chip">연애의 조건 <i>: 책 읽는 남자</i></div>
+  </div>
+  <div id="ai">AI로 만든 가상 인물 · AI 생성 음원</div>
+
+  <div id="title"><h1>연애의 조건</h1><p>책 읽는 남자</p></div>
+
+  <div id="call"><div class="ph"><svg width="34" height="34" viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></div><b>그대 · 통화 중</b><span id="callt">00:00</span></div>
+
+  <div id="strip"><div class="top"><div class="lab" id="lab">쉿!</div><div class="card-t">도서 대출 카드 · 연애의 조건</div></div>
+    <div class="line"><div class="txt" id="txt"></div></div><div class="chk" id="chk">✓</div></div>
+
+  <div id="card"><h2>도서 대출 카드 <small>대출 기간 : 평생</small></h2>
+    <ul>
+      <li><span class="c">책 조금 많고</span><span class="k">✓</span></li>
+      <li><span class="c">윤동주 닮고</span><span class="k">✓</span></li>
+      <li><span class="c">책 잘 읽고</span><span class="k">✓</span></li>
+      <li><span class="c">자기 전 한 쪽 읽어 주고</span><span class="k">✓</span></li>
+      <li class="no"><span class="c">키 · 차 · 돈</span><span class="k">상관없음</span></li>
+    </ul>
+    <svg id="stampL" viewBox="0 0 200 190"><path d="M100 176C40 132 8 100 8 62 8 32 32 10 60 10c18 0 32 9 40 24 8-15 22-24 40-24 28 0 52 22 52 52 0 38-32 70-92 114z"
+      fill="rgba(192,57,43,.1)" stroke="#c0392b" stroke-width="9"/><text x="100" y="86" text-anchor="middle" font-size="40">평생</text><text x="100" y="132" text-anchor="middle" font-size="40">대출</text></svg>
+  </div>
+
+  <div id="poem"><p id="p1">죽는 날까지 하늘을 우러러</p><p id="p2">한 점 부끄럼이 없기를</p><small id="pby">— 윤동주, 「서시」</small></div>
+
+  <div id="hearts"></div>
+
+  <div id="end">
+    <div class="big">책 읽는 남자,<br><em>그거면 돼요</em></div>
+    <div class="pen">도서관은 공짜잖아요</div>
+    <div class="logo2"><div class="mark"><svg width="56" height="56" viewBox="0 0 30 30"><path d="M3 7c4-2 8-2 12 1v17c-4-3-8-3-12-1z" fill="#ffd3de"/><path d="M27 7c-4-2-8-2-12 1v17c4-3 8-3 12-1z" fill="#d6336c"/></svg></div>K-BOOK <b>POP</b></div>
+    <div class="sub">노래로 책 펴기 · 오늘 밤 한 쪽만</div>
+    <div class="note">새로 만든 노래(오마주) · 인물과 장면은 AI로 만든 가상입니다</div>
+  </div>
+  <div id="play"><div>▶ 재생</div></div>
+</div>
+<audio id="aud" src="연애의조건_새노래판_소리_30초.wav" preload="auto"></audio>
+<script src="shots.js"></script>
+<script>
+window.READY = false;
+const Q = new URLSearchParams(location.search);
+const DURATION = 30, FPS = 30;
+const BGBASE = Q.get('bg');
+const CLEAN = Q.has('clean');      // 가사 없는 판(원곡판처럼 앱에서 음악을 붙일 때). bg는 배경 프레임 폴더(만든 뒤에만), 없으면 자리표시
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => 1 - Math.pow(1 - clamp(x), 3);
+const back = x => { x = clamp(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const win = (t, a, b, fi = .2, fo = .2) => clamp((t - a) / fi) * (1 - clamp((t - (b - fo)) / fo));
+const $ = id => document.getElementById(id);
+
+// 가사(새노래판 소리: 짧은가사 05 노래, '책 읽는 남자' 줄 자리에 「서시」 낭독이 들어감)
+const LINES = [
+  {t0: 0.00, t1: 3.00, lab: '쉿!',   w: [['쉿,', 0.02], ['여긴', 0.98], ['도서관이에요', 1.70]]},
+  {t0: 3.00, t1: 4.95, lab: '조건 1', w: [['책', 3.10], ['조금', 3.40], ['많고', 4.14]], chk: 4.80},
+  {t0: 4.95, t1: 8.30, lab: '조건 2', w: [['윤동주', 5.02], ['닮고', 6.54]], chk: 7.30},
+  {t0: 8.30, t1: 10.85, lab: '조건 3', w: [['책', 8.42], ['잘', 8.70], ['읽는', 9.02], ['것', 9.94], ['말고는', 10.22]]},
+  {t0: 10.85, t1: 13.80, lab: '♥', big: true, w: [['바라는', 10.92], ['것', 11.96], ['없어요', 12.28]], hearts: 12.5},
+  {t0: 13.80, t1: 15.65, lab: '밤 11:30', night: true, w: [['잠들기', 13.92], ['전', 14.60], ['전화로', 14.95]]},
+  {t0: 15.65, t1: 20.60, lab: '밤 11:30', night: true, w: [['한', 15.70], ['쪽만', 16.62], ['읽어', 17.60], ['줄래요?', 17.82]]},
+  {t0: 25.15, t1: 27.00, lab: '♥', big: true, w: [['그거면', 25.30], ['돼요', 26.20]], hearts: 26.3},
+];
+const CARD = CLEAN ? [99, 99] : [27.00, 28.40], END = CLEAN ? 27.9 : 28.40, FLASH = CLEAN ? [] : [3.10, 25.30];
+// 「서시」 낭독 자막: 원곡판은 23.2초, 새노래판은 20.9초부터(서시낭독_남자_01.wav, 4.96초)
+const POEM = CLEAN ? {t: 23.2, l2: 25.46, by: 26.2, end: 27.9} : {t: 20.9, l2: 22.85, by: 23.6, end: 24.9};
+const SH = CLEAN ? window.SHOTS_CLEAN : window.SHOTS;
+const PH_COL = {'01': ['#f6c9a8', '#c98a6b'], '02': ['#f3d9b1', '#b98c5a'], '03': ['#e9c6a0', '#94633f'], '04': ['#2b2f55', '#0d1026'],
+  '05': ['#ffd9a0', '#c7864a'], '06': ['#3a2f5c', '#120c24'], '07': ['#4a3a2a', '#15100c'], '08': ['#efcf9f', '#9e6b3c'],
+  '09': ['#f4d3a5', '#a87245'], '10': ['#1e2a5a', '#070b1f']};
+
+// 하트 자리(고정)
+const HEARTS = Array.from({length: 14}, (_, i) => ({x: 90 + (i * 137) % 880, y: 1080 - (i % 5) * 30, d: (i % 7) * .06, s: .7 + (i % 4) * .18, r: (i % 2 ? 1 : -1) * (8 + i % 5 * 4)}));
+$('hearts').innerHTML = HEARTS.map(() => '<svg viewBox="0 0 24 24"><path fill="#ff6b9a" stroke="#fff" stroke-width="1.5" d="M12 21C5 15.5 2 12.4 2 8.6 2 5.5 4.4 3 7.4 3c1.9 0 3.6 1 4.6 2.6C13 4 14.7 3 16.6 3 19.6 3 22 5.5 22 8.6c0 3.8-3 6.9-10 12.4z"/></svg>').join('');
+const heartEls = [...$('hearts').children];
+
+let curLine = -1;
+function buildLine(i) {
+  curLine = i;
+  const L = LINES[i];
+  $('txt').innerHTML = L ? L.w.map(([w]) => `<span class="wd"><span class="g">${w}</span><span class="i">${w}</span></span>`).join('') : '';
+  $('lab').textContent = L ? L.lab : '';
+  $('strip').className = L ? ((L.big ? 'big ' : '') + (L.night ? 'night' : '')) : '';
+  const tx = $('txt'); tx.style.fontSize = ''; // 넘치면 줄인다
+  const max = 900 - 30 - 130;
+  if (tx.scrollWidth > max) tx.style.fontSize = Math.floor(132 * max / tx.scrollWidth) + 'px';
+}
+
+let bgSrc = '', manifest = null;
+function shotAt(t) { return SH.find(s => t >= s.t0 && t < s.t1) || SH[SH.length - 1]; }
+async function drawBg(t) {
+  const s = shotAt(t), m = manifest && manifest[s.id], p = clamp((t - s.t0) / (s.t1 - s.t0));
+  const k = (+s.id % 2) ? 1 : -1;
+  $('bgwrap').style.transform = `scale(${1.02 + .05 * p}) translate(${k * (p - .5) * 14}px,0)`;
+  if (!m) {
+    $('bg').style.display = 'none'; $('ph').style.display = 'grid';
+    const c = PH_COL[s.id] || ['#555', '#222'];
+    $('ph').style.background = `linear-gradient(160deg, ${c[0]}, ${c[1]})`;
+    $('phn').textContent = s.id; $('phs').textContent = s.name; $('phm').textContent = '실사 AI 장면 자리 (노트북에서 만드는 중)';
+    return;
+  }
+  const n = m.still ? 1 : Math.min(m.n, Math.floor((t - s.t0) * FPS) + 1);
+  const src = `${BGBASE}/${s.id}/${String(n).padStart(4, '0')}.jpg`;
+  $('ph').style.display = 'none'; $('bg').style.display = 'block';
+  if (src !== bgSrc) { bgSrc = src; $('bg').src = src; try { await $('bg').decode(); } catch (e) {} }
+}
+
+async function render(t) {
+  await drawBg(t);
+  // 번쩍
+  $('flash').style.opacity = Math.max(0, ...FLASH.map(f => t >= f ? .75 * (1 - clamp((t - f) / .22)) : 0));
+  // 처음 큰 제목
+  const ti = win(t, 0, 4.2, .35, .45);
+  $('title').style.opacity = ti; $('title').style.transform = `translateY(${(1 - ease(t / .5)) * -40}px) scale(${.9 + .1 * back(t / .6)})`;
+  $('head').style.opacity = clamp((t - 3.8) / .4) * (1 - clamp((t - END) / .3));
+  $('ai').style.opacity = clamp((t - 0.4) / .4) * (1 - clamp((t - END) / .3));
+  // 통화 중
+  const ca = win(t, 13.8, 20.6, .25, .3);
+  $('call').style.opacity = ca; $('call').style.transform = `translateX(-50%) translateY(${(1 - ease((t - 17.9) / .35)) * -30}px)`;
+  const ct = Math.max(0, Math.floor(t - 13.92) + 41);
+  $('callt').textContent = `00:${String(ct).padStart(2, '0')}`;
+  // 가사 띠
+  let li = LINES.findIndex(L => t >= L.t0 && t < L.t1);
+  if (li !== curLine) buildLine(li);
+  const L = LINES[li];
+  const stripIn = li >= 0 ? 1 : 0;
+  const inCard = t >= CARD[0] - .05 && t < CARD[1];
+  const sOut = inCard ? clamp((t - CARD[0] + .05) / .25) : (t >= CARD[1] ? 1 - clamp((t - CARD[1]) / .25) : 0);
+  const sEnd = clamp((t - END) / .3);
+  $('strip').style.opacity = (li >= 0 || inCard) ? (1 - sEnd) * (1 - sOut * .999) : 0;
+  $('strip').style.transform = `translateY(${sOut * 420}px) rotate(${(li % 2 ? .8 : -.8)}deg)`;
+  if (L) {
+    const lt = t - L.t0;
+    $('txt').style.transform = `translateY(${(1 - ease(lt / .2)) * 18}px)`;
+    $('txt').style.opacity = clamp(lt / .15);
+    const wds = $('txt').children;
+    L.w.forEach(([, ws], j) => {
+      const next = j + 1 < L.w.length ? L.w[j + 1][1] : ws + .6;
+      const d = clamp(next - ws, .12, .45);
+      wds[j].querySelector('.i').style.clipPath = `inset(0 ${100 - 100 * clamp((t - ws) / d)}% 0 0)`;
+    });
+    const ck = L.chk ? clamp((t - L.chk) / .18) : 0;
+    $('chk').style.opacity = ck; $('chk').style.transform = `scale(${L.chk ? 1.8 - .8 * back((t - L.chk) / .3) : 1}) rotate(-8deg)`;
+    if (!L.chk) $('chk').style.opacity = 0;
+  }
+  // 하트
+  const hs = LINES.filter(l => l.hearts).map(l => l.hearts);
+  heartEls.forEach((el, i) => {
+    const h = HEARTS[i];
+    const st = hs.find(x => t >= x + h.d && t < x + h.d + 1.6);
+    if (st === undefined) { el.style.opacity = 0; return; }
+    const p = (t - st - h.d) / 1.6;
+    el.style.opacity = clamp(p / .1) * (1 - clamp((p - .6) / .4));
+    el.style.left = h.x + 'px'; el.style.top = (h.y - ease(p) * 520) + 'px';
+    el.style.transform = `scale(${h.s * (.5 + .5 * back(p / .25))}) rotate(${h.r * Math.sin(p * 6)}deg)`;
+  });
+  // 간주 카드
+  const cIn = clamp((t - CARD[0]) / .3), cOut = clamp((t - (CARD[1] - .3)) / .3);
+  $('card').style.opacity = (t >= CARD[0] && t < CARD[1]) ? cIn * (1 - cOut) : 0;
+  $('card').style.transform = `translateY(${(1 - ease(cIn)) * 260 + ease(cOut) * -200}px) rotate(${-2.5 + cOut * 4}deg)`;
+  [...$('card').querySelectorAll('li')].forEach((el, i) => {
+    const a = CARD[0] + .2 + i * .16;
+    el.style.opacity = clamp((t - a) / .12); el.style.transform = `translateX(${(1 - ease((t - a) / .2)) * 40}px)`;
+  });
+  const sa = CARD[0] + 1.0;
+  $('stampL').style.opacity = t >= sa ? clamp((t - sa) / .06) : 0;
+  $('stampL').style.transform = `rotate(14deg) scale(${t >= sa ? 1.9 - .9 * back((t - sa) / .22) : 1.9})`;
+  $('dim').style.opacity = (t >= CARD[0] && t < CARD[1]) ? .9 * cIn * (1 - cOut) : 0;
+  $('bg').style.filter = (t >= CARD[0] && t < CARD[1]) ? `blur(${6 * cIn * (1 - cOut)}px)` : '';
+  if (CLEAN) ['strip', 'call', 'hearts'].forEach(id => $(id).style.opacity = 0);
+  const po = win(t, POEM.t - .1, POEM.end + .2, .4, .4);
+  $('poem').style.opacity = po;
+  $('p1').style.opacity = clamp((t - POEM.t + .1) / .5); $('p2').style.opacity = clamp((t - POEM.l2 + .1) / .5);
+  $('pby').style.opacity = clamp((t - POEM.by) / .5);
+  $('poem').style.transform = `translateY(${(1 - ease((t - POEM.t) / 1.2)) * 20}px)`;
+  // 끝
+  const e = clamp((t - END) / .35);
+  $('end').style.opacity = e; $('end').style.transform = `scale(${1.06 - .06 * ease(e)})`;
+}
+window.render = render;
+window.DURATION = DURATION;
+
+async function init() {
+  if (CLEAN) {   // 원곡판: 음악은 앱에서 붙이는 원곡이므로 'AI 생성 음원', '새로 만든 노래' 문구를 뺀다
+    $('ai').textContent = 'AI로 만든 가상 인물';
+    document.querySelector('#end .note').textContent = '인물과 장면은 AI로 만든 가상입니다 · 낭독: 윤동주 「서시」(AI 음성)';
+  }
+  if (BGBASE) {
+    await new Promise(r => { const s = document.createElement('script'); s.src = BGBASE + '/manifest.js'; s.onload = r; s.onerror = r; document.head.appendChild(s); });
+    manifest = window.BG_MANIFEST || null;
+  }
+  await document.fonts.ready;
+  if (Q.has('frames')) { window.READY = true; return; }
+  if (Q.has('t')) { await render(+Q.get('t')); window.READY = true; return; }
+  const aud = $('aud');
+  $('play').style.display = 'grid';
+  $('play').onclick = () => { $('play').style.display = 'none'; aud.currentTime = 0; aud.play().catch(() => {}); t0 = performance.now(); };
+  let t0 = performance.now();
+  const loop = () => { const t = aud.paused || aud.ended ? (performance.now() - t0) / 1000 % DURATION : aud.currentTime; render(t); requestAnimationFrame(loop); };
+  loop();
+}
+init();
+</script>
+</body>
+</html>
