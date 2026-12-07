@@ -283,6 +283,13 @@ SQL Editor 에 `supabase/7-page-feedback.sql` 을 붙여 넣고 한 번 실행�
 그 절 아래 '질문과 답'(`<dl class="qa">`)과 페이지 위 '고친 내용'(`<div class="changes">`)에 이름 없이 싣습니다.
 다른 페이지에 붙이려면 config.js, api.js 다음에 `assets/js/page-feedback.js` 를 넣습니다.
 
+### 4-11. Claude가 의견을 읽기만 하는 열쇠 (2026. 12. 7. 추가, 선택)
+
+`supabase/8-feedback-reader.sql` 을 실행하면 결과 칸에 `fbr_` 로 시작하는 열쇠가 한 번 나옵니다.
+이 열쇠를 Claude 세션의 **보안 입력 칸**(네트워크 비밀, 머리 이름 `x-feedback-key`)에만 넣으면
+Claude가 '이해가 안 돼요' 의견을 이름 없이 읽기만 할 수 있습니다(고치기·지우기·이름 읽기는 안 됨).
+다시 실행하면 새 열쇠로 바뀌고, 그만 쓰려면 SQL Editor에서 `delete from public.feedback_reader_keys;`.
+
 ---
 
 ## 5. 방학 중 잠김 막기
@@ -369,6 +376,7 @@ supabase/schema.sql    데이터베이스 설계 (한 번 실행)
 supabase/5-peer-review.sql 동료평가 추가분 (이미 쓰던 DB에 한 번 실행)
 supabase/6-submission-pack.sql 실연 꾸러미 덧붙이기 추가분 (한 번 실행)
 supabase/7-page-feedback.sql 과제 페이지 의견 받기 (한 번 실행)
+supabase/8-feedback-reader.sql Claude가 의견을 읽기만 하는 열쇠 (선택)
 ```
 
 ## 운영 원칙 — 멈춘 것처럼 보이지 않게
