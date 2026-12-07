@@ -37,7 +37,9 @@
 .bk-doc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .8rem 1rem; display: grid; gap: .3rem; }
 .bk-doc__top { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
 .bk-doc__title { font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
+.bk-doc__desc { font-size: .92rem; color: var(--ink); overflow-wrap: anywhere; margin: .15rem 0 .2rem; }
 .bk-doc__meta { font-size: .84rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+.bk-tag-label { border: 1px solid color-mix(in srgb, var(--ink-soft) 45%, transparent); background: transparent; }
 .bk-doc__links { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .2rem; }
 .bk-tag-plan { color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); background: var(--gold-wash); }
 .bk-hidden { display: none !important; }
@@ -287,7 +289,7 @@
       if (state.site && x.site !== state.site) return false;
       if (state.kind && x.kind !== state.kind) return false;
       if (!words.length) return true;
-      const hay = [x.site, x.file, x.title, x.post, x.kind, x.path].join(' ').toLowerCase();
+      const hay = [x.site, x.file, x.title, x.post, x.kind, x.label, x.desc, x.path].join(' ').toLowerCase();
       return words.every((w) => hay.includes(w));
     }).sort((a, b) =>
       (a.kind === '사업계획서' ? 0 : 1) - (b.kind === '사업계획서' ? 0 : 1) ||
@@ -302,8 +304,9 @@
       ].join('');
       const folderPath = (x.path || '').split('/').slice(1, -1).join(' › ');
       return `<li class="bk-doc">
-        <div class="bk-doc__top"><span class="tag${x.kind === '사업계획서' ? ' bk-tag-plan' : ''}">${esc(x.kind)}</span><span class="tag">${esc(where)}</span><span class="tag">${esc(x.site)}</span></div>
+        <div class="bk-doc__top"><span class="tag${x.kind === '사업계획서' ? ' bk-tag-plan' : ''}">${esc(x.kind)}</span>${x.label ? `<span class="tag bk-tag-label">${esc(x.label)}</span>` : ''}<span class="tag">${esc(where)}</span><span class="tag">${esc(x.site)}</span></div>
         <div class="bk-doc__title">${esc(x.file)}</div>
+        ${x.desc ? `<div class="bk-doc__desc">${esc(x.desc)}</div>` : ''}
         <div class="bk-doc__meta">${x.post ? esc(x.post) + '<br>' : ''}${x.date ? esc(String(x.date).replace(/-/g, '. ')) + '. · ' : ''}${esc((x.ext || '').toUpperCase())} ${size(x.bytes || 0)}${folderPath ? ' · 드라이브 위치: ' + esc(folderPath) : ''}</div>
         <div class="bk-doc__links">${links}</div></li>`;
     }).join('') || '<li class="muted">맞는 자료가 없습니다.</li>';
