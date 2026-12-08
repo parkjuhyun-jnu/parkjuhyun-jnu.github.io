@@ -7,3 +7,4 @@
 ```
 
 - `2026-12-01-hanmadang.html` → `assets/img/media/2026-12-01-reading-hanmadang-poster.jpg`. 수치는 한마당 자료집 수정본3(2026. 11. 29.) 2장에서 옮겼다.
+- `2026-10-23-acc-mongolia-oda.html` → `assets/img/media/2026-10-23-acc-mongolia-oda-seminar-poster.jpg`. 프로그램은 ACC 「몽골 문화자원관리·활용 국제개발협력 세미나 개최 계획」(2026. 10. 7.)에서 옮겼다. 지정토론자는 계획서와 보도가 달라 이름을 넣지 않았다.

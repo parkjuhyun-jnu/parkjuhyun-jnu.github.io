@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:700px;height:1000px}
+body{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#eef0f7;background:#2e3150;position:relative;overflow:hidden;word-break:keep-all}
+svg.waves{position:absolute;left:0;bottom:84px;width:700px;height:105px;opacity:.32}
+.wrap{position:absolute;left:52px;right:52px;top:56px;bottom:40px;z-index:1;display:flex;flex-direction:column}
+.top{font-size:15px;letter-spacing:.5px;color:#c9b27c;font-weight:700}
+.date{margin-top:6px;font-size:15px;color:#b9bdd6}
+h1{margin-top:44px;font-size:43px;line-height:1.25;font-weight:800;letter-spacing:-1.2px;color:#fff}
+h1 span{display:block;font-size:24px;font-weight:500;color:#c9b27c;letter-spacing:-.3px;margin-bottom:10px}
+.en{margin-top:14px;font-size:14px;color:#b9bdd6;line-height:1.5}
+.rule{height:2px;background:#c9b27c;margin:24px 0 20px;width:120px}
+.info{display:grid;grid-template-columns:52px 1fr;row-gap:6px;font-size:16px;line-height:1.5}
+.info b{color:#c9b27c;font-weight:700}
+.prog{margin-top:30px;background-color:#33365a;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:16px 20px}
+.prog h2{font-size:14px;color:#c9b27c;letter-spacing:1px;margin-bottom:8px}
+.row{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1);font-size:14.5px;line-height:1.45}
+.row:first-of-type{border-top:0}
+.row .t{color:#b9bdd6;font-variant-numeric:tabular-nums}
+.row .k{font-size:12.5px;color:#c9b27c;font-weight:700;margin-right:6px}
+.row small{display:block;color:#b9bdd6;font-size:13px}
+.row.me{background:rgba(201,178,124,.10);box-shadow:inset 3px 0 0 #c9b27c;margin:0 -12px;padding:9px 12px;border-radius:8px;border-top:0}
+.row.me b{color:#fff}
+.foot{margin-top:auto;position:relative;display:flex;justify-content:space-between;align-items:flex-end;font-size:13px;color:#b9bdd6;line-height:1.55}
+.foot b{color:#eef0f7;font-weight:700}
+</style></head><body>
+<svg class="waves" viewBox="0 60 700 200" preserveAspectRatio="none" fill="none" stroke="#c9d0ff" stroke-width="1">
+<g id="w"></g></svg>
+<div class="wrap">
+<p class="top">ACC × 전남광주인문사회연구원</p>
+<p class="date">2026. 10. 23.(금) 14:00~17:00</p>
+<h1><span>2026 몽골 문화자원관리·활용</span>국제개발협력(ODA)<br>세미나</h1>
+<p class="en">2026 Seminar on International Development Cooperation<br>for Cultural Resources Management and Utilization in Mongolia</p>
+<div class="rule"></div>
+<div class="info"><b>장소</b><span>국립아시아문화전당(ACC) 회의실 1</span><b>언어</b><span>한국어, 몽골어(순차 통역)</span></div>
+<div class="prog"><h2>PROGRAM</h2>
+ <div class="row"><span class="t">14:10~14:40</span><span><span class="k">기조강연</span>몽골 측 관점에서 본 국제협력 사업의 중간 성과와 이슈<small>엥흐바트(G. Enkhbat), 몽골 국립문화유산센터장</small></span></div>
+ <div class="row me"><span class="t">14:40~15:00</span><span><span class="k">주제발표 1</span><b>몽골 디지털문화자원관리시스템 구축 국제개발협력 사업의 주요 이슈와 과제</b><small>박주현, 전남대학교 문헌정보학과</small></span></div>
+ <div class="row"><span class="t">15:00~15:20</span><span><span class="k">주제발표 2</span>몽골 디지털문화자원관리시스템 개발<small>김도형, ㈜이씨오</small></span></div>
+ <div class="row"><span class="t">15:20~15:40</span><span><span class="k">주제발표 3</span>몽골 문화자원 활용 콘텐츠 개발<small>신춘성, 전남대학교 문화전문대학원</small></span></div>
+ <div class="row"><span class="t">16:00~16:50</span><span><span class="k">토론</span>지정토론과 종합 자유토론</span></div>
+</div>
+<div class="foot"><span>주최 <b>국립아시아문화전당</b><br>주관 <b>전남대학교 전남광주인문사회연구원</b></span><span style="text-align:right">2025~2028 몽골 문화 ODA 사업<br>중간보고를 겸함</span></div>
+</div>
+<script>
+const g=document.getElementById('w');let s='';
+for(let i=0;i<18;i++){let d='';for(let x=-20;x<=720;x+=10){const y=150+i*7+Math.sin(x/110+i*.3)*(18+i*2.2)-x*0.08;d+=(d?' L':'M')+x+' '+y.toFixed(1);}s+='<path d="'+d+'"/>';}
+g.innerHTML=s;
+</script>
+</body></html>
