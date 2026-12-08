@@ -153,7 +153,8 @@
       <li>
         <a href="${esc(x.image)}" target="_blank" rel="noopener">
           <img src="${esc(x.image)}" alt="${esc(x.title)} 포스터" loading="lazy" width="700" height="1000"
-               onerror="this.closest('li').remove()">
+               onerror="this.closest('li').remove()"
+               onload="if (this.naturalWidth > this.naturalHeight) this.classList.add('is-wide')">
           <span class="poster-wall__date">${esc(fmtMediaDate(x))}</span>
           <span class="poster-wall__title">${esc(x.title)}</span>
         </a>

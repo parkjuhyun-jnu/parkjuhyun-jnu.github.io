@@ -976,6 +976,7 @@ textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
 .poster-wall a { display: grid; gap: .4rem; color: inherit; text-decoration: none; }
 .poster-wall img { width: 100%; aspect-ratio: 7 / 10; object-fit: cover; object-position: top;
   border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); transition: transform .15s, box-shadow .15s; }
+.poster-wall img.is-wide { object-fit: contain; object-position: center; } /* 가로로 긴 행사 이미지는 잘리지 않게 */
 .poster-wall a:hover img, .poster-wall a:focus-visible img { transform: translateY(-2px); box-shadow: 0 6px 18px rgb(0 0 0 / .12); }
 .poster-wall__date { font-size: .78rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
 .poster-wall__title { font-size: .85rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
