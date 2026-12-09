@@ -1,6 +1,6 @@
 /* ==========================================================================
    미디어·강연 페이지 — data/media.json 을 읽어 그립니다.
-   대표 카드 → 예정 → 연도별 전체 목록(구분 필터·검색) 순서입니다.
+   대표 카드 → 연재 칼럼 → 포스터 모음 → 예정 → 연도별 전체 목록(구분 필터·검색) 순서입니다.
    ========================================================================== */
 (function () {
   let DATA = null;
@@ -23,6 +23,7 @@
       document.getElementById('total').textContent = String(DATA.items.length);
       renderStats();
       renderFeatured();
+      renderSeries();
       renderPosters();
       renderUpcoming();
       buildFilters();
@@ -81,7 +82,10 @@
     // 대표 카드는 작은 그림을 누르면 포스터가 열리므로 이 링크를 뺍니다(opt.noImage).
     if (x.image && !opt.noImage) links.push(`<a class="media-image-link" href="${esc(x.image)}" target="_blank" rel="noopener" hidden>포스터·사진 보기</a>`);
     (x.links || []).forEach((l) => {
-      if (l && l.url) links.push(`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || '관련 링크')}</a>`);
+      if (!l || !l.url) return;
+      // '#series' 처럼 이 페이지 안을 가리키는 링크는 새 창으로 열지 않습니다.
+      const target = String(l.url).startsWith('#') ? '' : ' target="_blank" rel="noopener"';
+      links.push(`<a href="${esc(l.url)}"${target}>${esc(l.label || '관련 링크')}</a>`);
     });
     // 링크 사이의 가운뎃점은 CSS 가 보이는 링크 사이에만 넣습니다.
     return links.length ? `<span class="media-links">${links.join('')}</span>` : '';
@@ -115,7 +119,7 @@
 
   /* ---------- 대표 카드 ---------- */
   function renderFeatured() {
-    const picks = DATA.items.filter((x) => x.featured).slice(0, 6);
+    const picks = DATA.items.filter((x) => x.featured).slice(0, 9);
     if (!picks.length) return;
     document.getElementById('featured-wrap').style.display = '';
     document.getElementById('featured').innerHTML = picks.map((x) => {
@@ -144,9 +148,37 @@
     revealImageLinks(document.getElementById('featured'));
   }
 
+  /* ---------- 연재 칼럼 (issues 가 있는 기록) ---------- */
+  function renderSeries() {
+    const list = DATA.items.filter((x) => Array.isArray(x.issues) && x.issues.length);
+    if (!list.length) return;
+    document.getElementById('series-list').innerHTML = list.map((x) => `
+      <div class="series">
+        <div class="series__head">
+          <div class="row" style="gap:.4rem">${typeTag(x.type)}<span class="small muted">${esc(fmtMediaDate(x))}</span><span class="small muted">· ${x.issues.length}편</span></div>
+          <h3>${titleHtml(x)}</h3>
+          <p class="small muted" style="margin-bottom:.4rem">${esc(whereOf(x))}</p>
+          ${x.subtitle ? `<p>${esc(x.subtitle)}</p>` : ''}
+        </div>
+        <ul class="series-issues">
+          ${x.issues.map((s) => `
+            <li>
+              <a href="${esc(s.url || s.image || '#')}" target="_blank" rel="noopener">
+                ${s.image ? `<img src="${esc(s.image)}" alt="${esc(s.label)} 표지" loading="lazy" width="360" height="400" onerror="this.remove()">` : ''}
+                <span class="series-issues__no">${esc([s.label, s.vol, s.pages].filter(Boolean).join(' · '))}</span>
+                <span class="series-issues__title">${esc(s.title)}</span>
+                ${s.with ? `<span class="series-issues__with">공동 필자 ${esc(s.with)}</span>` : ''}
+              </a>
+            </li>`).join('')}
+        </ul>
+      </div>`).join('');
+    document.getElementById('series-wrap').hidden = false;
+  }
+
   /* ---------- 포스터 모음 ---------- */
   function renderPosters() {
-    const list = DATA.items.filter((x) => x.image);
+    // 연재 칼럼의 표지는 위 '연재 칼럼' 구역에 따로 모아 두므로 여기서는 뺍니다.
+    const list = DATA.items.filter((x) => x.image && !x.issues);
     if (!list.length) return;
     const box = document.getElementById('posters');
     box.innerHTML = list.map((x) => `

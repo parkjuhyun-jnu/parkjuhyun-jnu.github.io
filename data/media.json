@@ -15,6 +15,7 @@
     "image     : 포스터·사진 파일 경로 (선택). assets/img/media/ 폴더에 넣고 경로를 적습니다. 파일이 없으면 링크가 숨겨집니다.",
     "links     : 관련 기사 등 추가 링크 목록 (선택). [{ \"label\": \"기사 이름\", \"url\": \"주소\" }]",
     "featured  : true 로 두면 페이지 맨 위 '대표' 카드에 나옵니다. 3개나 6개가 보기 좋습니다.",
+    "issues    : 연재 칼럼처럼 여러 호에 나눠 실린 글 목록 (선택). [{ \"label\": \"2020. 3월호\", \"vol\": \"Vol.134\", \"title\": \"글 제목\", \"pages\": \"26~31쪽\", \"with\": \"공동 필자\", \"image\": \"표지 그림\", \"url\": \"PDF 주소\" }]. 있으면 페이지의 '연재 칼럼' 구역에 표지와 함께 나옵니다.",
     "check     : 아직 확인하지 못한 것 (선택). 예: \"주최·대상\". 적어 두면 '확인 중' 꼬리표가 붙고, 확인한 뒤 이 줄을 지우면 꼬리표가 사라집니다.",
     "",
     "날짜가 오늘보다 뒤면 자동으로 '예정' 구역에 따로 나옵니다. 예정이 없으면 그 구역은 숨겨집니다.",
@@ -219,12 +220,106 @@
     },
     {
       "date": "2020-01",
-      "dateLabel": "2020",
+      "dateLabel": "2020.1–12",
       "type": "press",
-      "title": "『도서관이야기』 '도서관 속 이야기(국외)'·'국외 도서관 소식' 연재",
+      "title": "칼럼 연재 「도서관 속 이야기(국외)」",
       "outlet": "국립어린이청소년도서관 월간 『도서관이야기』",
-      "role": "전문리서처 · 연재",
-      "subtitle": "2020년 1·2월호부터 12월호까지 10개 호에 국외 도서관 기획 기사와 소식을 실었습니다. 시카고 공공도서관의 메이커 공간, 앤드류 카네기와 공공도서관, 유럽의 공공도서관 2030, 일본 도서관의 독특한 프로그램(5월호), IFLA와 코로나19, 캐나다 사서교사의 디지털 미디어 활용, 미국 컬럼비아 공공도서관, 미국 도서관계의 형평성·다양성·포용(EDI) 운동, 헌팅턴 도서관, 암스테르담 공공도서관."
+      "role": "칼럼니스트 · 전남대학교 문헌정보학과 강사",
+      "subtitle": "2020년 1·2월호부터 12월호까지 한 해 동안 칼럼니스트로 '도서관 속 이야기(국외)' 꼭지를 맡아 10편을 썼습니다. 미국, 캐나다, 유럽, 일본 도서관의 공간과 프로그램, 정책을 소개했습니다. 메이커 공간, 앤드류 카네기와 공공도서관, 코로나19 시기의 도서관 운영, 사서교사의 디지털 미디어 활용, 미국 도서관계의 형평성, 다양성, 포용 운동 등을 다뤘습니다.",
+      "image": "assets/img/media/2020-03-library-story-cover.jpg",
+      "url": "https://www.nlcy.go.kr/NLCY/contents/C10401000000.do",
+      "links": [
+        {
+          "label": "연재 10편과 표지 보기",
+          "url": "#series"
+        }
+      ],
+      "issues": [
+        {
+          "label": "2020. 1·2월호",
+          "vol": "Vol.133",
+          "title": "시카고 공공도서관의 메이커 공간 활용 이야기",
+          "pages": "20~25쪽",
+          "image": "assets/img/media/2020-01-library-story-cover.jpg",
+          "url": "https://www.nlcy.go.kr/afile/fileDownloadById/BBSF-1064192"
+        },
+        {
+          "label": "2020. 3월호",
+          "vol": "Vol.134",
+          "title": "앤드류 카네기와 공공도서관 이야기",
+          "pages": "26~31쪽",
+          "image": "assets/img/media/2020-03-library-story-cover.jpg",
+          "url": "https://www.nlcy.go.kr/afile/fileDownloadById/BBSF-1064753"
+        },
+        {
+          "label": "2020. 4월호",
+          "vol": "Vol.135",
+          "title": "유럽의 공공도서관 2030 이야기",
+          "pages": "20~25쪽",
+          "image": "assets/img/media/2020-04-library-story-cover.jpg",
+          "url": "https://www.nlcy.go.kr/afile/fileDownloadById/BBSF-1065157"
+        },
+        {
+          "label": "2020. 5월호",
+          "vol": "Vol.136",
+          "title": "일본의 독특한 도서관 프로그램 '인형들의 하룻밤'과 '도서관을 이용하여 조사하는 학습 대회'",
+          "pages": "26~31쪽",
+          "with": "박주아",
+          "image": "assets/img/media/2020-05-library-story-cover.jpg",
+          "url": "https://www.nlcy.go.kr/afile/fileDownloadById/BBSF-1065604"
+        },
+        {
+          "label": "2020. 6월호",
+          "vol": "Vol.137",
+          "title": "코로나19 확산 방지를 위한 각국의 도서관 운영",
+          "pages": "20~25쪽",
+          "image": "assets/img/media/2020-06-library-story-cover.jpg",
+          "url": "https://www.nlcy.go.kr/afile/fileDownloadById/BBSF-1068468"
+        },
+        {
+          "label": "2020. 7·8월호",
+          "vol": "Vol.138",
+          "title": "캐나다 사서 교사들의 디지털 미디어 활용 프로그램",
+          "pages": "26~31쪽",
+          "image": "assets/img/media/2020-07-library-story-cover.jpg",
+          "url": "https://www.nlcy.go.kr/afile/fileDownloadById/BBSF-1072964"
+        },
+        {
+          "label": "2020. 9월호",
+          "vol": "Vol.139",
+          "title": "미국의 컬럼비아 공공도서관 이야기",
+          "pages": "20~25쪽",
+          "image": "assets/img/media/2020-09-library-story-cover.jpg",
+          "url": "https://www.nlcy.go.kr/afile/fileDownloadById/BBSF-1076434"
+        },
+        {
+          "label": "2020. 10월호",
+          "vol": "Vol.140",
+          "title": "미국 도서관계의 '형평성, 다양성, 포용' 운동",
+          "pages": "22~27쪽",
+          "image": "assets/img/media/2020-10-library-story-cover.jpg",
+          "url": "https://www.nlcy.go.kr/afile/fileDownloadById/BBSF-1079884"
+        },
+        {
+          "label": "2020. 11월호",
+          "vol": "Vol.141",
+          "title": "헌팅턴 공공도서관 이야기",
+          "pages": "20~25쪽",
+          "with": "정엘리야",
+          "image": "assets/img/media/2020-11-library-story-cover.jpg",
+          "url": "https://www.nlcy.go.kr/afile/fileDownloadById/BBSF-1083100"
+        },
+        {
+          "label": "2020. 12월호",
+          "vol": "Vol.142",
+          "title": "암스테르담 공공도서관의 공간 혁신과 미디어정보 서비스",
+          "pages": "26~31쪽",
+          "with": "이미옥",
+          "image": "assets/img/media/2020-12-library-story-cover.jpg",
+          "url": "https://www.nlcy.go.kr/afile/fileDownloadById/BBSF-1087656"
+        }
+      ],
+      "featured": true
     },
     {
       "date": "2019-07-25",
