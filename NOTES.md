@@ -15,5 +15,5 @@
 - 사이트:
   - `F:\UseAI\박주현 웹사이트\data\media.json` — 2020 항목을 '칼럼 연재 「도서관 속 이야기(국외)」'로 고쳐 씀. 대표(featured)로 올리고 호별 목록 `issues` 필드를 새로 둠
   - `F:\UseAI\박주현 웹사이트\assets\img\media\2020-MM-library-story-cover.jpg` — 표지 10장(대표 카드는 3월호 표지)
-  - `F:\UseAI\박주현 웹사이트\media.html`, `assets\js\media.js`, `assets\css\style.css` — '연재 칼럼' 구역(표지 격자) 추가, 대표 카드 최대 6장 → 9장, 연재 표지는 포스터 모음에서 뺌
+  - `F:\UseAI\박주현 웹사이트\media.html`, `assets\js\media.js`, `assets\css\style.css` — '연재 칼럼' 구역(표지 격자) 추가(사용자 요청으로 '포스터로 보는 발표·토론' 아래에 둠), 대표 카드 최대 6장 → 9장, 연재 표지는 포스터 모음에서 뺌
   - `F:\UseAI\박주현 웹사이트\about.html` — 경력에 '국립어린이청소년도서관 월간 『도서관이야기』 칼럼니스트(2020.1~2020.12)' 추가(CV 페이지도 이 목록을 읽음)
