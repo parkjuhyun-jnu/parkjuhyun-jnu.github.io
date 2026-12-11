@@ -4,7 +4,8 @@
 
 ## 2026. 12. 11. 머리 메뉴와 꼬리말에 '운세' 추가, 운세 한 상 소개 페이지
 
-- 상태: 커밋만 하고 푸시하지 않음. 단추가 가리키는 https://refcheck.kr/unse/ 가 아직 배포 전이라 **refcheck.kr/unse 배포 뒤 푸시 예정**(사용자가 직접 푸시).
+- 상태: 2026. 12. 12.에 https://refcheck.kr/unse/ 를 올리고 확인한 뒤 푸시함('운세 한 상' 세션).
+- 2026. 12. 12. `fortune.html` 고침: 상차림에 '생활 운'을 더하고 갈래마다 한 줄 설명을 붙임. **복채 안내와 계좌 번호는 이 공개 페이지에서 뺌**(검색에 걸리는 공개 페이지라서. 복채 안내는 코드를 받은 사람만 들어가는 운세 한 상 안에만 있음. 사용자가 원하면 다시 넣음).
 - 만든 파일: `F:\UseAI\박주현 웹사이트\fortune.html` — '운세 한 상' 소개 페이지(소개, '운세 한 상 열기' 단추, 상차림 11가지, 들어가는 법 3단계, 재미로 본다는 안내, 복채 안내). 뼈대는 `about.html`과 같고 자료 파일은 쓰지 않음. 파일 이름은 README의 '메뉴 이름 = 파일 이름' 규칙대로 메뉴 '운세'의 영어 이름으로 지음
 - 머리 메뉴 BK21 바로 뒤에 `<a href="fortune.html">운세</a>` 한 줄을 넣은 파일 28개:
   - `F:\UseAI\박주현 웹사이트\` 아래 24개 — `about.html`, `admin.html`, `advising.html`, `bk21.html`, `booklists.html`, `course.html`, `courses.html`, `gallery.html`, `game-escape-room.html`, `games.html`, `index.html`, `media.html`, `research.html`, `resources.html`, `resources-ai-harness.html`, `resources-ai-local-tools.html`, `resources-ai-picturebook.html`, `resources-ai-ppt.html`, `resources-ai-sound.html`, `resources-ai-video.html`, `resources-book-trailers.html`, `resources-lis-videos.html`, `surveys.html`, `upload.html`
