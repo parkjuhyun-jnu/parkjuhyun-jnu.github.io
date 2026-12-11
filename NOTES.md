@@ -2,6 +2,19 @@
 
 세션마다 만든 파일과 바꾼 곳을 전체 경로와 함께 적습니다. 최근 것이 위입니다.
 
+## 2026. 12. 11. 머리 메뉴와 꼬리말에 '운세' 추가, 운세 한 상 소개 페이지
+
+- 상태: 커밋만 하고 푸시하지 않음. 단추가 가리키는 https://refcheck.kr/unse/ 가 아직 배포 전이라 **refcheck.kr/unse 배포 뒤 푸시 예정**(사용자가 직접 푸시).
+- 만든 파일: `F:\UseAI\박주현 웹사이트\fortune.html` — '운세 한 상' 소개 페이지(소개, '운세 한 상 열기' 단추, 상차림 11가지, 들어가는 법 3단계, 재미로 본다는 안내, 복채 안내). 뼈대는 `about.html`과 같고 자료 파일은 쓰지 않음. 파일 이름은 README의 '메뉴 이름 = 파일 이름' 규칙대로 메뉴 '운세'의 영어 이름으로 지음
+- 머리 메뉴 BK21 바로 뒤에 `<a href="fortune.html">운세</a>` 한 줄을 넣은 파일 28개:
+  - `F:\UseAI\박주현 웹사이트\` 아래 24개 — `about.html`, `admin.html`, `advising.html`, `bk21.html`, `booklists.html`, `course.html`, `courses.html`, `gallery.html`, `game-escape-room.html`, `games.html`, `index.html`, `media.html`, `research.html`, `resources.html`, `resources-ai-harness.html`, `resources-ai-local-tools.html`, `resources-ai-picturebook.html`, `resources-ai-ppt.html`, `resources-ai-sound.html`, `resources-ai-video.html`, `resources-book-trailers.html`, `resources-lis-videos.html`, `surveys.html`, `upload.html`
+  - `F:\UseAI\박주현 웹사이트\materials\metadata-2026-2\final-project\` 아래 4개 — `builder.html`, `index.html`, `sql-guide.html`, `start.html`(`<base href="../../../">`가 있어 주소는 루트와 같게 `fortune.html`)
+  - 메뉴가 없는 `404.html`, `cv.html`, `en.html`은 그대로 둠
+- `F:\UseAI\박주현 웹사이트\assets\js\layout.js` — 꼬리말 바로가기의 BK21 자료실 다음에 '운세' 추가
+- `F:\UseAI\박주현 웹사이트\assets\css\style.css` — 메뉴가 아홉 개로 늘어 창 너비 801~875px에서 머리 메뉴가 옆으로 넘쳐(가로 스크롤) 접는 메뉴로 바뀌는 기준을 800px → 880px로 올림(같은 기준을 쓰는 세 곳). 내장 브라우저에서 840px(접힘, 넘침 없음)과 882px(펼침, 넘침 없음) 확인
+- 점검: `python tools/check-site.py` 오류 0건, 경고 22건(모두 전부터 있던 media.json 확인 중 항목 등). Windows에서는 `PYTHONUTF8=1`을 주어야 출력이 깨지지 않음
+- 커밋에는 위 파일만 담음. 작업 폴더에 줄바꿈만 바뀐 채 남아 있던 21개 파일(`cv.html`, `data\*.json` 등)은 건드리지 않고 그대로 둠
+
 ## 2026. 12. 10. 옛 광주교도소 정책토론회(2026. 10. 30.) 포스터
 
 - `F:\UseAI\박주현 웹사이트\assets\img\media\2026-10-30-old-gwangju-prison-forum-poster.jpg` — NGTV 기사(http://www.ngtv.tv/news/articleView.html?idxno=126187)에 실린 행사 포스터(582×826). 다른 참여자 얼굴 사진이 있는 프로그램 면은 올리지 않음

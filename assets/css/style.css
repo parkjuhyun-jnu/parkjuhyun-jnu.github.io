@@ -186,7 +186,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
   padding: .4rem .62rem; cursor: pointer; color: var(--ink); font-size: 1rem;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 880px) {
   .nav-toggle { display: block; margin-left: auto; }
   .nav {
     display: none; position: absolute; top: 100%; left: -20px; right: -20px;
@@ -1006,7 +1006,7 @@ textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
 .nav .nav-admin:hover { background: var(--surface-2); color: var(--ink); text-decoration: none; }
 .nav .nav-admin[aria-current="page"] { color: var(--navy); border-color: var(--navy); background: var(--navy-wash); }
 .nav-admin__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (max-width: 800px) {
+@media (max-width: 880px) {
   /* 펼친 휴대폰 메뉴에서는 글자와 함께 한 줄로 */
   .nav .nav-admin { display: flex; gap: .5rem; align-items: center; width: auto; height: auto;
     border: 0; border-radius: 0; padding: .72rem .6rem; }
@@ -1048,7 +1048,7 @@ textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
 .design-pick__opt[aria-pressed="true"] strong { color: var(--navy); }
 .design-pick__opt:focus-visible,
 .design-pick__btn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
-@media (max-width: 800px) {
+@media (max-width: 880px) {
   .design-pick__btn { width: 100%; height: auto; border: 0; border-radius: 0;
     padding: .72rem .6rem; font-size: 1rem; justify-content: flex-start; }
   .design-pick__panel { position: static; width: auto; box-shadow: none; margin: 0 0 .4rem; }
