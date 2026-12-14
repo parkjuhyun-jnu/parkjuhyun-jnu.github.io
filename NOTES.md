@@ -17,7 +17,7 @@
   - `start.html`, `builder.html`, `sql-guide.html`에 참고 자료 표시, `materials\metadata-2026-2\index.html`, `server-client\lab.html`, `data\courses.json`을 새 일정으로 고침
 - 실습실(`...\server-client\class-lab\`): 문제마다 단계별 힌트, 정답 보기, [칸에 넣기](`lib\exercises.php`, `www\lab\sql.php`), 출석 평가(`lib\quiz.php`, `lib\grade.php`, `www\lab\quiz.php`, 교수 화면 표와 CSV), D 엑셀로 DB 만들기(`www\lab\excel.php`, api의 `site_save`), 박주현 웹사이트로 가는 링크(`lib\app.php`). B4 정답 m2, m6의 외래 키 오류를 고침
 - 시험: 이 PC에 PHP 8.3(winget `PHP.PHP.8.3`)을 깔고 임시 데이터로 띄워 정답 29개 채점, 출석 평가 흐름(40점 불통과, 60점 통과 뒤 막힘), 교수 화면, D 6단계(보기 엑셀 10건, 레벨 검사가 '초등' 찾음, search.html 검색과 거르기)를 확인함. selftest의 문제 16개는 Windows에 없는 ffmpeg, exiftool 등과 포트 8080 검사 때문임
-- 설치 묶음 `...\server-client\class-lab.zip`을 다시 만듦. 서버에는 가비아 콘솔에서 install 명령을 돌려야 반영됨
+- 설치 묶음 `...\server-client\class-lab.zip`을 다시 만듦. 2026. 12. 14. 이 PC(LENOVA)에서 `ssh root@1.201.120.29`(키 `C:\Users\user\.ssh\id_ed25519`, 비밀번호 없이 들어감)로 install 명령을 돌려 설치함. 점검 통과 34, 문제 0, 학생 8명 자료 그대로. 학생 이향현 선생님이 "출석 평가 문제가 나오지 않고 엑셀 양식이 없다"고 알려 와서 바로 설치함. 다음부터는 가비아 콘솔 없이 이 방법으로 설치함
 - 수강생 안내문: 교수가 고친 원문 `F:\UseAI\박주현 웹사이트\제공 자료\기말과제 AI 체험 20261213\수강생_안내문_교수수정본_20261213.md`(사이트에 올리지 않음)
 
 ## 2026. 12. 13. 메타데이터 기말 과제를 AI로 수행해 본 체험과 개선안
