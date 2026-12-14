@@ -33,8 +33,7 @@ window.SITE_CONFIG = {
   /** 결과물에 덧붙이는 실연 꾸러미(zip) 최대 크기 (MB, 6-submission-pack.sql 과 같아야 합니다) */
   packMaxMB: 50,
 
-  /** 위 크기보다 큰 파일을 받는 메일 주소 (올리기 화면과 갤러리에 안내됩니다) */
-  bigFileEmail: 'parkjuhyun12@hanmail.net',
+  /* 위 크기보다 큰 파일은 학생이 구글 드라이브에 올리고 '링크로 제출'로 받습니다(2026-12-14, 메일 안내를 바꿈). */
 
   /** 올릴 수 있는 파일 확장자 */
   allowedExt: [
