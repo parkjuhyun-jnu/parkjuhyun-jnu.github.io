@@ -1,7 +1,6 @@
 <?php
 // B 실습: SQL 실습실. 서버의 DB에 SQL을 보내고 결과를 받습니다.
-require __DIR__ . '/../../lib/app.php';
-require __DIR__ . '/../../lib/exercises.php';
+require __DIR__ . '/../../lib/quiz.php';   // app.php, exercises.php를 함께 불러옵니다
 $u = require_login();
 $set = $_GET['set'] ?? 'catalog';
 if (!isset(SQL_SETS[$set])) $set = 'catalog';
@@ -11,6 +10,8 @@ $exs = exercises_of($set);
 $done = [];
 foreach (qall('SELECT ex_id FROM solved WHERE student_id = ?', [$u['id']]) as $r) $done[$r['ex_id']] = true;
 $count = fn($s) => count(array_filter(exercises_of($s), fn($e) => isset($done[$e['id']])));
+// 출석 평가를 보는 동안에는 B1, B2의 힌트와 정답을 감춥니다.
+$locked = !$u['teacher'] && in_array($set, QUIZ_SETS, true) && quiz_open($u['id']);
 
 page_head('B SQL 실습실', $u, 'sql.php');
 ?>
@@ -21,6 +22,8 @@ page_head('B SQL 실습실', $u, 'sql.php');
       <a href="sql.php?set=<?= $k ?>"<?= $k === $set ? ' aria-current="page"' : '' ?>><?= h($v['title']) ?> <small>(<?= $count($k) ?>/<?= count(exercises_of($k)) ?>)</small></a>
     <?php endforeach; ?>
   </nav>
+  <?php if (!$u['teacher'] && in_array($set, QUIZ_SETS, true)): ?><p class="notice"><b><?= h(QUIZ_FOR) ?> 휴강 대체 수업</b>: B1과 B2를 연습한 뒤 <a href="quiz.php">출석 평가</a>에서 5문항 가운데 3문항(60점) 이상 맞히면 출석으로 인정합니다.</p><?php endif; ?>
+  <?php if ($locked): ?><div class="notice warn">출석 평가를 보는 중이라 B1, B2의 힌트와 정답을 감췄습니다. <a href="quiz.php">평가로 돌아가기</a></div><?php endif; ?>
   <p><?= h($S['intro']) ?></p>
   <p class="muted">여기서 쓴 SQL은 인터넷을 지나 서버로 가고, 서버의 프로그램이 DB 파일에 물어 결과 표만 돌려보냅니다. 3강의 브라우저 SQL 실습실은 DB가 내 브라우저 안에 있었다는 점이 다릅니다.</p>
 
@@ -46,8 +49,17 @@ page_head('B SQL 실습실', $u, 'sql.php');
         <span class="q"><?= h($e['ask']) ?></span>
         <div class="row" style="margin-top:.35rem">
           <button class="small ghost pick" type="button"><?= isset($e['check']) ? '다 했으면 확인' : '이 문제 풀기' ?></button>
-          <details><summary class="meta">힌트</summary><pre><?= h($e['hint']) ?></pre></details>
         </div>
+        <?php if (!$locked): ?>
+        <div class="help">
+          <?php foreach ($e['hints'] as $i => $hint): ?>
+          <details><summary class="meta">힌트 <?= $i + 1 ?></summary><pre><?= h($hint) ?></pre></details>
+          <?php endforeach; ?>
+          <details class="answer"><summary class="meta">정답 보기</summary><pre><?= h(solution_sql($e)) ?></pre>
+            <button class="small fill" type="button" data-sql="<?= h(solution_sql($e)) ?>">칸에 넣기</button>
+            <span class="meta">정답을 실행해 결과를 본 뒤<?= isset($e['check']) ? ' [다 했으면 확인]' : ' [채점]' ?>을 누르면 완료로 표시됩니다.</span></details>
+        </div>
+        <?php endif; ?>
       </div>
       <?php endforeach; ?>
       <h2>테이블과 칸</h2>
@@ -122,6 +134,21 @@ page_head('B SQL 실습실', $u, 'sql.php');
     };
   });
   gradeBtn.onclick = function () { if (current) grade(current, true); };
+  // [칸에 넣고 실행]: 정답 SQL을 입력 칸에 넣고 바로 실행합니다. 결과 비교형이면 이 문제를 채점할 문제로 고릅니다.
+  document.querySelectorAll('.ex .fill').forEach(function (b) {
+    b.onclick = function () {
+      var box = b.closest('.ex'), id = box.dataset.ex;
+      sql.value = b.dataset.sql;
+      if (box.dataset.check !== '1') {
+        current = id; gradeBtn.hidden = false;
+        exbox.hidden = false; exbox.className = 'notice ok'; exbox.textContent = id.toUpperCase() + ' 정답 SQL을 칸에 넣고 실행했습니다. 결과를 보고 [채점]을 누르세요. 칸의 SQL을 고쳐 다시 실행해 봐도 됩니다.';
+      } else {
+        exbox.hidden = false; exbox.className = 'notice ok'; exbox.textContent = id.toUpperCase() + ' 정답 SQL을 칸에 넣고 실행했습니다. 결과를 본 뒤 문제의 [다 했으면 확인]을 누르세요.';
+      }
+      window.scrollTo({ top: sql.getBoundingClientRect().top + window.scrollY - 120, behavior: 'smooth' });
+      run();
+    };
+  });
   var reset = document.getElementById('reset');
   if (reset) reset.onclick = function () {
     if (!confirm('내 DB를 지우고 목록 DB의 새 복사본으로 바꿀까요? 내가 만든 테이블과 고친 내용이 모두 사라집니다.')) return;

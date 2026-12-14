@@ -11,6 +11,14 @@ const SITE_QUOTA = 50 * 1024 * 1024;      // 학생 한 명의 홈페이지 폴�
 const SITE_FILE_MAX = 20 * 1024 * 1024;   // 홈페이지에 올리는 파일 하나의 한도
 const ARCHIVE_FILE_MAX = 100 * 1024 * 1024; // 아카이브에 올리는 파일 하나의 한도
 const ARCHIVE_PER_STUDENT = 20;           // 학생 한 명이 아카이브에 넣을 수 있는 자료 수
+/** 실습실 머리에 늘 보이는 박주현 웹사이트 링크 */
+const SITE_HOME = 'https://parkjuhyun-jnu.github.io/';
+const SITE_LINKS = [
+    '수업 안내' => SITE_HOME . 'course.html?id=metadata-2026-2',
+    '기말 과제' => SITE_HOME . 'materials/metadata-2026-2/final-project/',
+    '제출하기' => SITE_HOME . 'upload.html?course=metadata-2026-2',
+    '박주현 웹사이트' => SITE_HOME,
+];
 
 function h($s): string { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
 
@@ -118,7 +126,7 @@ function valid_id(string $id): bool { return (bool) preg_match('/^[a-z][a-z0-9]{
 
 // ---------- 화면 ----------
 function page_head(string $title, ?array $u = null, string $here = ''): void {
-    $nav = ['index.php' => '처음', 'home.php' => 'A 내 홈페이지', 'sql.php' => 'B SQL 실습실', 'archive.php' => 'C 우리 반 아카이브'];
+    $nav = ['index.php' => '처음', 'home.php' => 'A 내 홈페이지', 'sql.php' => 'B SQL 실습실', 'quiz.php' => '출석 평가', 'archive.php' => 'C 우리 반 아카이브', 'excel.php' => 'D 엑셀로 DB 만들기'];
     ?><!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -134,7 +142,10 @@ function page_head(string $title, ?array $u = null, string $here = ''): void {
   <?php if ($u): ?>
   <nav><?php foreach ($nav as $href => $label): ?><a href="<?= $href ?>"<?= $here === $href ? ' aria-current="page"' : '' ?>><?= h($label) ?></a><?php endforeach; ?>
     <?php if (!empty($u['teacher'])): ?><a href="teacher.php"<?= $here === 'teacher.php' ? ' aria-current="page"' : '' ?>>교수 화면</a><?php endif; ?></nav>
+  <span class="out"><?php foreach (SITE_LINKS as $label => $href): ?><a href="<?= h($href) ?>" target="_blank" rel="noopener"><?= h($label) ?> ↗</a><?php endforeach; ?></span>
   <span class="who-am-i"><?= h($u['name']) ?><?= empty($u['teacher']) ? ' (' . h($u['id']) . ')' : '' ?>, <a href="logout.php">나가기</a></span>
+  <?php else: ?>
+  <span class="out"><?php foreach (SITE_LINKS as $label => $href): ?><a href="<?= h($href) ?>" target="_blank" rel="noopener"><?= h($label) ?> ↗</a><?php endforeach; ?></span>
   <?php endif; ?>
 </header>
 <main class="wide">
@@ -143,7 +154,7 @@ function page_head(string $title, ?array $u = null, string $here = ''): void {
 
 function page_foot(): void {
     ?>
-  <footer>전남대학교 문헌정보학과 메타데이터와아카이빙연구 수업 실습실. 권장도서 목록 출처: (사)어린이도서연구회 ‘추천 목록’의 서지 사항(소개글은 싣지 않음).</footer>
+  <footer><a href="<?= h(SITE_LINKS['수업 안내']) ?>" target="_blank" rel="noopener">박주현 웹사이트의 수업 안내</a> · <a href="<?= h(SITE_LINKS['기말 과제']) ?>" target="_blank" rel="noopener">기말 과제 안내</a> · <a href="<?= h(SITE_LINKS['제출하기']) ?>" target="_blank" rel="noopener">결과물 제출하기</a><br>전남대학교 문헌정보학과 메타데이터와아카이빙연구 수업 실습실. 권장도서 목록 출처: (사)어린이도서연구회 ‘추천 목록’의 서지 사항(소개글은 싣지 않음).</footer>
 </main>
 <script>window.LAB_CSRF = <?= json_encode($_SESSION['csrf'] ?? '') ?>;</script>
 </body>

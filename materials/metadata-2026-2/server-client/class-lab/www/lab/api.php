@@ -1,7 +1,7 @@
 <?php
 // 실습실의 JSON API. 화면의 자바스크립트가 부릅니다.
-require __DIR__ . '/../../lib/sqlrun.php';
-require __DIR__ . '/../../lib/exercises.php';
+require __DIR__ . '/../../lib/quiz.php';   // sqlrun.php, exercises.php, grade.php를 함께 불러옵니다
+require __DIR__ . '/../../lib/sites.php';
 $u = me();
 if (!$u) json_out(['ok' => false, 'error' => '로그인이 끊겼습니다. 새로고침해 주세요.'], 401);
 $action = $_GET['action'] ?? '';
@@ -46,7 +46,8 @@ if ($action === 'sql') {
     $mode = SQL_SETS[$set]['mode'] ?? 'catalog';
     if ($mode !== 'catalog' && !$uid) json_out(['ok' => false, 'error' => '교수 화면에서는 B1, B2만 실행합니다.']);
     $sql = (string) ($_POST['sql'] ?? '');
-    if (strlen($sql) > 20000) json_out(['ok' => false, 'error' => 'SQL이 너무 깁니다.']);
+    // 내 DB에는 엑셀로 만든 넣기 SQL이 길게 들어올 수 있어 더 길게 받습니다.
+    if (strlen($sql) > ($mode === 'mydb' ? 400000 : 20000)) json_out(['ok' => false, 'error' => 'SQL이 너무 깁니다.']);
     json_out(run_sql($mode, $sql, $uid));
 }
 
@@ -70,26 +71,35 @@ if ($action === 'check') {
         if ($st) { if (strpos($ex['check'], ':user') !== false) $st->bindValue(':user', $uid); $r = @$st->execute(); $pass = $r && (int) ($r->fetchArray(SQLITE3_NUM)[0] ?? 0) === 1; }
         $why = $pass ? '' : '아직 조건에 맞지 않습니다. 문제를 다시 읽고, 결과를 SELECT로 확인해 보세요.';
     } else {
-        $sql = (string) ($_POST['sql'] ?? '');
-        $mine = run_sql($mode, $sql, $uid);
-        $t = last_table($mine);
-        if (!$t) { $why = empty($mine['ok']) ? ($mine['error'] ?? '실행하지 못했습니다.') : ''; foreach (($mine['results'] ?? []) as $r) if (!empty($r['error'])) $why = $r['error']; $why = $why ?: '결과 표가 나오는 SELECT를 써 주세요.'; }
-        else {
-            foreach ($ex['answer'] as $ans) {
-                $a = last_table(run_sql($mode === 'shared' ? 'shared' : 'catalog', $ans, $uid));
-                if ($a && same_table($t, $a, !empty($ex['ordered']))) { $pass = true; break; }
-                if ($a && !$why) {
-                    if (count($t['columns']) !== count($a['columns'])) $why = '결과의 칸 수가 다릅니다(정답은 ' . count($a['columns']) . '칸). 문제에서 보이라는 칸만 SELECT 하세요.';
-                    elseif (count($t['rows']) !== count($a['rows'])) $why = '결과의 줄 수가 다릅니다(내 결과 ' . count($t['rows']) . '줄). 조건(WHERE)을 다시 보세요.';
-                    elseif (!empty($ex['ordered'])) $why = '값이나 순서가 다릅니다. ORDER BY를 확인하세요.';
-                    else $why = '값이 다릅니다. 조건과 계산을 다시 보세요.';
-                }
-            }
-        }
+        $g = grade_compare($ex, (string) ($_POST['sql'] ?? ''), $uid);
+        $pass = $g['pass']; $why = $g['why'];
     }
     if ($pass) $why = '';
     if ($pass) qexec('INSERT OR IGNORE INTO solved (student_id, ex_id, at) VALUES (?,?,?)', [$uid, $ex['id'], now()]);
     json_out(['ok' => true, 'pass' => $pass, 'why' => $why]);
+}
+
+if ($action === 'quiz_save') {
+    if (!$uid) json_out(['ok' => false]);
+    $q = quiz_open($uid);
+    if (!$q) json_out(['ok' => false, 'error' => '응시 중인 평가가 없습니다.']);
+    quiz_save($q, (string) ($_POST['ex'] ?? ''), (string) ($_POST['sql'] ?? ''));
+    json_out(['ok' => true]);
+}
+
+if ($action === 'site_save') {
+    // D 엑셀로 DB 만들기: 만든 검색 페이지를 내 홈페이지 폴더에 저장합니다.
+    if (!$uid) json_out(['ok' => false, 'error' => '학생만 씁니다.']);
+    if (time() > strtotime(BONUS_DEADLINE)) json_out(['ok' => false, 'error' => '가산점 실습은 12월 21일(월) 23:59에 마감했습니다.']);
+    $name = (string) ($_POST['name'] ?? '');
+    $text = str_replace("\r\n", "\n", (string) ($_POST['text'] ?? ''));
+    if (!valid_name($name) || !in_array(ext_of($name), SITE_TEXT, true)) json_out(['ok' => false, 'error' => '파일 이름은 영문으로, 끝에 .html이나 .json을 붙여 주세요.']);
+    ensure_site($uid, $u['name']);
+    $f = site_dir($uid) . '/' . $name;
+    $old = is_file($f) ? filesize($f) : 0;
+    if (site_usage($uid) - $old + strlen($text) > SITE_QUOTA) json_out(['ok' => false, 'error' => '내 홈페이지 폴더가 가득 찼습니다.']);
+    file_put_contents($f, $text);
+    json_out(['ok' => true, 'url' => '/u/' . $uid . '/' . $name, 'existed' => $old > 0]);
 }
 
 if ($action === 'mydb_reset') {

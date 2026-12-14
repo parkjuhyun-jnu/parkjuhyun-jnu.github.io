@@ -86,7 +86,7 @@ ensure_site($id, $u['name']);
 $base = server_base();
 $siteFiles = count(list_site($id, ''));
 $solved = q1('SELECT COUNT(*) AS n FROM solved WHERE student_id = ?', [$id])['n'];
-require __DIR__ . '/../../lib/exercises.php';
+require __DIR__ . '/../../lib/quiz.php';   // exercises.php도 함께
 $items = q1('SELECT COUNT(*) AS n FROM item WHERE owner = ?', [$id])['n'];
 $visits = q1('SELECT COUNT(*) AS n FROM visit WHERE site = ?', [$id])['n'];
 $classmates = qall('SELECT id, name FROM student ORDER BY name');
@@ -94,7 +94,16 @@ page_head('처음', $u, 'index.php');
 ?>
   <span class="step">학생 실습실</span>
   <h1><?= h($u['name']) ?>님, 어서 오세요</h1>
-  <p>세 가지 실습이 있습니다. 순서대로 하면 좋지만, 어느 것부터 해도 됩니다.</p>
+  <div class="notice">
+    <b>12월 10일(목) 휴강 대체 수업</b>: <a href="sql.php?set=catalog">B1</a>과 <a href="sql.php?set=norm">B2</a>를 연습한 뒤
+    <a href="quiz.php">출석 평가</a>에서 5문항 가운데 3문항(60점) 이상 맞히면 출석으로 인정합니다(60점 미만이면 하루 5회까지 다시 응시, 12월 21일(월) 23:59까지).
+    <?php $qs = quiz_summary($id); ?><?= $qs['best'] !== null && $qs['best'] >= QUIZ_PASS ? ' <span class="badge ok">출석 인정</span>' : '' ?><br>
+    <b>기말 과제</b>는 이 실습실이 아니라 엑셀 파일(메타데이터, 레벨, 레코드)과 발표자료를
+    <a href="<?= h(SITE_LINKS['제출하기']) ?>" target="_blank" rel="noopener">박주현 웹사이트의 제출하기</a>로 내는 것입니다(12월 21일(월) 23:59까지).
+    내 엑셀로 <a href="excel.php">D 엑셀로 DB 만들기</a>를 해서 내 홈페이지에 검색 페이지까지 공개하면 가산점 2점입니다(12월 21일(월) 23:59까지).
+    <a href="<?= h(SITE_LINKS['기말 과제']) ?>" target="_blank" rel="noopener">기말 과제 안내 보기</a>
+  </div>
+  <p>네 가지 실습이 있습니다. 순서대로 하면 좋지만, 어느 것부터 해도 됩니다.</p>
 
   <nav class="steps three">
     <a href="home.php"><span class="step">A 서버</span><br><b>내 홈페이지 올리기</b><br>
@@ -106,6 +115,9 @@ page_head('처음', $u, 'index.php');
     <a href="archive.php"><span class="step">C 아카이빙</span><br><b>우리 반 아카이브</b><br>
       <span class="muted">사진, 소리, 영상을 올리면 서버가 체크섬과 기술 메타데이터, 이용본을 만듭니다. 기술(記述) 메타데이터를 달고, 고정성을 검사하고, 꾸러미(BagIt)로 내려받습니다.</span>
       <span class="progress">내가 넣은 자료 <?= $items ?>건</span></a>
+    <a href="excel.php"><span class="step">D 내 자료로</span><br><b>엑셀로 DB 만들기</b><br>
+      <span class="muted">내가 만든 엑셀(메타데이터, 레벨, 레코드)을 올리면 표 만들기 SQL과 넣기 SQL이 생깁니다. 내 DB에 넣고, SQL로 검색하고, 내 홈페이지에 검색 페이지를 공개합니다.</span>
+      <span class="progress"><?= is_file(site_dir($id) . '/search.html') ? '내 검색 페이지 있음' : '아직 검색 페이지 없음' ?></span></a>
   </nav>
 
   <h2>서버 안에서 내 자리</h2>

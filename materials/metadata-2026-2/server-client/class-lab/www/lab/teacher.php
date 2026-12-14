@@ -3,7 +3,7 @@
 // 문제 답 보기, 진도와 아카이브 메타데이터 CSV 내려받기.
 require __DIR__ . '/../../lib/archive.php';
 require __DIR__ . '/../../lib/sites.php';
-require __DIR__ . '/../../lib/exercises.php';
+require __DIR__ . '/../../lib/quiz.php';   // 출석 평가(exercises.php도 함께)
 $u = require_login();
 if (!$u['teacher']) { header('Location: ./'); exit; }
 
@@ -15,6 +15,7 @@ function delete_student(string $id): void {
     rrmdir(site_dir($id));
     foreach (['', '-journal', '-wal', '-shm'] as $x) @unlink(LAB_VAR . "/mydb/$id.db$x");
     qexec('DELETE FROM solved WHERE student_id = ?', [$id]);
+    quiz_init(); qexec('DELETE FROM quiz WHERE student_id = ?', [$id]);
     qexec('DELETE FROM visit WHERE site = ?', [$id]);
     qexec('DELETE FROM student WHERE id = ?', [$id]);
     $db = shared_db(); $st = $db->prepare('DELETE FROM reading_log WHERE student = ?'); $st->bindValue(1, $id); $st->execute(); $db->close();
@@ -69,6 +70,17 @@ if ($export === 'archive') {
         $rows[] = $row;
     }
     csv_out('우리반_아카이브_메타데이터_' . date('Ymd') . '.csv', $head, $rows);
+}
+$quizSum = []; foreach ($students as $st) $quizSum[$st['id']] = quiz_summary($st['id']);
+if ($export === 'quiz') {
+    $head = ['아이디', '이름', '응시 횟수', '최고 점수(100점)', '출석 인정(60점 이상)', '처음 통과한 때', '기한(' . QUIZ_DEADLINE . ') 안에 통과'];
+    $rows = [];
+    foreach ($students as $st) {
+        $q = $quizSum[$st['id']];
+        $ok = $q['best'] !== null && $q['best'] >= QUIZ_PASS;
+        $rows[] = [$st['id'], $st['name'], $q['tries'], $q['best'] === null ? '' : $q['best'] * QUIZ_POINT, $ok ? '인정' : '', $q['passed_at'] ?? '', $ok && $q['passed_at'] <= QUIZ_DEADLINE ? '예' : ''];
+    }
+    csv_out('출석평가_' . date('Ymd') . '.csv', $head, $rows);
 }
 if ($export === 'log') {
     $db = shared_db(); $res = $db->query('SELECT * FROM reading_log ORDER BY id'); $rows = [];
@@ -164,6 +176,22 @@ page_head('교수 화면', $u, 'teacher.php');
       </tr>
     <?php endforeach; ?>
     <?php if (!$students): ?><tr><td colspan="<?= 6 + count($sets) ?>" class="muted">아직 들어온 학생이 없습니다.</td></tr><?php endif; ?>
+    </tbody>
+  </table></div>
+
+  <h2 id="quiz">출석 평가 (<?= h(QUIZ_FOR) ?> 휴강 대체 수업)</h2>
+  <p class="muted">B1, B2 문제 <?= count(quiz_pool()) ?>개 가운데 <?= QUIZ_N ?>문항을 무작위로 내고(한 문항 <?= QUIZ_POINT ?>점), 60점 이상이면 출석으로 봅니다. 60점 미만이면 하루 <?= QUIZ_PER_DAY ?>회까지 다시 응시하고, 통과하면 더 응시하지 않습니다. 기한 <?= h(QUIZ_DEADLINE) ?>.
+    <?php $passN = count(array_filter($quizSum, fn($q) => $q['best'] !== null && $q['best'] >= QUIZ_PASS)); ?>지금 출석 인정 <b><?= $passN ?></b>명 / 학생 <?= count($students) ?>명.</p>
+  <p><a class="btn" href="?export=quiz">출석 평가 CSV 내려받기</a></p>
+  <div style="overflow:auto"><table class="grid">
+    <thead><tr><th>아이디</th><th>이름</th><th>응시 횟수</th><th>최고 점수</th><th>출석</th><th>처음 통과한 때</th></tr></thead>
+    <tbody>
+    <?php foreach ($students as $st): $q = $quizSum[$st['id']]; $ok = $q['best'] !== null && $q['best'] >= QUIZ_PASS; ?>
+      <tr><td><?= h($st['id']) ?></td><td><?= h($st['name']) ?></td><td><?= $q['tries'] ?></td>
+        <td><?= quiz_points($q['best']) ?></td>
+        <td><?= $ok ? '<span class="badge ok">인정</span>' : ($q['tries'] ? '<span class="badge warn">아직</span>' : '<span class="badge">응시 안 함</span>') ?></td>
+        <td><small><?= h($q['passed_at'] ?? '') ?><?= $ok && $q['passed_at'] > QUIZ_DEADLINE ? ' (기한 뒤)' : '' ?></small></td></tr>
+    <?php endforeach; ?>
     </tbody>
   </table></div>
 

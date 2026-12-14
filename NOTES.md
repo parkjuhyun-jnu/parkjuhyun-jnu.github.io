@@ -2,6 +2,19 @@
 
 세션마다 만든 파일과 바꾼 곳을 전체 경로와 함께 적습니다. 최근 것이 위입니다.
 
+## 2026. 12. 13.~14. 메타데이터 기말 과제 다시 안내, 12월 10일 대체 수업(출석 평가), 실습실 D 엑셀로 DB 만들기
+
+- 사용자 결정: 기말 과제는 엑셀 파일(메타데이터, 레벨, 레코드)과 발표자료를 12/21(월) 23:59까지 제출하고 12/22(화) 19:30 사회과학대학 328호에서 발표함. 배점은 엑셀 60(현상 선정과 요구 10, 요소 정의 20, 레벨 15, 레코드 15)과 발표 40(내용 25, 질의응답 15). 실습실은 12/10 휴강 대체 수업으로 씀(B1, B2에서 5문항, 60점 이상이면 출석, 하루 5회, 통과하면 더 응시 못 함, 12/21 23:59까지). 내 엑셀로 D를 해서 search.html을 공개하면 가산 2점(12/21 23:59 뒤 저장 막음)
+- 웹사이트:
+  - `F:\UseAI\박주현 웹사이트\materials\metadata-2026-2\final-project\index.html` — 새 기말 과제 안내로 다시 씀
+  - `F:\UseAI\박주현 웹사이트\materials\metadata-2026-2\final-project\previous-20261206.html` — 12월 6일판 옛 안내(참고, noindex)
+  - `F:\UseAI\박주현 웹사이트\materials\metadata-2026-2\final-project\metadata-excel-template.xlsx` — 엑셀 양식(작성 예: 학교도서관 독서 행사 기록), 만드는 스크립트 `...\final-project\tools\make_excel_template.py`(실습실 보기 파일 `class-lab\www\lab\files\sample-records.xlsx`도 만듦)
+  - `start.html`, `builder.html`, `sql-guide.html`에 참고 자료 표시, `materials\metadata-2026-2\index.html`, `server-client\lab.html`, `data\courses.json`을 새 일정으로 고침
+- 실습실(`...\server-client\class-lab\`): 문제마다 단계별 힌트, 정답 보기, [칸에 넣기](`lib\exercises.php`, `www\lab\sql.php`), 출석 평가(`lib\quiz.php`, `lib\grade.php`, `www\lab\quiz.php`, 교수 화면 표와 CSV), D 엑셀로 DB 만들기(`www\lab\excel.php`, api의 `site_save`), 박주현 웹사이트로 가는 링크(`lib\app.php`). B4 정답 m2, m6의 외래 키 오류를 고침
+- 시험: 이 PC에 PHP 8.3(winget `PHP.PHP.8.3`)을 깔고 임시 데이터로 띄워 정답 29개 채점, 출석 평가 흐름(40점 불통과, 60점 통과 뒤 막힘), 교수 화면, D 6단계(보기 엑셀 10건, 레벨 검사가 '초등' 찾음, search.html 검색과 거르기)를 확인함. selftest의 문제 16개는 Windows에 없는 ffmpeg, exiftool 등과 포트 8080 검사 때문임
+- 설치 묶음 `...\server-client\class-lab.zip`을 다시 만듦. 서버에는 가비아 콘솔에서 install 명령을 돌려야 반영됨
+- 수강생 안내문: 교수가 고친 원문 `F:\UseAI\박주현 웹사이트\제공 자료\기말과제 AI 체험 20261213\수강생_안내문_교수수정본_20261213.md`(사이트에 올리지 않음)
+
 ## 2026. 12. 13. 메타데이터 기말 과제를 AI로 수행해 본 체험과 개선안
 
 - Claude가 대학원생처럼 전남대 AI(GPT, Gemini)와 내장 브라우저로 기말 과제의 서버 부분(내 DB 10건, 아카이브 대리물 10건, 내 홈페이지 파일 6개)을 끝까지 수행함. 시험 계정 `aitest`(서버 `/u/aitest/`), 처음 비밀번호는 교수가 직접 넣음. 사이트 파일은 고치지 않음

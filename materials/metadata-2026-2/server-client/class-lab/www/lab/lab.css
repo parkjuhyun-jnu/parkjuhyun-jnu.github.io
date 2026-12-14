@@ -67,3 +67,19 @@ progress { width: 100%; height: 1rem; }
 .drop.over { border-color: var(--navy); background: var(--wash); }
 form.inline { display: inline; }
 ol.tasks { list-style: none; padding: 0; }
+
+/* 2026. 12. 13. 단계 힌트, 정답 보기, 출석 평가, 엑셀로 DB 만들기, 바깥 링크 */
+.ex .help { display: flex; flex-wrap: wrap; gap: .1rem .9rem; margin-top: .35rem; }
+.ex .help details { min-width: 0; }
+.ex .help details[open] { flex-basis: 100%; }
+.ex .help pre { white-space: pre-wrap; margin: .3rem 0; font-size: .85rem; background: var(--wash); padding: .45rem .6rem; border-radius: 8px; }
+.ex .help details.answer pre { border-left: 3px solid var(--gold); }
+.quizq { margin: .8rem 0; }
+.quizq textarea { min-height: 7rem; }
+.labbar .out { display: flex; flex-wrap: wrap; gap: .2rem .8rem; font-size: .85rem; }
+.labbar .out a { color: var(--soft); text-decoration: none; border-bottom: 1px dotted var(--faint); }
+.labbar .out a:hover { color: var(--navy); }
+.xl-steps { counter-reset: xl; list-style: none; padding: 0; }
+.xl-steps > li { counter-increment: xl; border: 1px solid var(--line); border-radius: 12px; padding: .8rem 1rem; margin: .7rem 0; background: var(--card); }
+.xl-steps > li::before { content: counter(xl) '단계'; display: inline-block; font-size: .75rem; font-weight: 800; color: var(--gold); margin-bottom: .3rem; }
+.xl-warn li { color: var(--warn); }
