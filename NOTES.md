@@ -2,6 +2,22 @@
 
 세션마다 만든 파일과 바꾼 곳을 전체 경로와 함께 적습니다. 최근 것이 위입니다.
 
+## 2026. 12. 28. 디자인 고르기를 네 가지(연구, 독서, 도서관, 디지털)로 바꿈
+
+- 사용자 지시: "디자인 메뉴를 적용하는 것이 이상해. 나의 특징에 맞는 디자인을 4개 골라줘. 하나는 '독서', 다른 하나는 '도서관', 다른 하나는 '디지털'. 다른 사이트 최소 100개를 검색하고 적합한 디자인을 적용해 줘." 조사와 CSS 초안은 Claude Duet(무료 크레딧)에 맡기고, 이 저장소에 넣고 화면으로 확인하는 일은 '박주현 웹사이트' 세션(세션 폴더 `G:\내 드라이브\UseAI\박주현 웹사이트`)이 하였다.
+- 고치기 전의 문제: 기본과 '다듬은 판'은 첫 화면이 거의 같았고, '장서 카드'도 바탕색과 카드 테두리만 조금 달랐다. 선택지 설명이 만든 도구 이름('impeccable 스킬로 다듬음', 'frontend-design 스킬')이었다.
+- 네 디자인(`data-design` 값): 연구 `research`(기본, 흰 바탕에 선과 번호, Noto Serif KR), 독서 `reading`(미색 종이, Nanum Myeongjo와 Gowun Batang, 장 번호와 가름끈), 도서관 `library`(회녹색 바탕에 미색 목록 카드, Hahmlet과 Nanum Gothic Coding, 청구 기호 라벨과 도장), 디지털 `digital`(격자와 먹선, IBM Plex Sans KR과 Nanum Gothic Coding). 넷째를 '연구'로 정한 까닭은 `PRODUCT.md`의 '연구자로서의 신뢰'이다.
+- 바꾼 파일:
+  - `F:\UseAI\박주현 웹사이트\assets\css\style.css` — 20절(선택 단추에 미리 보기 색 칸을 더함), 21~24절(네 디자인)을 새로 쓰고, 옛 21~22절(`refined`, `catalog`)과 5절의 `catalog` 두 줄을 지움
+  - `F:\UseAI\박주현 웹사이트\assets\js\common.js` — '디자인 선택': `DESIGNS` 네 가지, `DESIGN_DEFAULT`(연구), `DESIGN_FONTS`, `DESIGN_ALIASES`(옛 값 `refined`는 `research`로, `catalog`는 `library`로 넘김), `rememberDesign()`(기본 디자인은 기억하지 않음)
+  - `F:\UseAI\박주현 웹사이트\index.html` — 주석 두 곳, `README.md` 67행, `PRODUCT.md` 37행의 문구
+- 연구가 기본인 방식: `common.js`를 `</body>` 앞에서 부르므로, 스크립트가 돌기 전에도 연구가 보이게 21절의 선택자를 `:root:is([data-design="research"], :not([data-design]))`로 묶었다. 1~19절의 옛 기본 모양은 방문자에게 그대로 보이지 않는다. 새 부품을 만들 때는 1~19절의 토큰만 쓰면 네 디자인이 따라온다.
+- Duet 초안에서 이 세션이 고친 것: 연구 선택자를 위처럼 묶음, 연구의 수치 줄 세로선을 480px 아래에서 뺌, 독서(881~960px)와 디지털(881~1000px)에서 머리 메뉴가 넘치지 않게 글자를 줄임, 도서관과 디지털의 수강생 바로가기 띠를 어두운 화면에서 짙은 면으로 뒤집음.
+- 확인(로컬 서버, Claude 앱 내장 브라우저): 첫 화면을 네 디자인의 밝은 화면과 어두운 화면으로 봄. `research.html`, `courses.html`, `gallery.html`, `about.html`을 디자인을 바꾸어 봄. 열두 쪽(`index`, `about`, `research`, `courses`, `media`, `gallery`, `resources`, `upload`, `surveys`, `cv`, `en`, `booklists`)이 375px와 1280px에서 네 디자인 모두 가로로 넘치지 않음. 선택 단추로 고르기, 새로 고친 뒤 기억, 옛 값 넘기기를 확인함. `tools/check-site.py` 오류 0건.
+- 확인하지 못한 것: 실제 휴대폰과 사파리. `materials/` 아래 수업 자료 쪽은 한 쪽씩 보지 않았다(공통 스타일과 스크립트를 쓰는 쪽은 디자인이 함께 바뀐다).
+- 근거 자료(사이트에 올리지 않음): `G:\내 드라이브\UseAI\박주현 웹사이트\디자인 4종 20261228\Duet결과\`의 `디자인조사_100곳_20261228.md`(화면으로 연 113곳: 독서 29, 도서관 28, 디지털 27, 연구 29, 국내 55곳), `디자인정의_4종_20261228.md`(토큰 값, 명도 대비 표, 쪽별 점검 목록), `css_*.md` 네 개. 원본은 드라이브 `UseAI_전달 > Duet점검 > 결과 > 박주현 웹사이트`.
+- 디자인을 더하거나 고치는 법: `style.css`에 `[data-design="값"]`으로 시작하는 절을 쓰고 `common.js`의 `DESIGNS`에 한 줄(이름, 설명, 미리 보기 색 세 개)을 더한다. 새 글꼴은 `DESIGN_FONTS`에 주소를 넣는다.
+
 ## 2026. 12. 14. 소개 페이지에 유튜브 채널 링크
 
 - 채널: K-Book Pop(https://www.youtube.com/@kbookpop, '유튜브 채널 생성' 세션에서 만듦)

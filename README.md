@@ -64,7 +64,7 @@ python -m http.server 5173
 | `materials/kdc-shelf/index.html` | 수업 페이지 '수업 도구'의 KDC 서가 정리 게임(혼자 서는 페이지, 문제는 파일 안 `ITEMS`). 수업 도구 목록은 `courses.html`의 '수업 도구' 절 |
 | `materials/kdc-breakout/index.html` | 수업 페이지 '수업 도구'의 KDC 벽돌깨기 게임(혼자 서는 페이지). 분류표는 파일 안 `MAIN`·`DIV`, 문제는 `BOOKS`(책·설명·정답 강목·헷갈리는 까닭) |
 | `assets/css/style.css` 맨 위 `:root` | 사이트 전체 색 |
-| `assets/css/style.css` 20~22절 | 디자인 고르기 단추와 두 디자인(다듬은 판·장서 카드). 단추 동작은 `assets/js/common.js`의 '디자인 선택' |
+| `assets/css/style.css` 20~24절 | 디자인 고르기 단추와 네 디자인(연구, 독서, 도서관, 디지털). 연구가 기본이다. 단추 동작과 선택지 이름, 미리 보기 색, 글꼴 주소는 `assets/js/common.js`의 '디자인 선택' |
 | `PRODUCT.md` | impeccable 스킬이 디자인 판단의 기준으로 읽는 사이트 설명(주 방문자, 목적) |
 | `assets/js/config.js` | Supabase 연결 정보, 파일 크기·형식 제한 |
 | `assets/js/layout.js` | 모든 페이지 아래쪽 꼬리말(연락처 등) |

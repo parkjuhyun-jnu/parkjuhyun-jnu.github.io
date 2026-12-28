@@ -108,21 +108,29 @@ function currentTheme() {
 }
 
 /* ---------- 디자인 선택 ----------
-   방문자가 머리글의 '디자인' 단추로 세 가지 중 하나를 고릅니다.
-   고른 값은 그 브라우저에만 기억됩니다. 스타일은 style.css 20~22절. */
+   방문자가 머리글의 '디자인' 단추로 네 가지 중 하나를 고릅니다.
+   고른 값은 그 브라우저에만 기억됩니다. 스타일은 style.css 20~24절.
+   처음 온 방문자에게는 '연구'가 보입니다. sw는 미리 보기 색(바탕, 글자, 강조)입니다. */
+const DESIGN_DEFAULT = 'research';
 const DESIGNS = [
-  { id: '',        ko: '기본',      en: 'Default',  noteKo: '처음 디자인',            noteEn: 'Original design' },
-  { id: 'refined', ko: '다듬은 판', en: 'Refined',  noteKo: 'impeccable 스킬로 다듬음', noteEn: 'Refined with impeccable' },
-  { id: 'catalog', ko: '장서 카드', en: 'Catalog',  noteKo: 'frontend-design 스킬',  noteEn: 'Made with frontend-design' },
+  { id: 'research', ko: '연구',   en: 'Research', noteKo: '학술지처럼 선과 번호로 정리한 기본 화면', noteEn: 'Ruled and numbered like a journal (default)',   sw: ['#ffffff', '#15181d', '#1b3358'] },
+  { id: 'reading',  ko: '독서',   en: 'Reading',  noteKo: '종이책의 본문처럼 차분히 읽히는 화면',     noteEn: 'Calm pages set like a printed book',           sw: ['#f4eee1', '#241f1a', '#855312'] },
+  { id: 'library',  ko: '도서관', en: 'Library',  noteKo: '서가와 목록 카드가 떠오르는 화면',         noteEn: 'Shelves, call-number labels and catalog cards', sw: ['#e7eae2', '#1e241f', '#1f4d3f'] },
+  { id: 'digital',  ko: '디지털', en: 'Digital',  noteKo: '격자와 고정폭 글자로 짠 데이터 화면',     noteEn: 'A data screen of grids and monospace labels',  sw: ['#f2f4f7', '#0b0f14', '#0f47d6'] },
 ];
+/* 연구는 이미 불러오는 Pretendard와 Noto Serif KR만 씁니다. */
 const DESIGN_FONTS = {
-  catalog: 'https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=Nanum+Gothic+Coding:wght@400;700&display=swap',
+  reading: 'https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@700;800&display=swap',
+  library: 'https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=Nanum+Gothic+Coding:wght@400;700&display=swap',
+  digital: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Gothic+Coding:wght@400;700&display=swap',
 };
+/* 2026. 12. 28. 이전의 디자인 이름을 기억한 브라우저는 가까운 새 디자인으로 넘깁니다. */
+const DESIGN_ALIASES = { refined: 'research', catalog: 'library' };
 function applyDesign(id) {
-  const known = DESIGNS.some((d) => d.id && d.id === id);
-  if (known) document.documentElement.setAttribute('data-design', id);
-  else document.documentElement.removeAttribute('data-design');
-  const href = known && DESIGN_FONTS[id];
+  id = DESIGN_ALIASES[id] || id;
+  if (!DESIGNS.some((d) => d.id === id)) id = DESIGN_DEFAULT;
+  document.documentElement.setAttribute('data-design', id);
+  const href = DESIGN_FONTS[id];
   if (href && !document.querySelector(`link[data-design-font="${id}"]`)) {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -130,9 +138,17 @@ function applyDesign(id) {
     link.dataset.designFont = id;
     document.head.appendChild(link);
   }
-  return known ? id : '';
+  return id;
 }
-applyDesign(store.get('design')); // 깜빡임을 줄이려 즉시 적용
+/** 고른 디자인을 기억합니다. 기본 디자인은 기억하지 않아, 나중에 기본이 바뀌면 따라갑니다. */
+function rememberDesign(id) {
+  if (id === DESIGN_DEFAULT) store.del('design'); else store.set('design', id);
+}
+{
+  const saved = store.get('design');
+  const applied = applyDesign(saved); // 깜빡임을 줄이려 즉시 적용
+  if (saved && saved !== applied) rememberDesign(applied);
+}
 
 function initDesignPicker(navEl) {
   if (!navEl || navEl.querySelector('.design-pick')) return;
@@ -154,12 +170,13 @@ function initDesignPicker(navEl) {
   panel.setAttribute('role', 'group');
   panel.setAttribute('aria-label', en ? 'Site design' : '사이트 디자인');
   panel.innerHTML = DESIGNS.map((d) => `<button type="button" class="design-pick__opt" data-design-id="${d.id}">
-      <strong>${en ? d.en : d.ko}</strong><span>${en ? d.noteEn : d.noteKo}</span></button>`).join('');
+      <span class="design-pick__sw" aria-hidden="true" style="--sw-bg:${d.sw[0]};--sw-ink:${d.sw[1]};--sw-ac:${d.sw[2]}">${en ? 'Aa' : '가'}</span>
+      <strong>${en ? d.en : d.ko}</strong><span class="design-pick__note">${en ? d.noteEn : d.noteKo}</span></button>`).join('');
   wrap.append(btn, panel);
   navEl.insertBefore(wrap, navEl.querySelector('.theme-toggle'));
 
   const paint = () => {
-    const cur = document.documentElement.getAttribute('data-design') || '';
+    const cur = document.documentElement.getAttribute('data-design') || DESIGN_DEFAULT;
     panel.querySelectorAll('.design-pick__opt').forEach((o) => {
       o.setAttribute('aria-pressed', String(o.dataset.designId === cur));
     });
@@ -177,8 +194,7 @@ function initDesignPicker(navEl) {
     e.stopPropagation();
     const opt = e.target.closest('.design-pick__opt');
     if (!opt) return;
-    const id = applyDesign(opt.dataset.designId);
-    if (id) store.set('design', id); else store.del('design');
+    rememberDesign(applyDesign(opt.dataset.designId));
     paint();
     close();
     btn.focus();

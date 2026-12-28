@@ -249,10 +249,8 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
   object-fit: contain; border-radius: 50%; border: 3px solid var(--surface);
   box-shadow: 0 2px 10px rgba(0,0,0,.18); background: var(--surface);
 }
-[data-design="catalog"] .portrait img.portrait__avatar { bottom: calc(1.6rem + 4%); right: calc(.55rem + 5%); }
 @media (max-width: 819px) {
   .portrait img.portrait__avatar { border-width: 2px; }
-  [data-design="catalog"] .portrait img.portrait__avatar { bottom: calc(1rem + 4%); right: calc(.35rem + 4%); }
 }
 
 /* ---------- 6. 첫 화면 진입 카드(연구, 수업, 자료실) ---------- */
@@ -1014,11 +1012,14 @@ textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
 }
 
 /* ==========================================================================
-   20~22. 디자인 고르기
-   머리글의 '디자인' 단추로 세 가지 중 하나를 고릅니다(assets/js/common.js).
-   - 기본: 위 1~19절 그대로
-   - 다듬은 판(data-design="refined"): impeccable 스킬로 기존 디자인을 다듬음
-   - 장서 카드(data-design="catalog"): frontend-design 스킬로 만든 목록 카드 디자인
+   20~24. 디자인 고르기
+   머리글의 '디자인' 단추로 네 가지 중 하나를 고릅니다(assets/js/common.js).
+   - 연구(data-design="research"): 학술지 첫 쪽. 처음 온 방문자에게 보이는 기본 디자인
+   - 독서(data-design="reading"): 미색 종이에 바탕체로 조판한 책의 본문
+   - 도서관(data-design="library"): 서가 앞에 놓인 목록 카드와 청구 기호 라벨
+   - 디지털(data-design="digital"): 격자와 먹선, 고정폭 라벨로 짠 데이터 화면
+   2026. 12. 28.에 사이트 113곳을 조사해 정했습니다(NOTES.md).
+   1~19절의 색과 모양은 네 디자인이 모두 덮어쓰므로 방문자에게 그대로 보이지는 않습니다.
    ========================================================================== */
 
 /* ---------- 20. 디자인 고르기 단추 ---------- */
@@ -1031,18 +1032,26 @@ textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
 .design-pick__btn:hover,
 .design-pick__btn[aria-expanded="true"] { background: var(--surface-2); color: var(--ink); }
 .design-pick__panel {
-  position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: 236px;
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: 288px;
   display: grid; gap: .15rem; padding: .35rem;
   background: var(--surface); border: 1px solid var(--line);
   border-radius: var(--radius-sm); box-shadow: var(--shadow-lg);
 }
 .design-pick__opt {
-  display: grid; gap: .05rem; text-align: left; padding: .55rem .7rem;
+  display: grid; grid-template-columns: auto 1fr; gap: .05rem .7rem; align-items: center;
+  text-align: left; padding: .55rem .7rem;
   border: 0; border-radius: 6px; background: none; color: var(--ink);
   font: inherit; line-height: 1.4; cursor: pointer;
 }
 .design-pick__opt strong { font-size: .92rem; }
-.design-pick__opt span { font-size: .8rem; color: var(--ink-soft); }
+.design-pick__note { font-size: .8rem; color: var(--ink-soft); }
+/* 미리 보기: 그 디자인의 바탕색 위에 글자색 '가', 아래에 강조색 줄 */
+.design-pick__sw {
+  grid-row: 1 / span 2; display: grid; place-items: center; width: 34px; height: 34px;
+  background: var(--sw-bg); color: var(--sw-ink); border: 1px solid var(--line);
+  box-shadow: inset 0 -5px 0 var(--sw-ac);
+  font-size: .95rem; font-weight: 700; line-height: 1; padding-bottom: 4px;
+}
 .design-pick__opt:hover { background: var(--surface-2); }
 .design-pick__opt[aria-pressed="true"] { background: var(--navy-wash); }
 .design-pick__opt[aria-pressed="true"] strong { color: var(--navy); }
@@ -1054,166 +1063,580 @@ textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
   .design-pick__panel { position: static; width: auto; box-shadow: none; margin: 0 0 .4rem; }
 }
 
-/* 새 디자인에서만 쓰는 첫 화면 부품(기본 디자인에서는 숨김) */
+/* 첫 화면의 수치 줄과 수강생 바로가기: 보일지와 모양은 아래 디자인마다 정합니다 */
 .hero__stats, .quick { display: none; }
 .quick__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.3rem; min-height: 52px; }
 .quick__label { font-size: .84rem; font-weight: 700; color: var(--ink-soft); }
 .quick a { display: inline-block; padding: .6rem 0; font-size: .95rem; font-weight: 600; color: var(--navy); }
 
-/* ---------- 21. 다듬은 판 (impeccable: init → critique → typeset·layout·polish) ----------
-   기존 정체성(남색·금색, 명조 제목, 사진)은 그대로 두고
-   ① 연구 성과 숫자를 이름 아래로 ② 휴대폰 사진 작게
-   ③ 보조 글자 대비 4.5:1 이상 ④ 수강생 바로가기를 첫 화면 바로 아래로 */
-:root[data-design="refined"] { --ink-faint: #676c74; }
+/* ---------- 21. 연구 (기본) ----------
+   흰 종이에 선과 번호로 정리한 학술지 첫 쪽. 제목은 Noto Serif KR, 본문은 Pretendard.
+   번호가 붙은 절 제목, 상자 없이 위아래 괘선만 남긴 카드, 이름 아래 수치 줄, 맨 위 남색 띠.
+   기본 디자인이라 data-design 속성이 없을 때에도 걸리게 :is()로 묶었습니다. */
+/* 1. 토큰: 밝은 화면 */
+:root:is([data-design="research"], :not([data-design])) {
+  --paper: #ffffff; --surface: #ffffff; --surface-2: #f3f4f6;
+  --ink: #15181d; --ink-soft: #474d57; --ink-faint: #646b76; --line: #d2d6dc; --line-soft: #e6e8ec;
+  --navy: #1b3358; --navy-hover: #2a4d85; --navy-wash: #edf1f7; --gold: #7a3b2e; --gold-wash: #f6ece8;
+  --t-reading: #2a6248; --t-mil: #1b3358; --t-school: #81452a; --t-policy: #55457f; --t-library: #1f6370;
+  --ok: #2a6248; --warn: #7d5a1a; --danger: #9f342d;
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Malgun Gothic", sans-serif;
+  --font-serif: "Noto Serif KR", "Nanum Myeongjo", Georgia, serif;
+  --radius: 2px; --radius-sm: 2px;
+  --shadow: 0 0 0 transparent;
+  --shadow-lg: 0 1px 2px rgba(21,24,29,.08), 0 10px 28px rgba(21,24,29,.12);
+}
+/* 어두운 화면: 기기 설정을 따를 때 */
 @media (prefers-color-scheme: dark) {
-  :root[data-design="refined"]:not([data-theme="light"]) { --ink-faint: #8c929a; }
-}
-:root[data-design="refined"][data-theme="dark"] { --ink-faint: #8c929a; }
-
-[data-design="refined"] .hero__stats {
-  display: flex; flex-wrap: wrap; gap: .2rem 1.5rem;
-  margin: -.45rem 0 1.3rem; color: var(--ink-soft); font-size: .95rem;
-}
-[data-design="refined"] .hero__stats b {
-  font-family: var(--font-serif); font-size: 1.32rem; font-weight: 700;
-  color: var(--navy); font-variant-numeric: tabular-nums; margin: 0 .1rem 0 .2rem;
-}
-[data-design="refined"] .quick { display: block; background: var(--surface); border-block: 1px solid var(--line); }
-[data-design="refined"] .quick + .section { padding-top: clamp(1.8rem, 4vw, 2.6rem) !important; }
-[data-design="refined"] ::selection { background: var(--navy-wash); color: var(--ink); }
-@media (max-width: 819px) {
-  [data-design="refined"] .hero__grid { gap: 1.1rem; }
-  [data-design="refined"] .portrait {
-    order: -1; width: 96px; justify-self: start; border-radius: 12px;
-    font-size: .68rem; padding: .4rem;
+  :root:is([data-design="research"], :not([data-design])):not([data-theme="light"]) {
+    --paper: #111418; --surface: #171b21; --surface-2: #20252d;
+    --ink: #e7e9ec; --ink-soft: #adb3bc; --ink-faint: #8d949e; --line: #343a44; --line-soft: #272c34;
+    --navy: #a5c0ea; --navy-hover: #c4d6f3; --navy-wash: #1c2636; --gold: #e0a392; --gold-wash: #33221d;
+    --t-reading: #82c4a5; --t-mil: #a5c0ea; --t-school: #dc9d74; --t-policy: #ad9fdc; --t-library: #74c0cc;
+    --ok: #82c4a5; --warn: #ddb26e; --danger: #e58e85;
+    --shadow: 0 0 0 transparent;
+    --shadow-lg: 0 1px 2px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.5);
   }
-  [data-design="refined"] .portrait:has(img) { padding: 0; }
+}
+/* 어두운 화면: 단추로 골랐을 때 */
+:root:is([data-design="research"], :not([data-design]))[data-theme="dark"] {
+  --paper: #111418; --surface: #171b21; --surface-2: #20252d;
+  --ink: #e7e9ec; --ink-soft: #adb3bc; --ink-faint: #8d949e; --line: #343a44; --line-soft: #272c34;
+  --navy: #a5c0ea; --navy-hover: #c4d6f3; --navy-wash: #1c2636; --gold: #e0a392; --gold-wash: #33221d;
+  --t-reading: #82c4a5; --t-mil: #a5c0ea; --t-school: #dc9d74; --t-policy: #ad9fdc; --t-library: #74c0cc;
+  --ok: #82c4a5; --warn: #ddb26e; --danger: #e58e85;
+  --shadow: 0 0 0 transparent;
+  --shadow-lg: 0 1px 2px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.5);
 }
 
-/* ---------- 22. 장서 카드 (frontend-design) ----------
-   도서관 목록 카드: 카드 종이, 위쪽 붉은 가로 괘선, 왼쪽 세로 여백선, 아래 가운데 펀치 구멍.
-   제목은 함렛(Hahmlet), 카드에 타자한 기록 줄은 나눔고딕코딩. */
-:root[data-design="catalog"] {
-  --paper: #e4e8e3; --surface: #fcfaf2; --surface-2: #f2efe4;
-  --ink: #1f232b; --ink-soft: #4a4f57; --ink-faint: #636870;
-  --line: #d4d2c6; --line-soft: #e3e0d4;
-  --navy: #26487f; --navy-hover: #335b9c; --navy-wash: #e6ebf3;
-  --gold: #a8302a; --gold-wash: #f6e4df;
-  --rule: #a8302a; --rule-soft: rgba(168, 48, 42, .45);
+/* 2. 바탕과 글 */
+:root:is([data-design="research"], :not([data-design])) body { counter-reset: sec; font-size: 16px; line-height: 1.75; }
+:root:is([data-design="research"], :not([data-design])) ::selection { background: var(--navy-wash); color: var(--ink); }
+
+/* 3. 머리글: 학술지 표제 줄(맨 위 남색 띠, 아래 먹선) */
+:root:is([data-design="research"], :not([data-design])) .site-header { background: var(--paper); backdrop-filter: none; border-bottom: 1px solid var(--ink); }
+:root:is([data-design="research"], :not([data-design])) .site-header::before { content: ""; display: block; height: 3px; background: var(--navy); }
+:root:is([data-design="research"], :not([data-design])) .brand small { letter-spacing: .06em; color: var(--ink-soft); }
+:root:is([data-design="research"], :not([data-design])) .nav a { border-radius: 0; }
+:root:is([data-design="research"], :not([data-design])) .nav a:hover { background: none; color: var(--navy); }
+:root:is([data-design="research"], :not([data-design])) .nav a[aria-current="page"] { background: none; color: var(--navy); box-shadow: inset 0 -2px 0 var(--navy); }
+:root:is([data-design="research"], :not([data-design])) .design-pick__btn,
+:root:is([data-design="research"], :not([data-design])) .theme-toggle,
+:root:is([data-design="research"], :not([data-design])) .nav-toggle,
+:root:is([data-design="research"], :not([data-design])) .nav .nav-admin { border-radius: 2px; }
+
+/* 4. 절 제목: 번호가 붙고 위에 굵은 선 */
+:root:is([data-design="research"], :not([data-design])) .section + .section { border-top: 0; }
+:root:is([data-design="research"], :not([data-design])) .section-head { counter-increment: sec; border-top: 2px solid var(--ink); padding-top: .9rem; }
+:root:is([data-design="research"], :not([data-design])) .section-head h2 { font-size: clamp(1.3rem, 2.8vw, 1.6rem); }
+:root:is([data-design="research"], :not([data-design])) .section-head h2::before { content: counter(sec) ". "; color: var(--navy); font-variant-numeric: tabular-nums; }
+:root:is([data-design="research"], :not([data-design])) .eyebrow { font-size: .72rem; letter-spacing: .14em; margin-bottom: .35rem; }
+
+/* 5. 첫 화면: 논문 첫 쪽처럼 이름, 선, 수치, 요약 */
+:root:is([data-design="research"], :not([data-design])) .hero { padding-bottom: clamp(1.4rem, 3vw, 2.2rem); }
+:root:is([data-design="research"], :not([data-design])) .hero__eyebrow { background: none; padding: 0; border-radius: 0; font-size: .78rem; font-weight: 700; letter-spacing: .08em; margin-bottom: .8rem; }
+:root:is([data-design="research"], :not([data-design])) .hero__name { font-size: clamp(2.2rem, 5.6vw, 3.1rem); letter-spacing: -.03em; padding-bottom: .7rem; border-bottom: 1px solid var(--ink); margin-bottom: .9rem; }
+:root:is([data-design="research"], :not([data-design])) .hero__name-en { color: var(--ink-soft); font-style: italic; }
+:root:is([data-design="research"], :not([data-design])) .hero__stats { display: flex; flex-wrap: wrap; gap: .5rem 0; margin: 0 0 1.2rem; font-size: .84rem; color: var(--ink-soft); }
+:root:is([data-design="research"], :not([data-design])) .hero__stats span { display: inline-flex; align-items: baseline; gap: .3rem; padding: 0 1.2rem; border-left: 1px solid var(--line); white-space: nowrap; }
+:root:is([data-design="research"], :not([data-design])) .hero__stats span:first-child { padding-left: 0; border-left: 0; }
+/* 휴대폰에서는 수치가 두 줄로 나뉘므로 세로선을 빼고 간격만 둔다 */
+@media (max-width: 480px) {
+  :root:is([data-design="research"], :not([data-design])) .hero__stats span { padding: 0 1.2rem 0 0; border-left: 0; }
+}
+:root:is([data-design="research"], :not([data-design])) .hero__stats b { font-family: var(--font-serif); font-size: 1.7rem; line-height: 1.15; color: var(--navy); font-variant-numeric: tabular-nums; }
+:root:is([data-design="research"], :not([data-design])) .hero__lead { max-width: 52ch; font-size: 1.02rem; line-height: 1.85; }
+:root:is([data-design="research"], :not([data-design])) .portrait { border-radius: 2px; background: var(--surface-2); }
+@media (max-width: 819px) {
+  :root:is([data-design="research"], :not([data-design])) .hero__grid { gap: 1.1rem; }
+  :root:is([data-design="research"], :not([data-design])) .portrait { order: -1; width: 104px; justify-self: start; font-size: .66rem; padding: .4rem; }
+  :root:is([data-design="research"], :not([data-design])) .portrait:has(img) { padding: 0; }
+}
+
+/* 6. 수강생 바로가기: 얇은 선 두 줄 사이 */
+:root:is([data-design="research"], :not([data-design])) .quick { display: block; border-block: 1px solid var(--line); margin-bottom: clamp(1.8rem, 4vw, 2.6rem); }
+:root:is([data-design="research"], :not([data-design])) .quick__label { font-size: .74rem; letter-spacing: .1em; color: var(--gold); }
+:root:is([data-design="research"], :not([data-design])) .quick a { font-size: .92rem; }
+
+/* 7. 카드: 상자를 없애고 표의 괘선처럼 위아래 선만 */
+:root:is([data-design="research"], :not([data-design])) .gateway { gap: 0 2rem; }
+:root:is([data-design="research"], :not([data-design])) .gateway__card { background: none; border: 0; border-top: 2px solid var(--navy); border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; padding: 1.1rem 0 1.2rem; }
+:root:is([data-design="research"], :not([data-design])) .gateway__card:hover { transform: none; box-shadow: none; border-color: var(--navy); background: linear-gradient(var(--navy-wash), transparent 70%); }
+:root:is([data-design="research"], :not([data-design])) .gateway__card::after { top: 1rem; right: .1rem; }
+:root:is([data-design="research"], :not([data-design])) .gateway__num { font-family: var(--font-sans); font-size: .74rem; font-weight: 700; letter-spacing: .12em; }
+:root:is([data-design="research"], :not([data-design])) .gateway__card h3 { font-size: 1.22rem; }
+:root:is([data-design="research"], :not([data-design])) .gateway__meta { font-variant-numeric: tabular-nums; border-top: 1px dotted var(--line); padding-top: .55rem; }
+:root:is([data-design="research"], :not([data-design])) .grid-3 > .card { background: none; border: 0; border-top: 1px solid var(--ink); border-radius: 0; padding: 1rem 0 0; }
+:root:is([data-design="research"], :not([data-design])) .stat-row .card { background: none; border: 0; border-top: 2px solid var(--navy); border-bottom: 1px solid var(--line); border-radius: 0; }
+:root:is([data-design="research"], :not([data-design])) .stat-num { font-family: var(--font-serif); font-variant-numeric: tabular-nums; }
+
+/* 8. 태그와 단추: 각진 작은 라벨 */
+:root:is([data-design="research"], :not([data-design])) .tag { border-radius: 2px; font-size: .72rem; padding: .16rem .5rem; }
+:root:is([data-design="research"], :not([data-design])) .chip,
+:root:is([data-design="research"], :not([data-design])) .res-tabs a,
+:root:is([data-design="research"], :not([data-design])) .id-links a { border-radius: 2px; }
+:root:is([data-design="research"], :not([data-design])) .btn { border-radius: 2px; }
+:root:is([data-design="research"], :not([data-design])) .btn--ghost { border-color: var(--navy); }
+
+/* 9. 목록: 참고문헌 목록처럼 굵은 첫 선과 가는 사이 선 */
+:root:is([data-design="research"], :not([data-design])) .pub-grid { border-bottom: 1px solid var(--ink); }
+:root:is([data-design="research"], :not([data-design])) .pub-grid li { border-top: 1px solid var(--line); }
+:root:is([data-design="research"], :not([data-design])) .pub-grid li:nth-child(-n+2) { border-top-color: var(--ink); }
+@media (max-width: 720px) {
+  :root:is([data-design="research"], :not([data-design])) .pub-grid li:nth-child(2) { border-top-color: var(--line); }
+}
+:root:is([data-design="research"], :not([data-design])) .pub-grid__title { font-family: var(--font-serif); font-weight: 500; }
+:root:is([data-design="research"], :not([data-design])) .pub-grid__year,
+:root:is([data-design="research"], :not([data-design])) .pub-list .pub-year { color: var(--navy); font-variant-numeric: tabular-nums; }
+:root:is([data-design="research"], :not([data-design])) .pub-list li { border-color: var(--line); }
+:root:is([data-design="research"], :not([data-design])) .pub-list li:first-child { border-top: 2px solid var(--ink); }
+
+/* 10. 표와 수치: 위아래 굵은 선, 머리 아래 가는 선 */
+:root:is([data-design="research"], :not([data-design])) .kci-table table { border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+:root:is([data-design="research"], :not([data-design])) .kci-table th { border-bottom: 1px solid var(--ink); }
+:root:is([data-design="research"], :not([data-design])) .kci-fig__cap { font-family: var(--font-serif); border-bottom: 1px solid var(--line); padding-bottom: .35rem; }
+:root:is([data-design="research"], :not([data-design])) .kci-years__bar,
+:root:is([data-design="research"], :not([data-design])) .kci-themes__bar { border-radius: 0; }
+
+/* 11. 꼬리말 */
+:root:is([data-design="research"], :not([data-design])) .site-footer { background: var(--paper); border-top: 2px solid var(--ink); }
+:root:is([data-design="research"], :not([data-design])) .site-footer h4 { font-size: .78rem; letter-spacing: .08em; }
+
+/* ---------- 22. 독서 ----------
+   미색 종이에 바탕체로 조판한 책의 본문. 제목은 Nanum Myeongjo, 본문은 Gowun Batang.
+   장 번호(제 1 장), 가름끈, 면주의 두 줄 선, 세 줄 높이 첫 글자. */
+/* 1. 토큰: 밝은 화면 */
+:root[data-design="reading"] {
+  --paper: #f4eee1; --surface: #fbf8f0; --surface-2: #ebe3d2;
+  --ink: #241f1a; --ink-soft: #564d42; --ink-faint: #6b6155; --line: #d6ccb8; --line-soft: #e4dccb;
+  --navy: #3a2c22; --navy-hover: #5a4636; --navy-wash: #e9dfcc; --gold: #855312; --gold-wash: #f1e4c8;
+  --t-reading: #2f5d46; --t-mil: #2d4a6e; --t-school: #7d4424; --t-policy: #57467c; --t-library: #1f616c;
+  --ok: #2f5d46; --warn: #855312; --danger: #9a3028;
+  --font-sans: "Gowun Batang", "Noto Serif KR", "Nanum Myeongjo", serif;
+  --font-serif: "Nanum Myeongjo", "Noto Serif KR", Georgia, serif;
+  --radius: 3px; --radius-sm: 2px;
+  --shadow: 0 1px 0 rgba(36,31,26,.05), 0 10px 22px -14px rgba(36,31,26,.35);
+  --shadow-lg: 0 2px 0 rgba(36,31,26,.06), 0 20px 36px -18px rgba(36,31,26,.42);
+}
+/* 어두운 화면: 기기 설정을 따를 때 */
+@media (prefers-color-scheme: dark) {
+  :root[data-design="reading"]:not([data-theme="light"]) {
+    --paper: #1c1915; --surface: #25211b; --surface-2: #2f2a23;
+    --ink: #ece4d4; --ink-soft: #bfb4a1; --ink-faint: #a0957f; --line: #40382e; --line-soft: #342e26;
+    --navy: #e6d9bf; --navy-hover: #f5ecd8; --navy-wash: #3a3229; --gold: #dcae62; --gold-wash: #3a2e1b;
+    --t-reading: #86c2a4; --t-mil: #a3bfe6; --t-school: #dba27a; --t-policy: #b3a4de; --t-library: #7cc4cf;
+    --ok: #86c2a4; --warn: #dcae62; --danger: #e59086;
+    --shadow: 0 1px 0 rgba(0,0,0,.3), 0 10px 22px -14px rgba(0,0,0,.7);
+    --shadow-lg: 0 2px 0 rgba(0,0,0,.3), 0 20px 36px -18px rgba(0,0,0,.8);
+  }
+}
+/* 어두운 화면: 단추로 골랐을 때 */
+:root[data-design="reading"][data-theme="dark"] {
+  --paper: #1c1915; --surface: #25211b; --surface-2: #2f2a23;
+  --ink: #ece4d4; --ink-soft: #bfb4a1; --ink-faint: #a0957f; --line: #40382e; --line-soft: #342e26;
+  --navy: #e6d9bf; --navy-hover: #f5ecd8; --navy-wash: #3a3229; --gold: #dcae62; --gold-wash: #3a2e1b;
+  --t-reading: #86c2a4; --t-mil: #a3bfe6; --t-school: #dba27a; --t-policy: #b3a4de; --t-library: #7cc4cf;
+  --ok: #86c2a4; --warn: #dcae62; --danger: #e59086;
+  --shadow: 0 1px 0 rgba(0,0,0,.3), 0 10px 22px -14px rgba(0,0,0,.7);
+  --shadow-lg: 0 2px 0 rgba(0,0,0,.3), 0 20px 36px -18px rgba(0,0,0,.8);
+}
+
+/* 2. 바탕과 글: 책의 본문처럼 바탕체와 넉넉한 행간 */
+[data-design="reading"] body { counter-reset: chap; font-size: 17px; line-height: 1.9; letter-spacing: 0; }
+[data-design="reading"] ::selection { background: var(--gold-wash); color: var(--ink); }
+[data-design="reading"] h1,
+[data-design="reading"] h2,
+[data-design="reading"] h3 { font-family: var(--font-serif); font-weight: 800; }
+
+/* 3. 머리글: 면주(쪽 위의 책 이름 줄)처럼 굵은 선과 가는 선 두 줄 */
+[data-design="reading"] .site-header { background: var(--paper); backdrop-filter: none; border-bottom: 0; }
+[data-design="reading"] .site-header__inner { border-bottom: 1px solid var(--ink); }
+[data-design="reading"] .site-header__inner::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; border-bottom: 1px solid var(--line); pointer-events: none; }
+[data-design="reading"] .brand { letter-spacing: .02em; }
+[data-design="reading"] .brand small { letter-spacing: .08em; color: var(--ink-soft); }
+[data-design="reading"] .nav a { border-radius: 0; font-size: .96rem; }
+[data-design="reading"] .nav a:hover { background: none; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+[data-design="reading"] .nav a[aria-current="page"] { background: none; color: var(--ink); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+/* 메뉴가 접히기 바로 위 너비에서는 바탕체 메뉴가 머리글 밖으로 넘치지 않게 줄인다 */
+@media (min-width: 881px) and (max-width: 960px) {
+  [data-design="reading"] .nav a { font-size: .88rem; padding-inline: .5rem; }
+}
+[data-design="reading"] .design-pick__btn,
+[data-design="reading"] .theme-toggle,
+[data-design="reading"] .nav-toggle,
+[data-design="reading"] .nav .nav-admin { border-radius: 2px; }
+
+/* 4. 절 제목: 장 번호를 얹은 장 첫머리 */
+[data-design="reading"] .section + .section { border-top: 0; }
+[data-design="reading"] .section-head { counter-increment: chap; text-align: center; margin-bottom: 2.2rem; }
+[data-design="reading"] .section-head::before { content: "제 " counter(chap) " 장"; display: block; font-family: var(--font-serif); font-size: .84rem; font-weight: 700; letter-spacing: .3em; color: var(--gold); margin-bottom: .45rem; }
+[data-design="reading"]:lang(en) .section-head::before { content: "Chapter " counter(chap); letter-spacing: .18em; }
+[data-design="reading"] .section-head .eyebrow { display: none; }
+[data-design="reading"] .section-head h2 { font-size: clamp(1.5rem, 3.4vw, 2rem); }
+[data-design="reading"] .section-head h2::after { content: ""; display: block; width: 2.4rem; margin: .8rem auto 0; border-top: 1px solid var(--ink); }
+[data-design="reading"] .section-head p { max-width: 34em; margin-inline: auto; }
+[data-design="reading"] .section-head .id-links,
+[data-design="reading"] .section-head .row { justify-content: center; }
+[data-design="reading"] .eyebrow { letter-spacing: .2em; }
+
+/* 5. 첫 화면: 속표지의 이름, 첫 글자를 크게 세운 본문, 테두리를 두른 사진 */
+[data-design="reading"] .hero__eyebrow { background: none; padding: 0; border-radius: 0; font-size: .84rem; font-weight: 700; letter-spacing: .1em; }
+[data-design="reading"] .hero__name { font-size: clamp(2.5rem, 7vw, 3.8rem); letter-spacing: -.02em; }
+[data-design="reading"] .hero__name-en { font-style: italic; color: var(--ink-soft); }
+[data-design="reading"] .hero__lead { max-width: 34em; font-size: clamp(1.05rem, 2.3vw, 1.16rem); line-height: 2; color: var(--ink); }
+[data-design="reading"] .hero__lead::first-letter { float: left; font-family: var(--font-serif); font-weight: 800; font-size: 3.3em; line-height: .95; padding: .08em .12em 0 0; color: var(--gold); }
+[data-design="reading"] .portrait { border-radius: 2px; border: 1px solid var(--ink); outline: 1px solid var(--line); outline-offset: 5px; background: var(--surface-2); }
+@media (max-width: 819px) {
+  [data-design="reading"] .hero__grid { gap: 1.3rem; }
+  [data-design="reading"] .portrait { order: -1; width: 104px; justify-self: start; font-size: .66rem; padding: .4rem; margin: 6px; }
+  [data-design="reading"] .portrait:has(img) { padding: 0; }
+}
+
+/* 6. 수강생 바로가기: 차례처럼 가운데에 놓은 한 줄 */
+[data-design="reading"] .quick { display: block; margin-bottom: clamp(1.8rem, 4vw, 2.6rem); }
+[data-design="reading"] .quick__inner { justify-content: center; gap: 0 1.6rem; border-block: 1px solid var(--line); }
+[data-design="reading"] .quick__label { color: var(--gold); letter-spacing: .2em; }
+[data-design="reading"] .quick a { color: var(--ink); font-weight: 400; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 6px; }
+
+/* 7. 카드: 펼친 책의 한 쪽(왼쪽 제본선 그늘, 오른쪽만 둥근 모서리)과 가름끈 */
+[data-design="reading"] .card,
+[data-design="reading"] .gateway__card { border-radius: 2px 8px 8px 2px; background: linear-gradient(90deg, rgba(0, 0, 0, .08), transparent 16px), var(--surface); }
+[data-design="reading"] .gateway__card { padding: 2.1rem 1.6rem 1.5rem 2rem; }
+[data-design="reading"] .gateway__card:hover { transform: none; border-color: var(--ink); }
+[data-design="reading"] .gateway__card::after { content: ""; top: -1px; right: 1.6rem; width: 14px; height: 38px; background: var(--gold); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); transition: height .18s ease; }
+[data-design="reading"] .gateway__card:hover::after { transform: none; height: 54px; }
+[data-design="reading"] .gateway__num { font-weight: 700; letter-spacing: .2em; }
+[data-design="reading"] .gateway__card h3 { font-size: 1.36rem; }
+
+/* 8. 태그와 단추: 밑줄 그은 낱말, 각진 단추 */
+[data-design="reading"] .tag { border-radius: 0; background: none; border: 0; border-bottom: 1px solid currentColor; padding: 0 0 .05rem; font-weight: 700; }
+[data-design="reading"] .chip,
+[data-design="reading"] .res-tabs a,
+[data-design="reading"] .id-links a { border-radius: 2px; }
+[data-design="reading"] .btn { border-radius: 2px; font-weight: 700; }
+[data-design="reading"] .btn--ghost { border-color: var(--ink); color: var(--ink); }
+[data-design="reading"] .btn--ghost:hover { color: var(--ink); }
+
+/* 9. 목록과 표: 가는 선, 연도는 명조 */
+[data-design="reading"] .pub-grid li,
+[data-design="reading"] .pub-list li,
+[data-design="reading"] .act li,
+[data-design="reading"] .weeks li,
+[data-design="reading"] .tally li { border-color: var(--line); }
+[data-design="reading"] .pub-grid li { padding: 1rem 0; }
+[data-design="reading"] .pub-grid__title,
+[data-design="reading"] .pub-list .pub-title { font-size: 1.02rem; line-height: 1.7; }
+[data-design="reading"] .pub-grid__year,
+[data-design="reading"] .pub-list .pub-year { font-family: var(--font-serif); color: var(--gold); }
+[data-design="reading"] .kci-table th,
+[data-design="reading"] .kci-table td { border-color: var(--line); }
+[data-design="reading"] .kci-years__bar,
+[data-design="reading"] .kci-themes__bar { border-radius: 0; }
+[data-design="reading"] .stat-num { font-family: var(--font-serif); font-weight: 800; }
+
+/* 10. 꼬리말: 판권면처럼 이중선 아래 */
+[data-design="reading"] .site-footer { background: var(--paper); border-top: 3px double var(--ink); }
+[data-design="reading"] .site-footer h4 { font-family: var(--font-serif); letter-spacing: .1em; }
+
+/* ---------- 23. 도서관 ----------
+   회녹색 서가 앞에 놓인 미색 목록 카드. 제목은 Hahmlet, 라벨과 도장은 Nanum Gothic Coding.
+   분류 색띠와 구멍이 있는 목록 카드, 청구 기호 라벨, 대출 날짜 도장, 선반 선. */
+/* 1. 토큰: 밝은 화면 */
+:root[data-design="library"] {
+  --paper: #e7eae2; --surface: #fbf6e6; --surface-2: #efe9d6;
+  --ink: #1e241f; --ink-soft: #454d45; --ink-faint: #5c645a; --line: #cbc7b0; --line-soft: #dcd8c4;
+  --navy: #1f4d3f; --navy-hover: #2c6a57; --navy-wash: #dfe9e0; --gold: #a3301f; --gold-wash: #f5e2da;
+  --t-reading: #2a6348; --t-mil: #27497a; --t-school: #8a4a22; --t-policy: #5a4686; --t-library: #1c6470;
+  --ok: #2a6348; --warn: #8a5a14; --danger: #a3301f;
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Malgun Gothic", sans-serif;
   --font-serif: "Hahmlet", "Noto Serif KR", Georgia, serif;
   --font-type: "Nanum Gothic Coding", ui-monospace, monospace;
   --radius: 4px; --radius-sm: 3px;
-  --shadow: 0 1px 0 rgba(31,35,43,.05), 0 6px 14px -8px rgba(31,35,43,.25);
-  --shadow-lg: 0 2px 0 rgba(31,35,43,.05), 0 16px 30px -14px rgba(31,35,43,.32);
+  --shadow: 0 1px 0 rgba(30,36,31,.06), 0 6px 14px -8px rgba(30,36,31,.3);
+  --shadow-lg: 0 2px 0 rgba(30,36,31,.06), 0 16px 30px -14px rgba(30,36,31,.36);
 }
+/* 어두운 화면: 기기 설정을 따를 때 */
 @media (prefers-color-scheme: dark) {
-  :root[data-design="catalog"]:not([data-theme="light"]) {
-    --paper: #131518; --surface: #1e2125; --surface-2: #26292e;
-    --ink: #ece7db; --ink-soft: #bdb8ad; --ink-faint: #9a968d;
-    --line: #34373c; --line-soft: #2a2d32;
-    --navy: #94b3e8; --navy-hover: #b4caf0; --navy-wash: #1e2a3d;
-    --gold: #e2756b; --gold-wash: #3a2220;
-    --rule: #e2756b; --rule-soft: rgba(226, 117, 107, .4);
+  :root[data-design="library"]:not([data-theme="light"]) {
+    --paper: #141714; --surface: #1f231f; --surface-2: #282d28;
+    --ink: #ebe7d8; --ink-soft: #bcb9aa; --ink-faint: #9c998b; --line: #3a3f38; --line-soft: #2d322c;
+    --navy: #8fd0b6; --navy-hover: #b0e2cd; --navy-wash: #1f3229; --gold: #ee8572; --gold-wash: #3b2420;
+    --t-reading: #84c6a6; --t-mil: #9dbbe8; --t-school: #dc9e72; --t-policy: #ad9ede; --t-library: #74c2cf;
+    --ok: #84c6a6; --warn: #dcb06e; --danger: #ee8572;
     --shadow: 0 1px 0 rgba(0,0,0,.3), 0 6px 14px -8px rgba(0,0,0,.6);
     --shadow-lg: 0 2px 0 rgba(0,0,0,.3), 0 16px 30px -14px rgba(0,0,0,.7);
   }
 }
-:root[data-design="catalog"][data-theme="dark"] {
-  --paper: #131518; --surface: #1e2125; --surface-2: #26292e;
-  --ink: #ece7db; --ink-soft: #bdb8ad; --ink-faint: #9a968d;
-  --line: #34373c; --line-soft: #2a2d32;
-  --navy: #94b3e8; --navy-hover: #b4caf0; --navy-wash: #1e2a3d;
-  --gold: #e2756b; --gold-wash: #3a2220;
-  --rule: #e2756b; --rule-soft: rgba(226, 117, 107, .4);
+/* 어두운 화면: 단추로 골랐을 때 */
+:root[data-design="library"][data-theme="dark"] {
+  --paper: #141714; --surface: #1f231f; --surface-2: #282d28;
+  --ink: #ebe7d8; --ink-soft: #bcb9aa; --ink-faint: #9c998b; --line: #3a3f38; --line-soft: #2d322c;
+  --navy: #8fd0b6; --navy-hover: #b0e2cd; --navy-wash: #1f3229; --gold: #ee8572; --gold-wash: #3b2420;
+  --t-reading: #84c6a6; --t-mil: #9dbbe8; --t-school: #dc9e72; --t-policy: #ad9ede; --t-library: #74c2cf;
+  --ok: #84c6a6; --warn: #dcb06e; --danger: #ee8572;
   --shadow: 0 1px 0 rgba(0,0,0,.3), 0 6px 14px -8px rgba(0,0,0,.6);
   --shadow-lg: 0 2px 0 rgba(0,0,0,.3), 0 16px 30px -14px rgba(0,0,0,.7);
 }
 
-[data-design="catalog"] ::selection { background: var(--gold-wash); color: var(--ink); }
-[data-design="catalog"] .site-header {
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  border-bottom: 1px solid var(--rule-soft);
-}
-[data-design="catalog"] .nav a,
-[data-design="catalog"] .design-pick__btn,
-[data-design="catalog"] .theme-toggle,
-[data-design="catalog"] .nav .nav-admin { border-radius: 3px; }
+/* 2. 바탕과 글 */
+[data-design="library"] ::selection { background: var(--gold-wash); color: var(--ink); }
 
-/* 영문 대문자 소제목은 이 디자인에서 쓰지 않습니다(제목이 스스로 말하게). */
-[data-design="catalog"] .eyebrow { display: none; }
-[data-design="catalog"] .section-head h2 { font-size: clamp(1.5rem, 3.4vw, 2rem); letter-spacing: -0.03em; }
+/* 3. 머리글: 서가 표지판(맨 위 굵은 녹색 띠) */
+[data-design="library"] .site-header { background: var(--surface); backdrop-filter: none; border-top: 6px solid var(--navy); border-bottom: 1px solid var(--line); }
+[data-design="library"] .brand small { font-family: var(--font-type); letter-spacing: 0; color: var(--ink-soft); }
+[data-design="library"] .nav a { border-radius: 2px; }
+[data-design="library"] .nav a[aria-current="page"] { background: var(--navy); color: var(--surface); }
+[data-design="library"] .design-pick__btn,
+[data-design="library"] .theme-toggle,
+[data-design="library"] .nav-toggle,
+[data-design="library"] .nav .nav-admin { border-radius: 2px; }
 
-/* 첫 화면 */
-[data-design="catalog"] .hero__eyebrow {
-  background: none; padding: 0 0 .45rem; border-radius: 0; margin-bottom: 1.1rem;
-  font-family: var(--font-type); font-size: .84rem; font-weight: 400; letter-spacing: 0;
-  color: var(--ink-soft); border-bottom: 1px solid var(--rule);
-}
-[data-design="catalog"] .hero__name { font-size: clamp(2.6rem, 7vw, 4rem); letter-spacing: -0.04em; }
-[data-design="catalog"] .hero__name-en { font-family: var(--font-type); font-size: .3em; color: var(--ink-soft); }
-[data-design="catalog"] .hero__stats {
-  display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; margin: -.35rem 0 1.3rem;
-  font-family: var(--font-type); font-size: .9rem; color: var(--ink-soft);
-}
-[data-design="catalog"] .hero__stats b { color: var(--ink); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
-[data-design="catalog"] .portrait,
-[data-design="catalog"] .portrait:has(img) {
-  border-radius: 2px; padding: .55rem .55rem 1.6rem; background: var(--surface);
-  border: 1px solid var(--line); box-shadow: var(--shadow); aspect-ratio: auto;
-}
-[data-design="catalog"] .portrait img { aspect-ratio: 3/4; height: auto; display: block; }
+/* 4. 절: 선반 널(굵은 선과 그 아래 그늘), 절 제목 왼쪽의 분류 색띠 */
+[data-design="library"] .section + .section { border-top: 0; background: linear-gradient(var(--line), var(--line)) 0 0 / 100% 5px no-repeat, linear-gradient(rgba(0, 0, 0, .1), transparent) 0 5px / 100% 9px no-repeat; }
+[data-design="library"] .section-head { border-left: 6px solid var(--navy); padding-left: .9rem; }
+[data-design="library"] .section:nth-of-type(4n+2) .section-head { border-left-color: var(--t-school); }
+[data-design="library"] .section:nth-of-type(4n+3) .section-head { border-left-color: var(--t-mil); }
+[data-design="library"] .section:nth-of-type(4n) .section-head { border-left-color: var(--t-policy); }
+[data-design="library"] .section-head h2 { font-size: clamp(1.45rem, 3.2vw, 1.9rem); letter-spacing: -.03em; }
+[data-design="library"] .eyebrow { font-family: var(--font-type); font-size: .78rem; letter-spacing: .04em; }
+
+/* 5. 첫 화면: 청구 기호 라벨, 타자한 영문 이름, 대지에 붙인 사진 */
+[data-design="library"] .hero__eyebrow { background: var(--surface); border: 1.5px solid var(--ink); border-radius: 2px; color: var(--ink); font-family: var(--font-type); font-size: .8rem; font-weight: 700; letter-spacing: 0; padding: .28rem .6rem; }
+[data-design="library"] .hero__name { font-size: clamp(2.5rem, 6.8vw, 3.9rem); letter-spacing: -.04em; }
+[data-design="library"] .hero__name-en { font-family: var(--font-type); font-size: .3em; color: var(--ink-soft); }
+[data-design="library"] .hero__stats { display: flex; flex-wrap: wrap; gap: .4rem .5rem; margin: -.2rem 0 1.3rem; font-family: var(--font-type); font-size: .86rem; color: var(--ink-soft); }
+[data-design="library"] .hero__stats span { background: var(--surface); border: 1px solid var(--line); border-radius: 2px; padding: .2rem .6rem; }
+[data-design="library"] .hero__stats b { color: var(--gold); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+[data-design="library"] .portrait,
+[data-design="library"] .portrait:has(img) { border-radius: 2px; padding: .55rem .55rem 1.7rem; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); aspect-ratio: auto; }
+[data-design="library"] .portrait img { aspect-ratio: 3/4; height: auto; }
+[data-design="library"] .portrait img.portrait__avatar { aspect-ratio: 1; bottom: calc(1.7rem + 4%); right: calc(.55rem + 5%); }
 @media (max-width: 819px) {
-  [data-design="catalog"] .portrait { order: -1; width: 112px; justify-self: start; padding: .35rem .35rem 1rem; font-size: .66rem; }
+  [data-design="library"] .hero__grid { gap: 1.1rem; }
+  [data-design="library"] .portrait,
+  [data-design="library"] .portrait:has(img) { order: -1; width: 112px; justify-self: start; padding: .35rem .35rem 1rem; font-size: .66rem; }
+  [data-design="library"] .portrait img.portrait__avatar { bottom: calc(1rem + 4%); right: calc(.35rem + 4%); }
 }
 
-/* 수강생 바로가기 = 서랍 앞 표지판 */
-[data-design="catalog"] .quick { display: block; background: var(--surface-2); border-block: 1px solid var(--line); }
-[data-design="catalog"] .quick__label { font-family: var(--font-type); font-weight: 700; color: var(--gold); }
-[data-design="catalog"] .quick + .section { padding-top: clamp(1.8rem, 4vw, 2.6rem) !important; }
-
-/* 목록 카드: 첫 화면의 진입 카드와 연구 관심 카드 */
-[data-design="catalog"] .gateway__card,
-[data-design="catalog"] .grid-3 > .card {
-  position: relative; border-radius: var(--radius);
-  padding: 1rem 1.4rem 2.3rem 2.2rem;
-  background:
-    linear-gradient(var(--rule), var(--rule)) 0 3rem / 100% 1px no-repeat,
-    linear-gradient(var(--rule-soft), var(--rule-soft)) 1.35rem 0 / 1px 100% no-repeat,
-    var(--surface);
+/* 6. 수강생 바로가기: 안내 데스크 표지판 */
+[data-design="library"] .quick { display: block; background: var(--navy); margin-bottom: clamp(1.8rem, 4vw, 2.6rem); }
+[data-design="library"] .quick__label { font-family: var(--font-type); color: var(--surface); border: 1px solid currentColor; border-radius: 2px; padding: .05rem .5rem; }
+[data-design="library"] .quick a,
+[data-design="library"] .quick a:hover { color: var(--surface); }
+/* 어두운 화면에서는 표지판이 눈부시지 않게 짙은 녹색 면에 밝은 글자로 뒤집는다 */
+@media (prefers-color-scheme: dark) {
+  [data-design="library"]:not([data-theme="light"]) .quick { background: var(--navy-wash); border-block: 1px solid var(--navy); }
+  [data-design="library"]:not([data-theme="light"]) .quick__label,
+  [data-design="library"]:not([data-theme="light"]) .quick a { color: var(--navy-hover); }
 }
-[data-design="catalog"] .gateway__card:hover { transform: translateY(-2px); }
-/* 아래 가운데 펀치 구멍(화살표 대신) */
-[data-design="catalog"] .gateway__card::after,
-[data-design="catalog"] .grid-3 > .card::after {
-  content: ""; position: absolute; top: auto; right: auto; left: 50%; bottom: .75rem;
-  width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%;
-  background: var(--paper); box-shadow: inset 0 1px 2px rgba(0,0,0,.25);
-  transform: none;
-}
-[data-design="catalog"] .gateway__card:hover::after { transform: none; }
-[data-design="catalog"] .gateway__num {
-  font-family: var(--font-type); font-size: .82rem; letter-spacing: 0; color: var(--gold);
-  height: 2rem; display: flex; align-items: center; margin-bottom: .55rem;
-}
-[data-design="catalog"] .grid-3 > .card h3 { margin-top: .75rem !important; }
-[data-design="catalog"] .gateway__meta { font-family: var(--font-type); font-size: .8rem; color: var(--ink-soft); }
-[data-design="catalog"] .card { border-radius: var(--radius); }
+[data-design="library"][data-theme="dark"] .quick { background: var(--navy-wash); border-block: 1px solid var(--navy); }
+[data-design="library"][data-theme="dark"] .quick__label,
+[data-design="library"][data-theme="dark"] .quick a { color: var(--navy-hover); }
 
-/* 태그 = 고무 도장 */
-[data-design="catalog"] .tag {
-  border-radius: 3px; background: transparent; border-width: 1.5px;
-  border-color: color-mix(in srgb, currentColor 55%, transparent);
-  font-family: var(--font-type); font-weight: 700; font-size: .74rem;
+/* 7. 카드: 목록 카드(왼쪽 분류 색띠, 붉은 가로 괘선, 아래 가운데 구멍) */
+[data-design="library"] .gateway__card,
+[data-design="library"] .grid-3 > .card { position: relative; border-left: 7px solid var(--band, var(--navy)); padding-bottom: 2.3rem; }
+[data-design="library"] .gateway__card { padding: 1rem 1.3rem 2.3rem 1.4rem; background: linear-gradient(var(--gold), var(--gold)) 0 3.05rem / 100% 1px no-repeat, var(--surface); }
+[data-design="library"] .gateway__card:nth-child(2),
+[data-design="library"] .grid-3 > .card:nth-child(2) { --band: var(--t-school); }
+[data-design="library"] .gateway__card:nth-child(3),
+[data-design="library"] .grid-3 > .card:nth-child(3) { --band: var(--t-mil); }
+[data-design="library"] .grid-3 > .card:nth-child(n+4) { --band: var(--t-policy); }
+[data-design="library"] .gateway__card:hover { transform: translateY(-2px); border-color: var(--line); border-left-color: var(--band, var(--navy)); }
+[data-design="library"] .gateway__card::after,
+[data-design="library"] .grid-3 > .card::after { content: ""; position: absolute; inset: auto auto .7rem 50%; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .3); transform: none; }
+[data-design="library"] .gateway__card:hover::after { transform: none; }
+[data-design="library"] .gateway__num { font-family: var(--font-type); font-size: .82rem; letter-spacing: 0; height: 2.05rem; display: flex; align-items: center; margin-bottom: .6rem; }
+[data-design="library"] .gateway__meta { font-family: var(--font-type); font-size: .8rem; color: var(--ink-soft); }
+
+/* 8. 라벨과 도장: 연도는 청구 기호 라벨, 태그와 날짜는 대출 날짜 도장 */
+[data-design="library"] .pub-grid__year,
+[data-design="library"] .pub-list .pub-year,
+[data-design="library"] .course-card__term { font-family: var(--font-type); font-weight: 700; color: var(--ink); background: var(--surface); border: 1.5px solid var(--ink); border-radius: 2px; padding: 0 .4rem; letter-spacing: 0; }
+[data-design="library"] .course-card__term { align-self: flex-start; }
+[data-design="library"] .tag { border-radius: 3px; background: transparent; border: 1.5px solid color-mix(in srgb, currentColor 60%, transparent); font-family: var(--font-type); font-weight: 700; font-size: .74rem; transform: rotate(-1.5deg); }
+[data-design="library"] .years .tag,
+[data-design="library"] .tally .tag { transform: none; }
+[data-design="library"] .act__when,
+[data-design="library"] .poster-wall__date,
+[data-design="library"] .series-issues__no,
+[data-design="library"] .pub-list .pub-cited { font-family: var(--font-type); color: var(--gold); }
+
+/* 9. 목록과 표: 대출 기록지의 점선 */
+[data-design="library"] .pub-grid li,
+[data-design="library"] .pub-list li,
+[data-design="library"] .act li,
+[data-design="library"] .weeks li,
+[data-design="library"] .tally li { border-color: var(--line); border-style: dashed; }
+[data-design="library"] .pub-grid__meta,
+[data-design="library"] .pub-list .pub-cite { font-family: var(--font-type); font-size: .8rem; color: var(--ink-soft); }
+[data-design="library"] .kci-table th { font-family: var(--font-type); }
+[data-design="library"] .kci-years__bar,
+[data-design="library"] .kci-themes__bar { border-radius: 0; }
+[data-design="library"] .stat-num { font-family: var(--font-serif); }
+
+/* 10. 단추 */
+[data-design="library"] .btn { border-radius: 3px; box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 35%, transparent); }
+[data-design="library"] .btn:active { box-shadow: none; }
+[data-design="library"] .btn--ghost { background: var(--surface); border-color: color-mix(in srgb, var(--ink) 40%, transparent); }
+[data-design="library"] .chip,
+[data-design="library"] .res-tabs a,
+[data-design="library"] .id-links a { border-radius: 3px; }
+
+/* 11. 꼬리말 */
+[data-design="library"] .site-footer { border-top: 6px solid var(--navy); }
+[data-design="library"] .site-footer h4 { font-family: var(--font-type); }
+
+/* ---------- 24. 디지털 ----------
+   격자와 먹선으로 짠 데이터 화면. 제목과 본문은 IBM Plex Sans KR, 라벨은 Nanum Gothic Coding.
+   고정폭 표기(//, #, 대괄호, 밑줄 커서), 먹선 상자와 모서리 라벨, 칸으로 나눈 수치. */
+/* 1. 토큰: 밝은 화면 */
+:root[data-design="digital"] {
+  --paper: #f2f4f7; --surface: #ffffff; --surface-2: #e6eaf0;
+  --ink: #0b0f14; --ink-soft: #3b4350; --ink-faint: #586273; --line: #b9c1cd; --line-soft: #d5dae2;
+  --navy: #0f47d6; --navy-hover: #0a34a3; --navy-wash: #e3ebff; --gold: #2f4a73; --gold-wash: #e4eaf3;
+  --t-reading: #116149; --t-mil: #0f47d6; --t-school: #8f3f10; --t-policy: #5b3fb0; --t-library: #0b6375;
+  --ok: #116149; --warn: #7d5200; --danger: #b3261e;
+  --font-sans: "IBM Plex Sans KR", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Malgun Gothic", sans-serif;
+  --font-serif: "IBM Plex Sans KR", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Malgun Gothic", sans-serif;
+  --font-mono: "Nanum Gothic Coding", ui-monospace, "SFMono-Regular", monospace;
+  --radius: 0px; --radius-sm: 0px;
+  --shadow: 0 0 0 transparent;
+  --shadow-lg: 5px 5px 0 var(--navy);
+}
+/* 어두운 화면: 기기 설정을 따를 때 */
+@media (prefers-color-scheme: dark) {
+  :root[data-design="digital"]:not([data-theme="light"]) {
+    --paper: #0c1016; --surface: #131922; --surface-2: #1b232e;
+    --ink: #e8edf4; --ink-soft: #aeb8c6; --ink-faint: #8b96a6; --line: #364152; --line-soft: #252e3b;
+    --navy: #7fb0ff; --navy-hover: #a9c9ff; --navy-wash: #14274a; --gold: #a9bcd8; --gold-wash: #1c2636;
+    --t-reading: #6fd0ae; --t-mil: #7fb0ff; --t-school: #f0a274; --t-policy: #b7a2f5; --t-library: #6cc6d8;
+    --ok: #6fd0ae; --warn: #e2b45e; --danger: #f2877f;
+    --shadow: 0 0 0 transparent;
+    --shadow-lg: 5px 5px 0 var(--navy);
+  }
+}
+/* 어두운 화면: 단추로 골랐을 때 */
+:root[data-design="digital"][data-theme="dark"] {
+  --paper: #0c1016; --surface: #131922; --surface-2: #1b232e;
+  --ink: #e8edf4; --ink-soft: #aeb8c6; --ink-faint: #8b96a6; --line: #364152; --line-soft: #252e3b;
+  --navy: #7fb0ff; --navy-hover: #a9c9ff; --navy-wash: #14274a; --gold: #a9bcd8; --gold-wash: #1c2636;
+  --t-reading: #6fd0ae; --t-mil: #7fb0ff; --t-school: #f0a274; --t-policy: #b7a2f5; --t-library: #6cc6d8;
+  --ok: #6fd0ae; --warn: #e2b45e; --danger: #f2877f;
+  --shadow: 0 0 0 transparent;
+  --shadow-lg: 5px 5px 0 var(--navy);
 }
 
-/* 논문 = 서지 기록 */
-[data-design="catalog"] .pub-grid li { border-top: 1px dashed var(--line); }
-[data-design="catalog"] .pub-grid__meta { font-family: var(--font-type); font-size: .8rem; color: var(--ink-soft); }
-[data-design="catalog"] .pub-grid__year { color: var(--gold); }
+/* 2. 바탕과 글 */
+[data-design="digital"] body { font-size: 16px; letter-spacing: 0; }
+[data-design="digital"] ::selection { background: var(--navy); color: var(--paper); }
 
-/* 단추 */
-[data-design="catalog"] .btn { border-radius: 3px; }
-[data-design="catalog"] .btn--ghost { border-color: color-mix(in srgb, var(--ink) 35%, transparent); }
+/* 3. 머리글: 먹선 하나, 고정폭 메뉴, 지금 쪽은 대괄호로 표시 */
+[data-design="digital"] .site-header { background: var(--surface); backdrop-filter: none; border-bottom: 1px solid var(--ink); }
+[data-design="digital"] .brand small { font-family: var(--font-mono); letter-spacing: 0; color: var(--ink-soft); }
+[data-design="digital"] .nav a { border-radius: 0; font-family: var(--font-mono); font-size: .88rem; color: var(--ink); }
+[data-design="digital"] .nav a:hover { background: var(--ink); color: var(--paper); }
+[data-design="digital"] .nav a[aria-current="page"] { background: none; color: var(--navy); }
+[data-design="digital"] .nav a[aria-current="page"]::before { content: "["; }
+[data-design="digital"] .nav a[aria-current="page"]::after { content: "]"; }
+/* 메뉴가 접히기 바로 위 너비에서는 고정폭 글자가 머리글 밖으로 넘치지 않게 줄인다 */
+@media (min-width: 881px) and (max-width: 1000px) {
+  [data-design="digital"] .nav a { font-size: .8rem; padding-inline: .45rem; }
+}
+[data-design="digital"] .design-pick__btn,
+[data-design="digital"] .theme-toggle,
+[data-design="digital"] .nav-toggle,
+[data-design="digital"] .nav .nav-admin { border-radius: 0; border-color: var(--ink); }
+
+/* 4. 절: 먹선으로 나누고, 작은 제목은 주석 표기 */
+[data-design="digital"] .section + .section { border-top: 1px solid var(--ink); }
+[data-design="digital"] .section-head h2 { font-size: clamp(1.5rem, 3.4vw, 2.05rem); letter-spacing: -.035em; }
+[data-design="digital"] .eyebrow { font-family: var(--font-mono); font-size: .8rem; letter-spacing: 0; }
+[data-design="digital"] .eyebrow::before { content: "// "; color: var(--ink-faint); }
+
+/* 5. 첫 화면: 격자 바탕, 검은 라벨, 이름 끝 밑줄 커서, 칸으로 나눈 수치 */
+[data-design="digital"] .hero { background: linear-gradient(90deg, var(--paper) 52%, transparent 88%), linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 28px, linear-gradient(90deg, var(--line) 1px, transparent 1px) 50% 0 / 28px 100%; border-bottom: 1px solid var(--ink); }
+[data-design="digital"] .hero__eyebrow { background: var(--ink); color: var(--paper); border-radius: 0; font-family: var(--font-mono); font-weight: 400; letter-spacing: 0; padding: .25rem .6rem; }
+[data-design="digital"] .hero__name { font-size: clamp(2.6rem, 7.4vw, 4.2rem); letter-spacing: -.05em; }
+[data-design="digital"] .hero__name-en { font-family: var(--font-mono); letter-spacing: 0; color: var(--ink-soft); }
+[data-design="digital"] .hero__name-en::after { content: "_"; color: var(--navy); font-weight: 700; }
+[data-design="digital"] .hero__role { font-family: var(--font-mono); font-size: .92rem; }
+[data-design="digital"] .hero__stats { display: flex; flex-wrap: wrap; margin: 0 0 1.3rem; font-family: var(--font-mono); font-size: .82rem; color: var(--ink-soft); }
+[data-design="digital"] .hero__stats span { background: var(--surface); border: 1px solid var(--ink); margin: 0 -1px -1px 0; padding: .4rem .8rem; }
+[data-design="digital"] .hero__stats b { color: var(--ink); font-size: 1.3rem; margin: 0 .1rem 0 .3rem; font-variant-numeric: tabular-nums; }
+[data-design="digital"] .hero__lead { color: var(--ink); }
+[data-design="digital"] .portrait { border-radius: 0; border: 1px solid var(--ink); background: var(--surface); }
+@media (max-width: 819px) {
+  [data-design="digital"] .hero { background: none; }
+  [data-design="digital"] .hero__grid { gap: 1.1rem; }
+  [data-design="digital"] .portrait { order: -1; width: 104px; justify-self: start; font-size: .66rem; padding: .4rem; }
+  [data-design="digital"] .portrait:has(img) { padding: 0; }
+}
+
+/* 6. 수강생 바로가기: 검은 명령 줄 */
+[data-design="digital"] .quick { display: block; background: var(--ink); margin-bottom: clamp(1.8rem, 4vw, 2.6rem); }
+[data-design="digital"] .quick__label { font-family: var(--font-mono); color: var(--line); }
+[data-design="digital"] .quick__label::after { content: " >"; }
+[data-design="digital"] .quick a,
+[data-design="digital"] .quick a:hover { font-family: var(--font-mono); font-size: .9rem; color: var(--paper); }
+/* 어두운 화면에서는 흰 띠가 눈부시지 않게 짙은 면에 밝은 글자로 뒤집는다 */
+@media (prefers-color-scheme: dark) {
+  [data-design="digital"]:not([data-theme="light"]) .quick { background: var(--surface-2); border-block: 1px solid var(--ink); }
+  [data-design="digital"]:not([data-theme="light"]) .quick__label { color: var(--ink-soft); }
+  [data-design="digital"]:not([data-theme="light"]) .quick a { color: var(--ink); }
+}
+[data-design="digital"][data-theme="dark"] .quick { background: var(--surface-2); border-block: 1px solid var(--ink); }
+[data-design="digital"][data-theme="dark"] .quick__label { color: var(--ink-soft); }
+[data-design="digital"][data-theme="dark"] .quick a { color: var(--ink); }
+
+/* 7. 카드: 1px 먹선 상자, 모서리 라벨, 올리면 흐림 없는 겹침 그림자 */
+[data-design="digital"] .card,
+[data-design="digital"] .gateway__card { border: 1px solid var(--ink); border-radius: 0; box-shadow: none; }
+[data-design="digital"] .gateway__card { padding-top: 2.7rem; transition: transform .12s ease, box-shadow .12s ease; }
+[data-design="digital"] .gateway__card:hover { transform: translate(-3px, -3px); box-shadow: var(--shadow-lg); border-color: var(--ink); }
+[data-design="digital"] .gateway__num { position: absolute; top: 0; left: 0; margin: 0; padding: .2rem .6rem; background: var(--ink); color: var(--paper); font-family: var(--font-mono); font-size: .76rem; letter-spacing: 0; }
+[data-design="digital"] .gateway__card::after { content: "\2197"; top: .3rem; right: .7rem; font-family: var(--font-mono); }
+[data-design="digital"] .gateway__card:hover::after { transform: none; }
+[data-design="digital"] .gateway__card h3 { font-size: 1.28rem; letter-spacing: -.02em; }
+[data-design="digital"] .gateway__meta { font-family: var(--font-mono); font-size: .78rem; color: var(--ink-soft); border-top: 1px dashed var(--line); padding-top: .55rem; }
+
+/* 8. 태그와 단추: 태그는 해시 표기, 단추는 각진 검정 */
+[data-design="digital"] .tag { border-radius: 0; background: none; border: 0; padding: 0; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; }
+[data-design="digital"] .tag::before { content: "#"; }
+[data-design="digital"] .chip,
+[data-design="digital"] .res-tabs a,
+[data-design="digital"] .id-links a { border-radius: 0; font-family: var(--font-mono); }
+[data-design="digital"] .btn { border-radius: 0; font-family: var(--font-mono); font-size: .9rem; background: var(--ink); color: var(--paper); }
+[data-design="digital"] .btn:hover { filter: none; background: var(--navy); color: var(--paper); }
+[data-design="digital"] .btn--ghost { background: var(--surface); color: var(--ink); border-color: var(--ink); }
+[data-design="digital"] .btn--ghost:hover { background: var(--ink); color: var(--paper); }
+[data-design="digital"] .btn--danger { background: var(--danger); }
+
+/* 9. 목록과 표: 메타데이터 줄은 고정폭, 표는 상자와 머리 바탕 */
+[data-design="digital"] .pub-grid li,
+[data-design="digital"] .pub-list li,
+[data-design="digital"] .act li,
+[data-design="digital"] .weeks li,
+[data-design="digital"] .tally li { border-color: var(--line); }
+[data-design="digital"] .pub-grid__meta,
+[data-design="digital"] .pub-list .pub-meta,
+[data-design="digital"] .pub-list .pub-cite,
+[data-design="digital"] .act__when,
+[data-design="digital"] .term__n,
+[data-design="digital"] .tally__students { font-family: var(--font-mono); font-size: .78rem; }
+[data-design="digital"] .kci-table table { border: 1px solid var(--ink); font-family: var(--font-mono); font-size: .85rem; }
+[data-design="digital"] .kci-table th { background: var(--surface-2); border-bottom: 1px solid var(--ink); }
+[data-design="digital"] .kci-fig__cap { font-family: var(--font-mono); }
+[data-design="digital"] .kci-years__bar,
+[data-design="digital"] .kci-themes__bar { border-radius: 0; }
+[data-design="digital"] .kci-themes__track { background: var(--surface-2); }
+[data-design="digital"] .stat-num { font-family: var(--font-mono); letter-spacing: -.04em; }
+
+/* 10. 꼬리말 */
+[data-design="digital"] .site-footer { background: var(--surface); border-top: 1px solid var(--ink); }
+[data-design="digital"] .site-footer h4 { font-family: var(--font-mono); }
+[data-design="digital"] .site-footer h4::before { content: "// "; color: var(--ink-faint); }
+[data-design="digital"] .site-footer__bottom { font-family: var(--font-mono); font-size: .76rem; }
 
 /* ---------- 자료실 하위 메뉴(자료 목록, 권장도서목록) ---------- */
 .res-tabs { display: flex; flex-wrap: wrap; gap: .45rem; margin: .4rem 0 1.1rem; }
