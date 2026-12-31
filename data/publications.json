@@ -1,6 +1,6 @@
 {
   "_안내": "tools/import-kci.py 가 KCI 엑셀에서 자동으로 만든 파일입니다. 직접 고치면 다음 실행 때 덮어써집니다.",
-  "출처": "KCI 저자 실적 상세 (박주현 저자_실적_상세-20260924.xlsx)",
+  "출처": "KCI 연구자 정보 화면 (20261231 읽음)",
   "themes": {
     "reading": {
       "label": "독서·독서태도",
@@ -24,6 +24,71 @@
     }
   },
   "items": [
+    {
+      "title": "몽골 고문헌의 메타데이터 요소 개발에 관한 연구: 몽골 국립도서관 소장 문헌을 중심으로",
+      "titleEn": "A Study on Developing Metadata Elements for Mongolian Old and Rare Materials: Focusing on the Holdings of the National Library of Mongolia",
+      "authors": "김동연, 박주현",
+      "journal": "정보관리학회지",
+      "volume": 43,
+      "issue": 4,
+      "pages": "311–337",
+      "year": 2026,
+      "month": 12,
+      "citations": 0,
+      "theme": "library"
+    },
+    {
+      "title": "청소년의 공공도서관불안척도 개발에 관한 연구",
+      "titleEn": "A Study on the Development of Public Library Anxiety Scale for Adolescents",
+      "authors": "박현지, 박주현",
+      "journal": "한국문헌정보학회지",
+      "volume": 60,
+      "issue": 4,
+      "pages": "599–620",
+      "year": 2026,
+      "month": 11,
+      "citations": 0,
+      "theme": "library"
+    },
+    {
+      "title": "문헌정보학 분야 리터러시 연구의 지적구조 분석 - 단어동시출현 분석을 중심으로",
+      "titleEn": "Examining the Intellectual Structure of Literacy Research in Library and Information Science Using Co-Word Analysis",
+      "authors": "박주현, 이명규",
+      "journal": "한국문헌정보학회지",
+      "volume": 60,
+      "issue": 4,
+      "pages": "441–463",
+      "year": 2026,
+      "month": 11,
+      "citations": 0,
+      "theme": "mil"
+    },
+    {
+      "title": "초중등학교 독서교육 현황 조사 설문 문항 개발 연구",
+      "titleEn": "A Study on the Development of Survey Items for the Reading Education Status Survey in Elementary and Secondary Schools",
+      "authors": "박주현, 길호현, 강지혜, 홍소람, 오주연, 이향현",
+      "journal": "한국비블리아학회지",
+      "volume": 37,
+      "issue": 3,
+      "pages": "227–253",
+      "year": 2026,
+      "month": 9,
+      "citations": 0,
+      "theme": "reading"
+    },
+    {
+      "title": "학교도서관 현황조사 데이터 분석 연구 - 인력 유형별 영향력의 차이를 중심으로",
+      "titleEn": "A Study on the Analysis of the School Library Status Survey Data: Focusing on Differences in the Influence by Personnel Type",
+      "authors": "박주현, 홍소람",
+      "journal": "한국도서관·정보학회지",
+      "volume": 57,
+      "issue": 3,
+      "pages": "185–205",
+      "year": 2026,
+      "month": 9,
+      "citations": 0,
+      "theme": "school"
+    },
     {
       "title": "A Comparative Study on Digital Literacy Subjects in the Library and Information Science Department Curriculum in Colombian and Korean Universities",
       "titleEn": "",

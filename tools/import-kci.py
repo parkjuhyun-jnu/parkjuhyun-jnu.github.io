@@ -68,6 +68,8 @@ THEME_OVERRIDE = {
     "교원의 사서교사 직무 인식": "school",
     "예비 사서교사의 교육실습": "school",
     "사서교사가 인식하는 직무": "school",
+    "청소년의 공공도서관불안척도": "library",
+    "초중등학교 독서교육 현황 조사": "reading",
 }
 
 
@@ -170,7 +172,8 @@ def main() -> None:
         "items": items,
     }
     (DATA / "publications.json").write_text(
-        json.dumps(pubs, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        json.dumps(pubs, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
+        newline="\n")
 
     # ── 저역서 ──────────────────────────────────────────────
     books = []
@@ -192,7 +195,7 @@ def main() -> None:
         json.dumps({
             "_안내": "tools/import-kci.py 가 KCI 엑셀에서 자동으로 만든 파일입니다.",
             "items": books,
-        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     # ── 결과 ────────────────────────────────────────────────
     counts = {}

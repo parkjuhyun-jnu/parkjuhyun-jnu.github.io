@@ -2,7 +2,7 @@
 
 전남대학교 문헌정보학과 박주현 부교수 개인 홈페이지 + 수업 결과물 공유 공간입니다.
 
-- **소개·연구**: 약력, 연구 관심, 학술논문 46편·저역서 12권(주제별 검색), 연구 과제, 학술발표
+- **소개·연구**: 약력, 연구 관심, 학술논문 51편·저역서 12권(주제별 검색), 연구 과제, 학술발표
 - **미디어·강연**: 방송 출연·언론 보도·기고·강연·토론회를 구분별로 모은 기록(`data/media.json`)
 - **English**: 영어 한 페이지(`en.html`) — 약력·연구 관심·피인용 상위 10편(논문 자료에서 자동)·연락처
 - **이력서(CV)**: 관리자로 로그인하면 관리 페이지의 'CV 열기'로 사이트 자료를 모은 최신 CV를 보고 PDF로 저장(`cv.html`). 로그인하지 않으면 내용이 나오지 않습니다
@@ -96,6 +96,14 @@ python tools/import-kci.py
 
 `data/publications.json` 과 `data/books.json` 이 새로 만들어집니다.
 KCI에 없는 저서는 `data/books-extra.json` 에 직접 적습니다(이 파일은 덮어써지지 않습니다).
+
+엑셀을 받지 않고 KCI '마이페이지 > 나의 연구업적' 화면을 읽어 고칠 수도 있습니다(2026. 12. 31.에 이렇게 했습니다).
+화면에서 읽은 피인용 횟수와 새 논문을 `제공 자료/KCI 연구자정보 화면 YYYYMMDD.json` 으로 적고 아래 명령을 실행합니다.
+이미 있는 논문은 피인용 횟수만 고치고, 새 논문은 `data/publications.json` 과 `data/pub-links.json` 맨 앞에 넣습니다.
+
+```bash
+python tools/update-from-kci-page.py
+```
 주제 분류가 어긋난 논문이 있으면 실행 결과에 이름이 나오니,
 `tools/import-kci.py` 의 `THEME_OVERRIDE` 에 그 제목을 적어 주세요.
 
@@ -370,6 +378,7 @@ data/courses.json      과목 상세 안내
 data/surveys.json      설문 목록
 
 tools/import-kci.py       KCI 엑셀 → 논문·저역서 목록
+tools/update-from-kci-page.py KCI 연구자 정보 화면에서 읽은 내용 → 논문 목록·링크
 tools/import-timetable.py 강의시간표 PDF → 강의 이력
 
 supabase/schema.sql    데이터베이스 설계 (한 번 실행)
