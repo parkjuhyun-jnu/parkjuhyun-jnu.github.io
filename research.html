@@ -23,10 +23,10 @@
       <a href="research.html">연구</a>
       <a href="courses.html">수업</a>
       <a href="media.html">미디어</a>
-      <a href="gallery.html">결과물</a>
-      <a href="surveys.html">설문</a>
       <a href="resources.html">자료실</a>
       <a href="bk21.html">BK21</a>
+      <a href="gallery.html">결과물</a>
+      <a href="surveys.html">설문</a>
       <a href="fortune.html">운세</a>
       <a href="en.html" class="nav-en" lang="en" aria-label="English">EN</a>
       <button class="theme-toggle" type="button"></button>
@@ -92,6 +92,8 @@
         <figure class="kci-fig kci-fig--wide">
           <figcaption class="kci-fig__cap">많이 인용된 논문</figcaption>
           <ol class="kci-top" id="kci-top"></ol>
+          <!-- FWCI와 열람 수는 kci-articles.json(KCI 논문 상세 화면의 값)에 있을 때만 나옵니다. -->
+          <p class="kci-top__note small muted" id="kci-top-note" hidden></p>
         </figure>
         <details class="kci-table small">
           <summary>표로 보기</summary>
@@ -270,7 +272,7 @@
         <p class="eyebrow">MEDIA &amp; TALKS</p>
         <h3 style="font-family:var(--font-serif); margin-bottom:.4rem">토론회·강연·언론 활동</h3>
         <p class="small muted" style="max-width:60ch">
-          국회·정부 토론회 발제, 교사·사서 연수와 특강, 방송 출연과 언론 보도는
+          국회와 정부의 토론회 발제, 교사와 사서 연수와 특강, 방송 출연과 언론 보도는
           <a href="media.html">미디어·강연</a> 페이지에 따로 모았습니다.
         </p>
       </div>
@@ -302,12 +304,13 @@
     fetch('data/publications.json').then((r) => r.json()),
     fetch('data/pub-links.json').then((r) => r.json()).catch(() => ({ items: [] })),
     fetch('data/kci-stats.json').then((r) => r.json()).catch(() => ({})),
+    fetch('data/kci-articles.json').then((r) => r.json()).catch(() => ({})),
   ])
-    .then(([data, extra, kci]) => {
+    .then(([data, extra, kci, arts]) => {
       const byTitle = new Map((extra.items || []).map((e) => [e.title, e]));
       data.items.forEach((p) => { p.links = byTitle.get(p.title) || {}; });
       DATA = data;
-      renderKciStats(data, kci || {});
+      renderKciStats(data, kci || {}, arts || {});
       // 연도가 적힌 것을 최신순으로 먼저, 연도 미기재는 뒤로 (원래 순서 유지)
       DATA.items.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
       document.getElementById('total').textContent = String(data.items.length);
@@ -319,7 +322,7 @@
     });
 
   /* KCI 통계 — 숫자 카드, 연도별 막대, 주제별 막대, 많이 인용된 논문 */
-  function renderKciStats(data, kci) {
+  function renderKciStats(data, kci, arts) {
     const items = data.items;
     const cites = items.map((p) => Number(p.citations) || 0).sort((a, b) => b - a);
     const total = cites.reduce((s, n) => s + n, 0);
@@ -402,13 +405,34 @@
     const top = items.slice().sort((a, b) => (b.citations || 0) - (a.citations || 0)).slice(0, 5);
     const kciUrl = (p) => p.links && p.links.kci
       ? `https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=${encodeURIComponent(p.links.kci)}` : '';
-    document.getElementById('kci-top').innerHTML = top.map((p, i) => `
+    // 피인용 횟수 옆의 FWCI와 열람 수: KCI 논문 상세 화면의 값(kci-articles.json, 열쇠는 KCI 논문 번호)
+    const artOf = (p) => (arts.items && p.links && arts.items[p.links.kci]) || null;
+    const hasMore = top.some((p) => { const a = artOf(p); return a && (a.fwci != null || a.views != null); });
+    const more = (p) => {
+      if (!hasMore) return '';
+      const a = artOf(p) || {};
+      const fwci = a.fwci != null ? Number(a.fwci).toFixed(2) : '–';
+      const views = a.views != null ? `${Number(a.views).toLocaleString('ko-KR')}<span class="kci-top__unit">회</span>` : '–';
+      return `<span class="kci-top__more"><span class="kci-top__cell">FWCI <b>${fwci}</b></span><span class="kci-top__cell kci-top__cell--views">열람 <b>${views}</b></span></span>`;
+    };
+    const topEl = document.getElementById('kci-top');
+    topEl.classList.toggle('kci-top--more', hasMore);
+    topEl.innerHTML = top.map((p, i) => `
       <li>
         <span class="kci-top__rank">${i + 1}</span>
         <span class="kci-top__title">${kciUrl(p) ? `<a href="${kciUrl(p)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}
           <span class="small muted">${esc(p.journal)} · ${esc(p.year)}</span></span>
-        <span class="kci-top__num">${esc(p.citations)}<span class="small muted">회</span></span>
+        <span class="kci-top__num">${hasMore ? '<span class="kci-top__lab">피인용 </span>' : ''}${esc(p.citations)}<span class="small muted">회</span></span>
+        ${more(p)}
       </li>`).join('');
+    const noteEl = document.getElementById('kci-top-note');
+    if (hasMore) {
+      const d = String(arts.asOf || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      noteEl.textContent = 'FWCI와 열람 수는 KCI 논문 화면의 값입니다'
+        + (d ? `(${d[1]}.${d[2]}.${d[3]} 읽음)` : '')
+        + '. FWCI는 같은 출판 연도, 주제 분야, 논문 형태의 논문과 견주어 정규화한 인용 지수입니다.';
+    }
+    noteEl.hidden = !hasMore;
 
     document.getElementById('kci-th-cited').hidden = !cited;
     document.querySelector('#kci-table tbody').innerHTML = rows.map((r) =>

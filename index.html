@@ -28,10 +28,10 @@
       <a href="research.html">연구</a>
       <a href="courses.html">수업</a>
       <a href="media.html">미디어</a>
-      <a href="gallery.html">결과물</a>
-      <a href="surveys.html">설문</a>
       <a href="resources.html">자료실</a>
       <a href="bk21.html">BK21</a>
+      <a href="gallery.html">결과물</a>
+      <a href="surveys.html">설문</a>
       <a href="fortune.html">운세</a>
       <a href="en.html" class="nav-en" lang="en" aria-label="English">EN</a>
       <button class="theme-toggle" type="button"></button>
@@ -100,8 +100,8 @@
           <span class="gateway__num">03 — 자료실</span>
           <h3>분석 자료</h3>
           <p>문헌정보학 교육과 학과 운영에 참고할 분석 자료를 모아 둡니다.
-             학과 소개 영상 분석처럼 기획과 수업에 쓸 자료를 올립니다.</p>
-          <span class="gateway__meta" id="gw-resources">학과 홍보, 영상 분석 자료</span>
+             AI 도구 안내와 독서 자료처럼 기획과 수업에 쓸 자료를 올립니다.</p>
+          <span class="gateway__meta" id="gw-resources">도구 안내, 수업 자료, 독서 자료</span>
         </a>
       </div>
     </div>
@@ -266,7 +266,8 @@ Promise.all([
 
 // 자료실 카드: 자료 수와 가장 최근 자료 이름(data/resources.json)
 fetch('data/resources.json').then((r) => r.json()).then((d) => {
-  const list = (d.resources || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  // hidden: true 인 자료는 자료실 목록에 나오지 않으므로 여기서도 셈하지 않습니다.
+  const list = (d.resources || []).filter((r) => !r.hidden).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const el = document.getElementById('gw-resources');
   if (el && list.length) el.textContent = `자료 ${list.length}건, 최근: ${list[0].title}`;
 }).catch(() => { /* 목록이 없어도 카드는 그대로 보입니다 */ });

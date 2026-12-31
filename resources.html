@@ -23,10 +23,10 @@
       <a href="research.html">연구</a>
       <a href="courses.html">수업</a>
       <a href="media.html">미디어</a>
-      <a href="gallery.html">결과물</a>
-      <a href="surveys.html">설문</a>
       <a href="resources.html">자료실</a>
       <a href="bk21.html">BK21</a>
+      <a href="gallery.html">결과물</a>
+      <a href="surveys.html">설문</a>
       <a href="fortune.html">운세</a>
       <a href="en.html" class="nav-en" lang="en" aria-label="English">EN</a>
       <button class="theme-toggle" type="button"></button>
@@ -96,7 +96,8 @@
   fetch('data/resources.json')
     .then((r) => r.json())
     .then((data) => {
-      all = (data.resources || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      // hidden: true 인 자료는 목록에 내지 않습니다(방문자에게 보이지 않게 둘 자료).
+      all = (data.resources || []).filter((r) => !r.hidden).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       drawTabs();
       show(fromHash());
       window.addEventListener('hashchange', () => show(fromHash()));

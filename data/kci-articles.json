@@ -1,0 +1,371 @@
+{
+  "_안내": [
+    "tools/update-kci-articles.py 가 KCI 논문 상세 화면에서 읽어 만든 파일입니다. 직접 고치면 다음 실행 때 덮어써집니다.",
+    "items 의 열쇠는 KCI 논문 번호(pub-links.json 의 kci)입니다.",
+    "fwci     : KCI가 계산한 FWCI. 같은 출판 연도, 주제 분야, 논문 형태에 따라 인용을 측정하여 정규화한 인용 지수입니다. 없으면 null.",
+    "fwciAsOf : KCI 화면에 적힌 FWCI 기준 날짜.",
+    "views    : 열람 수.  citations : 그 화면의 KCI 피인용 횟수(확인용. 사이트는 publications.json 의 값을 씁니다).",
+    "read     : 그 논문 화면을 읽은 날.",
+    "연구 페이지(research.html)의 '많이 인용된 논문'이 씁니다. 이 파일이 없으면 피인용 횟수만 나옵니다."
+  ],
+  "asOf": "2027-01-01",
+  "items": {
+    "ART003422376": {
+      "fwci": null,
+      "fwciAsOf": null,
+      "views": 27,
+      "citations": 0,
+      "read": "2027-01-01"
+    },
+    "ART003408524": {
+      "fwci": null,
+      "fwciAsOf": null,
+      "views": 149,
+      "citations": 0,
+      "read": "2027-01-01"
+    },
+    "ART003408429": {
+      "fwci": null,
+      "fwciAsOf": null,
+      "views": 185,
+      "citations": 0,
+      "read": "2027-01-01"
+    },
+    "ART003384856": {
+      "fwci": null,
+      "fwciAsOf": null,
+      "views": 466,
+      "citations": 0,
+      "read": "2027-01-01"
+    },
+    "ART003387311": {
+      "fwci": null,
+      "fwciAsOf": null,
+      "views": 436,
+      "citations": 0,
+      "read": "2027-01-01"
+    },
+    "ART003351462": {
+      "fwci": 0.0,
+      "fwciAsOf": "2026-07-18",
+      "views": 396,
+      "citations": 0,
+      "read": "2027-01-01"
+    },
+    "ART003351101": {
+      "fwci": 0.0,
+      "fwciAsOf": "2026-07-18",
+      "views": 760,
+      "citations": 0,
+      "read": "2027-01-01"
+    },
+    "ART003339631": {
+      "fwci": 0.0,
+      "fwciAsOf": "2026-07-18",
+      "views": 415,
+      "citations": 0,
+      "read": "2027-01-01"
+    },
+    "ART003247500": {
+      "fwci": 0.0,
+      "fwciAsOf": "2026-07-18",
+      "views": 1171,
+      "citations": 0,
+      "read": "2027-01-01"
+    },
+    "ART003235447": {
+      "fwci": 0.0,
+      "fwciAsOf": "2026-07-18",
+      "views": 1571,
+      "citations": 0,
+      "read": "2027-01-01"
+    },
+    "ART003206260": {
+      "fwci": 0.0,
+      "fwciAsOf": "2026-07-18",
+      "views": 1660,
+      "citations": 0,
+      "read": "2027-01-01"
+    },
+    "ART003186146": {
+      "fwci": 0.0,
+      "fwciAsOf": "2026-07-18",
+      "views": 1308,
+      "citations": 0,
+      "read": "2027-01-01"
+    },
+    "ART003187841": {
+      "fwci": 6.11,
+      "fwciAsOf": "2026-07-18",
+      "views": 2357,
+      "citations": 2,
+      "read": "2027-01-01"
+    },
+    "ART003151127": {
+      "fwci": 0.0,
+      "fwciAsOf": "2026-07-18",
+      "views": 629,
+      "citations": 0,
+      "read": "2027-01-01"
+    },
+    "ART003122750": {
+      "fwci": 2.41,
+      "fwciAsOf": "2026-07-18",
+      "views": 1444,
+      "citations": 3,
+      "read": "2027-01-01"
+    },
+    "ART003092856": {
+      "fwci": 0.0,
+      "fwciAsOf": "2026-07-18",
+      "views": 1162,
+      "citations": 0,
+      "read": "2027-01-01"
+    },
+    "ART003092868": {
+      "fwci": 4.81,
+      "fwciAsOf": "2026-07-18",
+      "views": 2335,
+      "citations": 6,
+      "read": "2027-01-01"
+    },
+    "ART003065001": {
+      "fwci": 5.61,
+      "fwciAsOf": "2026-07-18",
+      "views": 8217,
+      "citations": 7,
+      "read": "2027-01-01"
+    },
+    "ART003031687": {
+      "fwci": 1.06,
+      "fwciAsOf": "2026-07-18",
+      "views": 2186,
+      "citations": 2,
+      "read": "2027-01-01"
+    },
+    "ART003018551": {
+      "fwci": 0.0,
+      "fwciAsOf": "2026-07-18",
+      "views": 956,
+      "citations": 0,
+      "read": "2027-01-01"
+    },
+    "ART003000150": {
+      "fwci": 2.12,
+      "fwciAsOf": "2026-07-18",
+      "views": 1395,
+      "citations": 4,
+      "read": "2027-01-01"
+    },
+    "ART003000147": {
+      "fwci": 3.17,
+      "fwciAsOf": "2026-07-18",
+      "views": 1846,
+      "citations": 6,
+      "read": "2027-01-01"
+    },
+    "ART002989467": {
+      "fwci": 2.64,
+      "fwciAsOf": "2026-07-18",
+      "views": 1520,
+      "citations": 5,
+      "read": "2027-01-01"
+    },
+    "ART002961326": {
+      "fwci": 4.23,
+      "fwciAsOf": "2026-07-18",
+      "views": 2840,
+      "citations": 8,
+      "read": "2027-01-01"
+    },
+    "ART002882118": {
+      "fwci": 1.85,
+      "fwciAsOf": "2026-07-18",
+      "views": 2588,
+      "citations": 5,
+      "read": "2027-01-01"
+    },
+    "ART002868408": {
+      "fwci": 3.7,
+      "fwciAsOf": "2026-07-18",
+      "views": 2399,
+      "citations": 10,
+      "read": "2027-01-01"
+    },
+    "ART002730723": {
+      "fwci": 1.56,
+      "fwciAsOf": "2026-07-18",
+      "views": 1371,
+      "citations": 6,
+      "read": "2027-01-01"
+    },
+    "ART002697558": {
+      "fwci": 3.65,
+      "fwciAsOf": "2026-07-18",
+      "views": 1840,
+      "citations": 14,
+      "read": "2027-01-01"
+    },
+    "ART002687098": {
+      "fwci": 0.78,
+      "fwciAsOf": "2026-07-18",
+      "views": 1497,
+      "citations": 3,
+      "read": "2027-01-01"
+    },
+    "ART002627753": {
+      "fwci": 5.42,
+      "fwciAsOf": "2026-07-18",
+      "views": 4315,
+      "citations": 27,
+      "read": "2027-01-01"
+    },
+    "ART002603677": {
+      "fwci": 4.01,
+      "fwciAsOf": "2026-07-18",
+      "views": 2152,
+      "citations": 20,
+      "read": "2027-01-01"
+    },
+    "ART002588656": {
+      "fwci": 3.21,
+      "fwciAsOf": "2026-07-18",
+      "views": 2499,
+      "citations": 16,
+      "read": "2027-01-01"
+    },
+    "ART002540884": {
+      "fwci": 1.45,
+      "fwciAsOf": "2026-07-18",
+      "views": 1396,
+      "citations": 7,
+      "read": "2027-01-01"
+    },
+    "ART002509440": {
+      "fwci": 1.04,
+      "fwciAsOf": "2026-07-18",
+      "views": 2504,
+      "citations": 5,
+      "read": "2027-01-01"
+    },
+    "ART002510240": {
+      "fwci": 2.28,
+      "fwciAsOf": "2026-07-18",
+      "views": 2911,
+      "citations": 11,
+      "read": "2027-01-01"
+    },
+    "ART002453375": {
+      "fwci": 0.83,
+      "fwciAsOf": "2026-07-18",
+      "views": 1452,
+      "citations": 4,
+      "read": "2027-01-01"
+    },
+    "ART002386038": {
+      "fwci": 0.55,
+      "fwciAsOf": "2026-07-18",
+      "views": 1999,
+      "citations": 3,
+      "read": "2027-01-01"
+    },
+    "ART002378619": {
+      "fwci": 1.48,
+      "fwciAsOf": "2026-07-18",
+      "views": 1638,
+      "citations": 8,
+      "read": "2027-01-01"
+    },
+    "ART002356622": {
+      "fwci": 8.68,
+      "fwciAsOf": "2026-07-18",
+      "views": 3313,
+      "citations": 47,
+      "read": "2027-01-01"
+    },
+    "ART002351118": {
+      "fwci": 0.18,
+      "fwciAsOf": "2026-07-18",
+      "views": 1201,
+      "citations": 1,
+      "read": "2027-01-01"
+    },
+    "ART002330030": {
+      "fwci": 0.92,
+      "fwciAsOf": "2026-07-18",
+      "views": 1827,
+      "citations": 5,
+      "read": "2027-01-01"
+    },
+    "ART002320979": {
+      "fwci": 0.74,
+      "fwciAsOf": "2026-07-18",
+      "views": 1313,
+      "citations": 4,
+      "read": "2027-01-01"
+    },
+    "ART002122178": {
+      "fwci": 1.01,
+      "fwciAsOf": "2026-07-18",
+      "views": 1432,
+      "citations": 6,
+      "read": "2027-01-01"
+    },
+    "ART002094760": {
+      "fwci": 1.01,
+      "fwciAsOf": "2026-07-18",
+      "views": 1111,
+      "citations": 6,
+      "read": "2027-01-01"
+    },
+    "ART002065983": {
+      "fwci": 2.01,
+      "fwciAsOf": "2026-07-18",
+      "views": 1399,
+      "citations": 11,
+      "read": "2027-01-01"
+    },
+    "ART002006160": {
+      "fwci": 1.28,
+      "fwciAsOf": "2026-07-18",
+      "views": 1576,
+      "citations": 7,
+      "read": "2027-01-01"
+    },
+    "ART001912224": {
+      "fwci": 1.97,
+      "fwciAsOf": "2026-07-18",
+      "views": 972,
+      "citations": 17,
+      "read": "2027-01-01"
+    },
+    "ART001906015": {
+      "fwci": 0.23,
+      "fwciAsOf": "2026-07-18",
+      "views": 1019,
+      "citations": 2,
+      "read": "2027-01-01"
+    },
+    "ART001862184": {
+      "fwci": 0.12,
+      "fwciAsOf": "2026-07-18",
+      "views": 1134,
+      "citations": 1,
+      "read": "2027-01-01"
+    },
+    "ART001855917": {
+      "fwci": 1.39,
+      "fwciAsOf": "2026-07-18",
+      "views": 1005,
+      "citations": 12,
+      "read": "2027-01-01"
+    },
+    "ART001806415": {
+      "fwci": 0.65,
+      "fwciAsOf": "2026-07-18",
+      "views": 1243,
+      "citations": 6,
+      "read": "2027-01-01"
+    }
+  }
+}

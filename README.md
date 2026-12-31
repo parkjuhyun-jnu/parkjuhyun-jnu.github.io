@@ -54,6 +54,7 @@ python -m http.server 5173
 | `data/books.json` | 연구 페이지의 저역서 목록 — **직접 고치지 마세요**(아래 참고) |
 | `data/books-extra.json` | KCI에 없는 저서·자료집(교사 시절 자료집 등). 직접 적는 파일이라 KCI 가져오기에 덮어써지지 않고, 저역서 목록·첫 화면 숫자·CV에 합쳐 나옵니다 |
 | 관리 페이지 '연구 페이지 — 저역서' | 저역서 목록을 화면에서 고칩니다(겹치는 책 빼기, 칸 고치기, 새 책 더하기). **저장한 목록이 위 두 파일보다 먼저** 쓰이고, 연구 페이지·첫 화면 숫자·CV에 그대로 나옵니다. 저장한 뒤 파일에 새 책이 생기면 같은 화면의 '파일에는 있는데 이 목록에 없는 책'에서 넣습니다 |
+| `data/kci-articles.json` | 연구 페이지 '많이 인용된 논문'의 FWCI와 열람 수(논문마다). KCI 논문 상세 화면에서 읽은 값이라 **직접 고치지 마세요**(`tools/update-kci-articles.py` 가 만듭니다) |
 | `data/kci-stats.json` | 연구 페이지의 평균 피인용과 '연도별 피인용 횟수' 그래프(그해에 받은 인용 수). KCI 화면에서 읽은 값이라 **직접 고치지 마세요**(`tools/update-from-kci-page.py` 가 만듭니다) |
 | `data/teaching.json` | 이번 학기·강의 이력·과목별 누적 — **직접 고치지 마세요**(아래 참고) |
 | `data/courses.json` | 과목 상세 안내(소개글·학습목표·주차 계획·결과물 제출) |
@@ -110,6 +111,14 @@ python tools/update-from-kci-page.py
 ```
 주제 분류가 어긋난 논문이 있으면 실행 결과에 이름이 나오니,
 `tools/import-kci.py` 의 `THEME_OVERRIDE` 에 그 제목을 적어 주세요.
+
+연구 페이지 '많이 인용된 논문'의 FWCI와 열람 수는 KCI 논문 상세 화면(로그인하지 않아도 열림)에서 읽습니다.
+아래 명령이 `data/pub-links.json` 의 KCI 번호로 논문마다 화면을 읽어 `data/kci-articles.json` 을 새로 씁니다.
+화면을 읽을 때마다 그 논문의 열람 수가 1 오르니 자주 돌리지 않습니다. 51편에 몇 분이 걸립니다.
+
+```bash
+python tools/update-kci-articles.py
+```
 
 > `제공 자료/` 폴더는 `.gitignore` 에 등록되어 GitHub에 올라가지 않습니다.
 > 원본 엑셀·강의시간표처럼 사이트에 직접 올리지 않을 재료를 여기에 둡니다.
@@ -378,6 +387,7 @@ data/pub-links.json    논문 KCI·DOI 링크 (직접 관리)
 data/books.json        저역서 목록 (자동 생성)
 data/books-extra.json  KCI에 없는 저역서 (직접 관리)
 data/kci-stats.json    KCI 인용색인 값과 그해에 받은 인용 수 (자동 생성)
+data/kci-articles.json 논문마다 KCI의 FWCI와 열람 수 (자동 생성)
 data/teaching.json     강의 이력   (자동 생성)
 data/projects.json     연구 과제
 data/courses.json      과목 상세 안내
@@ -385,6 +395,7 @@ data/surveys.json      설문 목록
 
 tools/import-kci.py       KCI 엑셀 → 논문·저역서 목록
 tools/update-from-kci-page.py KCI 연구자 정보 화면에서 읽은 내용 → 논문 목록·링크
+tools/update-kci-articles.py  KCI 논문 상세 화면 → 논문마다 FWCI와 열람 수
 tools/import-timetable.py 강의시간표 PDF → 강의 이력
 
 supabase/schema.sql    데이터베이스 설계 (한 번 실행)

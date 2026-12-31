@@ -912,6 +912,27 @@ textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
 .kci-top__rank { color: var(--ink-faint); font-variant-numeric: tabular-nums; }
 .kci-top__title .small { margin-left: .35rem; white-space: nowrap; }
 .kci-top__num { font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* 피인용 횟수 옆의 FWCI와 열람 수 — kci-articles.json 이 있을 때만 붙습니다(.kci-top--more) */
+.kci-top--more li { grid-template-columns: 1.4rem minmax(0, 1fr) auto auto; column-gap: 1rem; }
+.kci-top--more .kci-top__num { min-width: 5.4rem; text-align: right; }
+.kci-top__lab { font-weight: 400; font-size: .84rem; color: var(--ink-soft); }
+.kci-top__more {
+  display: inline-flex; gap: 1rem; font-size: .84rem; color: var(--ink-soft);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.kci-top__cell { display: inline-block; min-width: 5.2rem; text-align: right; }
+.kci-top__cell--views { min-width: 6.6rem; }
+.kci-top__cell b { font-weight: 600; color: var(--ink); }
+.kci-top__unit { font-weight: 400; color: var(--ink-soft); }
+.kci-top__note { margin: .9rem 0 0; }
+@media (max-width: 760px) {
+  /* 좁은 화면: 제목 아래 한 줄에 피인용, FWCI, 열람을 나란히 */
+  .kci-top--more li { grid-template-columns: 1.4rem auto minmax(0, 1fr); row-gap: .1rem; }
+  .kci-top--more .kci-top__title { grid-column: 2 / -1; }
+  .kci-top--more .kci-top__num { grid-column: 2; min-width: 0; text-align: left; }
+  .kci-top--more .kci-top__more { grid-column: 3; }
+  .kci-top__cell, .kci-top__cell--views { min-width: 0; text-align: left; }
+}
 
 /* 연도별 피인용 꺾은선 — 두 계열의 색은 네 디자인의 바탕색에서 검사한 파랑과 주황입니다.
    색만으로 가르지 않게 점 모양(동그라미, 마름모)과 선 모양(실선, 점선)도 다릅니다. */

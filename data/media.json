@@ -37,7 +37,7 @@
     },
     "talk": {
       "label": "강연·연수",
-      "desc": "특강, 교사·사서 연수, 컨설팅"
+      "desc": "특강, 교사와 사서 연수, 컨설팅"
     },
     "forum": {
       "label": "토론회·발표",
@@ -569,8 +569,9 @@
       "title": "[사서교사의 메타리터러시] ⑪ BTS 유엔 연설문 파헤치니…'재미 업! 흥미 업! 관심 업!'",
       "outlet": "교육플러스",
       "role": "기고 · 광주 수문초 사서교사",
-      "subtitle": "BTS 유엔 연설로 정보·메시지를 분석하고 출처를 평가한 수업 사례",
-      "url": "https://www.edpl.co.kr/news/articleView.html?idxno=2956"
+      "subtitle": "초등학교 6학년 학생들과 BTS의 유엔 연설(2021. 9.)을 영상과 글로 견주어 보고, 다섯 가지 질문으로 메시지를 분석하고, 유튜브 채널의 출처를 평가한 미디어와 정보 리터러시 수업 사례",
+      "url": "https://www.edpl.co.kr/news/articleView.html?idxno=2956",
+      "featured": true
     },
     {
       "date": "2021-06-24",
