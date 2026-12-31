@@ -478,6 +478,12 @@
       const roleTag = (p) => isLead(p)
         ? '<span class="tag tag--mil">연구책임자</span>'
         : `<span class="tag">${esc(p.role || '참여')}</span>`;
+      // 결과물 링크(보고서, 보도자료 등). projects.json 의 links 에 적은 것만 나옵니다.
+      const projLinks = (p) => {
+        const a = (p.links || []).filter((l) => l && l.url).map((l) =>
+          `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || '결과물')}</a>`).join('');
+        return a ? `<span class="media-links">${a}</span>` : '';
+      };
       // 금액은 연구책임 과제에만 표시합니다.
       const amount = (p) => (showMoney && isLead(p) && p.budget) ? fmtMoney(p.budget) : '';
 
@@ -493,6 +499,7 @@
             <h4 style="margin:.7rem 0 .3rem; font-size:1.05rem; line-height:1.45">${esc(p.title)}</h4>
             <p class="small muted mb-0">${esc(where(p))}${where(p) ? '<br>' : ''}${esc(period(p))}</p>
             ${p.note ? `<p class="small" style="margin:.5rem 0 0; color:var(--ink-soft)">${esc(p.note)}</p>` : ''}
+            ${projLinks(p) ? `<p class="small" style="margin:.5rem 0 0">${projLinks(p)}</p>` : ''}
           </article>`).join('');
       }
 
@@ -503,6 +510,7 @@
             <span class="pub-title">
               ${esc(p.title)}
               <span class="pub-cite">${esc(where(p))}${p.note ? ' · ' + esc(p.note) : ''}</span>
+              ${projLinks(p) ? `<span class="pub-cite">${projLinks(p)}</span>` : ''}
             </span>
             <span class="pub-meta">
               <span class="pub-year">${esc(period(p))}</span>
