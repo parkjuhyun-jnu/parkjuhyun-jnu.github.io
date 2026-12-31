@@ -10,6 +10,9 @@ KCI 연구자 정보 화면에서 읽은 내용 → data/publications.json, data
      - "피인용"  : "ART번호:횟수" 를 쉼표로 이은 글 (화면의 논문 전체)
      - "새 논문" : 사이트에 아직 없는 논문 (kci, doi, title, titleEn, authors,
                    journal, volume, issue, pages, year, month)
+     - "화면의 인용색인"            : 화면 '인용색인' 칸의 값
+     - "피인용년 기준 피인용 횟수"  : 화면 그래프의 검은 선(그해에 받은 인용 수)
+     - "발행년 기준 피인용 횟수"    : 화면 그래프의 파란 선(확인용. 사이트는 논문 목록에서 셉니다)
   2) python tools/update-from-kci-page.py
      (파일을 지정하려면 뒤에 경로를 적습니다. 지정하지 않으면 가장 최근 것을 읽습니다.)
 
@@ -17,6 +20,7 @@ KCI 연구자 정보 화면에서 읽은 내용 → data/publications.json, data
   - 이미 있는 논문은 KCI 번호(pub-links.json)로 찾아 피인용 횟수만 고칩니다.
   - 새 논문은 논문 목록과 링크 목록 맨 앞에 넣습니다. 주제는 import-kci.py 의 규칙으로 정합니다.
   - '출처' 를 읽은 날짜로 바꿉니다(연구 페이지의 '기준' 날짜가 여기서 나옵니다).
+  - data/kci-stats.json 을 새로 씁니다(연구 페이지의 평균 피인용과 연도별 피인용 그래프).
 """
 
 import importlib.util
@@ -116,6 +120,44 @@ def main() -> None:
     save(DATA / "publications.json", pubs)
     save(DATA / "pub-links.json", links)
 
+    # ── 인용색인과 연도별 피인용 (data/kci-stats.json) ──────
+    notes = []
+    box = snap.get("화면의 인용색인", {})
+    cited = {str(y): int(n) for y, n in snap.get("피인용년 기준 피인용 횟수", {}).items()}
+    day = str(snap["읽은날"])
+    stats = {
+        "_안내": [
+            "tools/update-from-kci-page.py 가 KCI 연구자 정보 화면에서 읽은 내용으로 만든 파일입니다. 직접 고치면 다음 실행 때 덮어써집니다.",
+            "index       : 화면 '인용색인' 칸의 값. papersAll 은 '총 논문 수(전체년도)', papers 는 '총 논문 수', average 는 '평균 피인용 횟수'.",
+            "citedByYear : 그해에 받은 인용 수(화면 그래프의 '피인용년 기준 피인용 횟수'). 논문 목록으로는 셀 수 없어 여기에 둡니다.",
+            "연구 페이지(research.html)가 평균 피인용과 '연도별 피인용 횟수' 그래프에 씁니다. 이 파일이 없어도 나머지는 논문 목록으로 계산해 보여 줍니다.",
+        ],
+        "asOf": f"{day[:4]}-{day[4:6]}-{day[6:8]}",
+        "index": {
+            "papersAll": box.get("총 논문 수 (전체년도)"),
+            "papers": box.get("총 논문 수"),
+            "citations": box.get("총 피인용 횟수"),
+            "average": box.get("평균 피인용 횟수"),
+            "h": box.get("H 지수"),
+        },
+        "citedByYear": cited,
+    }
+    save(DATA / "kci-stats.json", stats)
+
+    total = sum(it["citations"] for it in pubs["items"])
+    if cited and sum(cited.values()) != total:
+        notes.append(f"그해에 받은 인용 수의 합({sum(cited.values())})이 총 피인용({total})과 다릅니다.")
+    by_pub = {}
+    for it in pubs["items"]:
+        by_pub[str(it["year"])] = by_pub.get(str(it["year"]), 0) + it["citations"]
+    for y, n in snap.get("발행년 기준 피인용 횟수", {}).items():
+        if by_pub.get(str(y), 0) != int(n):
+            notes.append(f"{y}년 발행년 기준 피인용: 화면 {n}, 논문 목록 {by_pub.get(str(y), 0)}")
+    if box.get("총 논문 수 (전체년도)") not in (None, len(pubs["items"])):
+        notes.append(f"화면의 총 논문 수(전체년도) {box.get('총 논문 수 (전체년도)')}편과 사이트 {len(pubs['items'])}편이 다릅니다.")
+    if box.get("총 피인용 횟수") not in (None, total):
+        notes.append(f"화면의 총 피인용 {box.get('총 피인용 횟수')}회와 사이트 {total}회가 다릅니다.")
+
     # ── 결과 ────────────────────────────────────────────────
     counts = sorted((it["citations"] for it in pubs["items"]), reverse=True)
     h = sum(1 for i, c in enumerate(counts) if c >= i + 1)
@@ -135,6 +177,12 @@ def main() -> None:
         print("\nKCI 화면에서 찾지 못한 논문입니다(pub-links.json 의 kci 번호를 확인하세요).")
         for t in missing:
             print("  ·", t)
+    if notes:
+        print("\nKCI 화면의 값과 맞지 않는 곳입니다.")
+        for t in notes:
+            print("  ·", t)
+    else:
+        print("인용색인과 연도별 피인용: KCI 화면의 값과 모두 맞습니다(data/kci-stats.json).")
     if not_on_site:
         print("\nKCI 화면에는 있는데 사이트에 없는 논문 번호입니다('새 논문'에 적어 주세요).")
         for a in not_on_site:

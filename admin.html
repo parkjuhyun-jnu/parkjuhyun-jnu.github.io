@@ -331,6 +331,41 @@
         </div>
       </div>
 
+      <!-- 연구 페이지 저역서 편집 -->
+      <div class="card" style="margin-bottom:1.8rem" id="book-editor">
+        <div class="row" style="justify-content:space-between; align-items:flex-start">
+          <div>
+            <h3 style="font-size:1rem; margin-bottom:.2rem">연구 페이지 — 저역서 <span class="edit-group__count" id="book-count"></span></h3>
+            <p class="small muted mb-0">
+              겹치는 책은 한쪽을 ✕로 빼고, 틀린 곳은 칸에서 바로 고친 뒤 <strong>저장</strong>을 눌러 주세요.
+              저장한 목록이 연구 페이지, 첫 화면의 저역서 수, CV에 그대로 나옵니다.
+            </p>
+          </div>
+          <div class="row" style="gap:.4rem">
+            <button class="btn btn--ghost btn--sm" type="button" id="book-reset">되돌리기</button>
+            <button class="btn btn--ghost btn--sm" type="button" id="book-download">JSON 내려받기</button>
+            <button class="btn btn--sm" type="button" id="book-save">저장</button>
+          </div>
+        </div>
+        <p class="small" id="book-msg" style="margin:.6rem 0 .3rem; min-height:1.1em" aria-live="polite"></p>
+        <p class="small" id="book-dup-note" style="margin:0 0 .9rem; color:var(--warn); min-height:1.1em"></p>
+
+        <div id="book-rows"></div>
+        <div class="row" style="margin-top:.8rem; gap:.4rem">
+          <button class="btn btn--ghost btn--sm" type="button" id="book-add">+ 저역서 추가</button>
+          <button class="btn btn--ghost btn--sm" type="button" id="book-from-files">파일의 목록으로 다시 채우기</button>
+        </div>
+
+        <div class="edit-group" id="book-left-box" style="margin:1.4rem 0 0" hidden>
+          <h4>파일에는 있는데 이 목록에 없는 책</h4>
+          <p class="small muted" style="margin:0 0 .5rem">
+            KCI에서 가져온 목록(<code>data/books.json</code>)이나 직접 적은 목록(<code>data/books-extra.json</code>)에 있는 책입니다.
+            일부러 뺀 책이면 그대로 두고, 새로 올라온 책이면 목록에 넣어 주세요.
+          </p>
+          <ul class="editbook-left" id="book-left"></ul>
+        </div>
+      </div>
+
       <div class="pub-toolbar">
         <label class="sr-only" for="filter-course">과목</label>
         <select id="filter-course" style="width:auto; min-width:220px">
@@ -362,6 +397,7 @@
 <script src="assets/js/settings.js"></script>
 <script src="assets/js/works.js"></script>
 <script src="assets/js/admin-activities.js"></script>
+<script src="assets/js/admin-books.js"></script>
 <script src="assets/js/admin-materials.js"></script>
 <script src="assets/js/admin-review.js"></script>
 <script src="assets/js/admin-feedback.js"></script>

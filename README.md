@@ -53,6 +53,8 @@ python -m http.server 5173
 | `data/pub-links.json` | 논문별 KCI·DOI·PDF 링크. 제목으로 논문 목록과 이어지며, 자동 생성되지 않으니 새 논문이 나오면 여기 한 줄 더합니다 |
 | `data/books.json` | 연구 페이지의 저역서 목록 — **직접 고치지 마세요**(아래 참고) |
 | `data/books-extra.json` | KCI에 없는 저서·자료집(교사 시절 자료집 등). 직접 적는 파일이라 KCI 가져오기에 덮어써지지 않고, 저역서 목록·첫 화면 숫자·CV에 합쳐 나옵니다 |
+| 관리 페이지 '연구 페이지 — 저역서' | 저역서 목록을 화면에서 고칩니다(겹치는 책 빼기, 칸 고치기, 새 책 더하기). **저장한 목록이 위 두 파일보다 먼저** 쓰이고, 연구 페이지·첫 화면 숫자·CV에 그대로 나옵니다. 저장한 뒤 파일에 새 책이 생기면 같은 화면의 '파일에는 있는데 이 목록에 없는 책'에서 넣습니다 |
+| `data/kci-stats.json` | 연구 페이지의 평균 피인용과 '연도별 피인용 횟수' 그래프(그해에 받은 인용 수). KCI 화면에서 읽은 값이라 **직접 고치지 마세요**(`tools/update-from-kci-page.py` 가 만듭니다) |
 | `data/teaching.json` | 이번 학기·강의 이력·과목별 누적 — **직접 고치지 마세요**(아래 참고) |
 | `data/courses.json` | 과목 상세 안내(소개글·학습목표·주차 계획·결과물 제출) |
 | `data/projects.json` | 연구 페이지의 연구 과제 (사업비 표시 여부도 여기서) |
@@ -100,6 +102,8 @@ KCI에 없는 저서는 `data/books-extra.json` 에 직접 적습니다(이 파�
 엑셀을 받지 않고 KCI '마이페이지 > 나의 연구업적' 화면을 읽어 고칠 수도 있습니다(2026. 12. 31.에 이렇게 했습니다).
 화면에서 읽은 피인용 횟수와 새 논문을 `제공 자료/KCI 연구자정보 화면 YYYYMMDD.json` 으로 적고 아래 명령을 실행합니다.
 이미 있는 논문은 피인용 횟수만 고치고, 새 논문은 `data/publications.json` 과 `data/pub-links.json` 맨 앞에 넣습니다.
+화면의 '인용색인' 칸과 그래프의 '피인용년 기준 피인용 횟수'도 같은 파일에 적으면 `data/kci-stats.json` 을 새로 씁니다.
+그해에 받은 인용 수는 논문 목록으로는 셀 수 없어서, 이 값은 화면을 읽어야만 바뀝니다(엑셀에는 없습니다).
 
 ```bash
 python tools/update-from-kci-page.py
@@ -367,11 +371,13 @@ assets/js/gallery.js   갤러리 화면
 assets/js/upload.js    제출 화면
 assets/js/admin.js     관리 화면
 assets/js/admin-review.js 관리 화면 — 동료평가(명단·개인 코드·결과)
+assets/js/admin-books.js  관리 화면 — 연구 페이지 저역서 고치기
 
 data/publications.json 논문 목록   (자동 생성)
 data/pub-links.json    논문 KCI·DOI 링크 (직접 관리)
 data/books.json        저역서 목록 (자동 생성)
 data/books-extra.json  KCI에 없는 저역서 (직접 관리)
+data/kci-stats.json    KCI 인용색인 값과 그해에 받은 인용 수 (자동 생성)
 data/teaching.json     강의 이력   (자동 생성)
 data/projects.json     연구 과제
 data/courses.json      과목 상세 안내

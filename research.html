@@ -45,7 +45,7 @@
         아래 목록은 주제로 묶거나 제목으로 찾아볼 수 있습니다.
       </p>
 
-      <div class="stat-row" style="margin-top:2rem">
+      <div class="stat-row stat-row--4" style="margin-top:2rem">
         <div class="card card--flat" style="text-align:center">
           <div class="stat-num" id="st-papers">51</div>
           <div class="small muted">KCI 등재 논문</div>
@@ -58,13 +58,27 @@
           <div class="stat-num" id="st-h">10</div>
           <div class="small muted">H지수</div>
         </div>
+        <div class="card card--flat" style="text-align:center">
+          <div class="stat-num" id="st-avg">7.1</div>
+          <div class="small muted">평균 피인용</div>
+        </div>
       </div>
       <p class="small muted" style="margin-top:.7rem" id="st-note">
         한국학술지인용색인(KCI) 기준
       </p>
 
-      <!-- KCI 통계: publications.json 에서 계산합니다 -->
+      <!-- KCI 통계: publications.json 에서 계산합니다. 그해에 받은 인용 수(피인용년 기준)만 kci-stats.json 에서 읽습니다. -->
       <div class="kci-stats" id="kci-stats" hidden>
+        <figure class="kci-fig kci-fig--wide" id="kci-cites-fig">
+          <figcaption class="kci-fig__cap">연도별 피인용 횟수</figcaption>
+          <ul class="kci-legend" id="kci-cites-legend"></ul>
+          <div class="kci-line" id="kci-cites">
+            <div class="kci-line__y" id="kci-cites-y" aria-hidden="true"></div>
+            <div class="kci-line__plot" id="kci-cites-plot" role="img"></div>
+          </div>
+          <div class="kci-line__axis" id="kci-cites-axis" aria-hidden="true"></div>
+          <div class="kci-tip kci-tip--lines" id="kci-cites-tip" hidden></div>
+        </figure>
         <figure class="kci-fig">
           <figcaption class="kci-fig__cap">연도별 논문 수</figcaption>
           <div class="kci-years" id="kci-years" role="img"></div>
@@ -81,7 +95,7 @@
         </figure>
         <details class="kci-table small">
           <summary>표로 보기</summary>
-          <table id="kci-table"><thead><tr><th scope="col">연도</th><th scope="col">논문</th><th scope="col">피인용</th></tr></thead><tbody></tbody></table>
+          <table id="kci-table"><thead><tr><th scope="col">연도</th><th scope="col">논문</th><th scope="col">발행년 기준 피인용</th><th scope="col" id="kci-th-cited">피인용년 기준 피인용</th></tr></thead><tbody></tbody></table>
         </details>
       </div>
     </div>
@@ -287,12 +301,13 @@
   Promise.all([
     fetch('data/publications.json').then((r) => r.json()),
     fetch('data/pub-links.json').then((r) => r.json()).catch(() => ({ items: [] })),
+    fetch('data/kci-stats.json').then((r) => r.json()).catch(() => ({})),
   ])
-    .then(([data, extra]) => {
+    .then(([data, extra, kci]) => {
       const byTitle = new Map((extra.items || []).map((e) => [e.title, e]));
       data.items.forEach((p) => { p.links = byTitle.get(p.title) || {}; });
       DATA = data;
-      renderKciStats(data);
+      renderKciStats(data, kci || {});
       // 연도가 적힌 것을 최신순으로 먼저, 연도 미기재는 뒤로 (원래 순서 유지)
       DATA.items.sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0));
       document.getElementById('total').textContent = String(data.items.length);
@@ -304,7 +319,7 @@
     });
 
   /* KCI 통계 — 숫자 카드, 연도별 막대, 주제별 막대, 많이 인용된 논문 */
-  function renderKciStats(data) {
+  function renderKciStats(data, kci) {
     const items = data.items;
     const cites = items.map((p) => Number(p.citations) || 0).sort((a, b) => b - a);
     const total = cites.reduce((s, n) => s + n, 0);
@@ -315,18 +330,30 @@
     // 출처 문구의 날짜는 KCI 엑셀 파일 이름(…-YYYYMMDD.xlsx)에서 읽습니다.
     const m = String(data['출처'] || '').match(/(\d{4})(\d{2})(\d{2})/);
     const asOf = m ? ` · ${m[1]}.${m[2]}.${m[3]} 기준` : '';
+    // 평균 피인용: KCI 인용색인의 값을 그대로 씁니다(KCI는 '총 논문 수'로 나눕니다). 없으면 전체 편수로 나눕니다.
+    const idx = kci.index || {};
+    const avg = Number(idx.average) || total / (items.length || 1);
+    document.getElementById('st-avg').textContent = avg.toFixed(1);
     document.getElementById('st-note').textContent =
-      `한국학술지인용색인(KCI) 저자 실적으로 계산${asOf} · 논문 1편당 평균 피인용 ${(total / (items.length || 1)).toFixed(1)}회`;
+      `한국학술지인용색인(KCI) 연구자 정보로 계산${asOf}`
+      + (idx.papers ? ` · 평균 피인용은 KCI 인용색인의 값(총 논문 수 ${idx.papers}편 기준)` : '');
 
     // 연도별 논문 수: 빈 해도 0으로 칸을 둡니다.
     const years = items.map((p) => Number(p.year)).filter(Boolean);
     if (!years.length) return;
     const y0 = Math.min(...years), y1 = Math.max(...years);
+    // received: 그해에 받은 인용 수(피인용년 기준). KCI 화면에서만 알 수 있어 kci-stats.json 에서 읽습니다.
+    const cited = kci.citedByYear || null;
     const rows = [];
     for (let y = y0; y <= y1; y += 1) {
       const list = items.filter((p) => Number(p.year) === y);
-      rows.push({ y, n: list.length, c: list.reduce((s, p) => s + (Number(p.citations) || 0), 0) });
+      rows.push({
+        y, n: list.length,
+        c: list.reduce((s, p) => s + (Number(p.citations) || 0), 0),
+        r: cited ? (Number(cited[y]) || 0) : null,
+      });
     }
+    renderCiteLines(rows, !!cited);
     const maxN = Math.max(...rows.map((r) => r.n));
     const yearsEl = document.getElementById('kci-years');
     yearsEl.setAttribute('aria-label', `연도별 논문 수, ${y0}년부터 ${y1}년까지. 가장 많은 해는 ${maxN}편.`);
@@ -383,9 +410,82 @@
         <span class="kci-top__num">${esc(p.citations)}<span class="small muted">회</span></span>
       </li>`).join('');
 
+    document.getElementById('kci-th-cited').hidden = !cited;
     document.querySelector('#kci-table tbody').innerHTML = rows.map((r) =>
-      `<tr><td>${r.y}</td><td>${r.n}</td><td>${r.c}</td></tr>`).join('');
+      `<tr><td>${r.y}</td><td>${r.n}</td><td>${r.c}</td>${cited ? `<td>${r.r}</td>` : ''}</tr>`).join('');
     document.getElementById('kci-stats').hidden = false;
+  }
+
+  /* 연도별 피인용 횟수 — 꺾은선 두 줄
+     received(피인용년 기준): 그해에 받은 인용 수 / published(발행년 기준): 그해에 실린 논문이 지금까지 받은 인용 수 */
+  function renderCiteLines(rows, hasCited) {
+    const series = [];
+    if (hasCited) series.push({ key: 'received', label: '피인용년 기준', hint: '그해에 받은 인용', get: (r) => r.r });
+    series.push({ key: 'published', label: '발행년 기준', hint: '그해에 실린 논문이 받은 인용', get: (r) => r.c });
+
+    const n = rows.length;
+    const max = Math.max(1, ...rows.map((r) => Math.max(r.c, r.r || 0)));
+    const step = [5, 10, 25, 50, 100, 250, 500].find((s) => max / s <= 4) || 1000;
+    const top = Math.ceil(max / step) * step;
+    const x = (i) => ((i + 0.5) / n) * 100;          // 가로 위치(%)
+    const y = (v) => 100 - (v / top) * 100;           // 세로 위치(%, 위가 0)
+
+    document.getElementById('kci-cites-legend').innerHTML = series.map((s) =>
+      `<li><span class="kci-key kci-key--${s.key}" aria-hidden="true"></span><strong>${s.label}</strong> <span class="muted">${s.hint}</span></li>`).join('');
+
+    const ticks = [];
+    for (let v = 0; v <= top; v += step) ticks.push(v);
+    document.getElementById('kci-cites-y').innerHTML = ticks.map((v) =>
+      `<span style="bottom:${(v / top) * 100}%">${v}</span>`).join('');
+
+    const plot = document.getElementById('kci-cites-plot');
+    const grid = ticks.map((v) => `<i class="kci-line__grid${v === 0 ? ' is-base' : ''}" style="bottom:${(v / top) * 100}%"></i>`).join('');
+    const lines = series.map((s) =>
+      `<polyline class="kci-line__path kci-line__path--${s.key}" points="${rows.map((r, i) => `${x(i).toFixed(2)},${y(s.get(r)).toFixed(2)}`).join(' ')}"/>`).join('');
+    // 점: 계열마다 모양을 달리합니다(동그라미, 마름모). 가장 높은 점에만 값을 적습니다.
+    const dots = series.map((s) => {
+      const peak = rows.reduce((b, r) => (s.get(r) > s.get(b) ? r : b), rows[0]);
+      return rows.map((r, i) => `
+        <span class="kci-dot kci-dot--${s.key}" style="left:${x(i)}%; top:${y(s.get(r))}%"></span>
+        ${r === peak ? `<b class="kci-dot__val" style="left:${x(i)}%; top:${y(s.get(r))}%">${s.get(r)}</b>` : ''}`).join('');
+    }).join('');
+    const tipOf = (r) => series.map((s) => `${s.label} ${s.get(r)}회`).join(' · ');
+    const cols = rows.map((r, i) =>
+      `<span class="kci-line__col" tabindex="0" data-i="${i}" style="left:${(i / n) * 100}%; width:${100 / n}%" aria-label="${r.y}년 · ${tipOf(r)}"></span>`).join('');
+    plot.innerHTML = `${grid}
+      <svg class="kci-line__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>
+      <i class="kci-line__cross" id="kci-cites-cross" hidden></i>${dots}${cols}`;
+    const best = series.map((s) => {
+      const peak = rows.reduce((b, r) => (s.get(r) > s.get(b) ? r : b), rows[0]);
+      return `${s.label}은 ${peak.y}년에 ${s.get(peak)}회로 가장 많음`;
+    }).join(', ');
+    plot.setAttribute('aria-label', `연도별 피인용 횟수 꺾은선 그래프, ${rows[0].y}년부터 ${rows[n - 1].y}년까지. ${best}.`);
+
+    document.getElementById('kci-cites-axis').innerHTML = rows.map((r) => `<span>${r.y}</span>`).join('');
+
+    // 가리키거나 탭으로 옮겨 가면 그 해의 값을 보여 줍니다.
+    const tip = document.getElementById('kci-cites-tip');
+    const cross = document.getElementById('kci-cites-cross');
+    const fig = document.getElementById('kci-cites-fig');
+    const show = (col) => {
+      const r = rows[Number(col.dataset.i)];
+      tip.innerHTML = `<strong>${r.y}년</strong>` + series.map((s) =>
+        `<span><i class="kci-key kci-key--${s.key}"></i>${s.label} <b>${s.get(r)}</b>회</span>`).join('');
+      tip.hidden = false;
+      cross.hidden = false;
+      cross.style.left = `${x(Number(col.dataset.i))}%`;
+      const f = fig.getBoundingClientRect(), b = col.getBoundingClientRect(), p = plot.getBoundingClientRect();
+      const half = tip.offsetWidth / 2;
+      tip.style.left = `${Math.min(Math.max(b.left - f.left + b.width / 2, half), f.width - half)}px`;
+      tip.style.top = `${p.top - f.top - tip.offsetHeight - 6}px`;
+    };
+    const hide = () => { tip.hidden = true; cross.hidden = true; };
+    plot.querySelectorAll('.kci-line__col').forEach((col) => {
+      col.addEventListener('mouseenter', () => show(col));
+      col.addEventListener('focus', () => show(col));
+      col.addEventListener('blur', hide);
+    });
+    plot.addEventListener('mouseleave', hide);
   }
 
   function buildFilters() {

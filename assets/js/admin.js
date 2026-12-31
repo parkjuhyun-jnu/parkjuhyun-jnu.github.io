@@ -75,6 +75,7 @@
     initSettings();
     initPassword(admin);
     ActivitiesEditor.init();
+    BooksEditor.init();
     MaterialsAdmin.init();
     ReviewAdmin.init();
     FeedbackAdmin.init();

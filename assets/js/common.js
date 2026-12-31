@@ -52,16 +52,24 @@ function fmtMonth(iso) {
 }
 
 /**
- * 저역서 목록: KCI에서 만든 data/books.json 과 직접 적는 data/books-extra.json 을
- * 합쳐 최신순으로 돌려줍니다. books-extra.json 을 못 읽어도 KCI 목록은 나옵니다.
+ * 저역서 목록을 최신순으로 돌려줍니다.
+ * 관리 페이지의 '연구 페이지 — 저역서'에서 저장한 목록이 있으면 그것을 씁니다
+ * (site_settings 의 'books'. settings.js 를 불러온 페이지에서만 읽습니다).
+ * 저장한 적이 없으면 KCI에서 만든 data/books.json 과 직접 적는 data/books-extra.json 을
+ * 합칩니다. books-extra.json 을 못 읽어도 KCI 목록은 나옵니다.
  */
 async function loadBooks() {
+  const key = (b) => (Number(b.year) || 0) * 100 + (Number(b.month) || 0);
+  const newestFirst = (list) => list.slice().sort((a, b) => key(b) - key(a));
+  if (typeof readSetting === 'function') {
+    const saved = await readSetting('books', null);
+    if (saved && Array.isArray(saved.items)) return newestFirst(saved.items);
+  }
   const [kci, extra] = await Promise.all([
     fetch('data/books.json').then((r) => r.json()),
     fetch('data/books-extra.json').then((r) => r.json()).catch(() => ({ items: [] })),
   ]);
-  const key = (b) => (Number(b.year) || 0) * 100 + (Number(b.month) || 0);
-  return [...(kci.items || []), ...(extra.items || [])].sort((a, b) => key(b) - key(a));
+  return newestFirst([...(kci.items || []), ...(extra.items || [])]);
 }
 
 /** 저역서 발행 시기: yearLabel 이 있으면 그것을, 없으면 2010.06 처럼 */
