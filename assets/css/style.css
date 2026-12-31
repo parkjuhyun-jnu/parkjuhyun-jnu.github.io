@@ -1068,13 +1068,15 @@ textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
 }
 
 /* ==========================================================================
-   20~24. 디자인 고르기
+   20~25. 디자인 고르기
    머리글의 '디자인' 단추로 네 가지 중 하나를 고릅니다(assets/js/common.js).
    - 연구(data-design="research"): 학술지 첫 쪽. 처음 온 방문자에게 보이는 기본 디자인
    - 독서(data-design="reading"): 미색 종이에 바탕체로 조판한 책의 본문
    - 도서관(data-design="library"): 서가 앞에 놓인 목록 카드와 청구 기호 라벨
    - 디지털(data-design="digital"): 격자와 먹선, 고정폭 라벨로 짠 데이터 화면
    2026. 12. 28.에 사이트 113곳을 조사해 정했습니다(NOTES.md).
+   25절은 네 디자인이 첫눈에 다르게 보이도록 2026. 12. 31.에 더한 그림 장치입니다
+   (도서관의 서가와 책상, 독서의 책 한 권, 디지털의 창틀, 연구의 요약 칸).
    1~19절의 색과 모양은 네 디자인이 모두 덮어쓰므로 방문자에게 그대로 보이지는 않습니다.
    ========================================================================== */
 
@@ -1693,6 +1695,140 @@ textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
 [data-design="digital"] .site-footer h4 { font-family: var(--font-mono); }
 [data-design="digital"] .site-footer h4::before { content: "// "; color: var(--ink-faint); }
 [data-design="digital"] .site-footer__bottom { font-family: var(--font-mono); font-size: .76rem; }
+
+/* ---------- 25. 네 디자인의 그림 장치 ----------
+   네 디자인이 첫눈에 다르게 보이도록 더한 그림과 틀입니다(2026. 12. 31.).
+   그림은 모두 CSS 안에 넣은 SVG이고 바깥 파일은 없습니다.
+   다시 만들 때: 세션 폴더의 make_design_art.py (NOTES.md). */
+
+/* ===== 도서관: 책등이 꽂힌 서가, 선반 널 위의 책, 나무 책상 ===== */
+:root[data-design="library"] {
+  --lib-shelf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='112' viewBox='0 0 640 112'%3E%3Crect x='8' y='12' width='12' height='82' rx='1.5' fill='%235a4686'/%3E%3Crect x='8' y='12' width='2' height='82' fill='%23000' opacity='.2'/%3E%3Crect x='10' y='74' width='8' height='12' fill='%23fbf6e6'/%3E%3Crect x='12' y='77' width='4' height='1.5' fill='%23454d45'/%3E%3Crect x='12' y='81' width='3' height='1.5' fill='%23454d45'/%3E%3Crect x='21' y='21' width='30' height='73' rx='1.5' fill='%237b2d26'/%3E%3Crect x='21' y='21' width='2' height='73' fill='%23000' opacity='.2'/%3E%3Crect x='21' y='29' width='30' height='2' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='21' y='34' width='30' height='1' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='23' y='74' width='26' height='12' fill='%23fbf6e6'/%3E%3Crect x='25' y='77' width='22' height='1.5' fill='%23454d45'/%3E%3Crect x='25' y='81' width='19' height='1.5' fill='%23454d45'/%3E%3Crect x='52' y='24' width='12' height='70' rx='1.5' fill='%2327497a'/%3E%3Crect x='52' y='24' width='2' height='70' fill='%23000' opacity='.2'/%3E%3Crect x='54' y='74' width='8' height='12' fill='%23fbf6e6'/%3E%3Crect x='56' y='77' width='4' height='1.5' fill='%23454d45'/%3E%3Crect x='56' y='81' width='3' height='1.5' fill='%23454d45'/%3E%3Crect x='65' y='25' width='30' height='69' rx='1.5' fill='%23c8b891'/%3E%3Crect x='65' y='25' width='2' height='69' fill='%23000' opacity='.2'/%3E%3Crect x='65' y='33' width='30' height='2' fill='%233b2a1a' opacity='.7'/%3E%3Crect x='67' y='74' width='26' height='12' fill='%23fbf6e6'/%3E%3Crect x='69' y='77' width='22' height='1.5' fill='%23454d45'/%3E%3Crect x='69' y='81' width='19' height='1.5' fill='%23454d45'/%3E%3Crect x='96' y='31' width='28' height='63' rx='1.5' fill='%231f4d3f'/%3E%3Crect x='96' y='31' width='2' height='63' fill='%23000' opacity='.2'/%3E%3Crect x='96' y='39' width='28' height='2' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='98' y='74' width='24' height='12' fill='%23fbf6e6'/%3E%3Crect x='100' y='77' width='20' height='1.5' fill='%23454d45'/%3E%3Crect x='100' y='81' width='17' height='1.5' fill='%23454d45'/%3E%3Crect x='139' y='81' width='58' height='13' rx='1.5' fill='%2327497a'/%3E%3Crect x='139' y='92' width='58' height='2' fill='%23000' opacity='.2'/%3E%3Crect x='145' y='83' width='10' height='9' fill='%23fbf6e6'/%3E%3Crect x='143' y='70' width='71' height='11' rx='1.5' fill='%231c6470'/%3E%3Crect x='143' y='79' width='71' height='2' fill='%23000' opacity='.2'/%3E%3Crect x='149' y='72' width='10' height='7' fill='%23fbf6e6'/%3E%3Crect x='139' y='58' width='63' height='12' rx='1.5' fill='%237b2d26'/%3E%3Crect x='139' y='68' width='63' height='2' fill='%23000' opacity='.2'/%3E%3Crect x='145' y='60' width='10' height='8' fill='%23fbf6e6'/%3E%3Crect x='220' y='28' width='18' height='66' rx='1.5' fill='%231c6470'/%3E%3Crect x='220' y='28' width='2' height='66' fill='%23000' opacity='.2'/%3E%3Crect x='220' y='36' width='18' height='2' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='220' y='41' width='18' height='1' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='222' y='74' width='14' height='12' fill='%23fbf6e6'/%3E%3Crect x='224' y='77' width='10' height='1.5' fill='%23454d45'/%3E%3Crect x='224' y='81' width='7' height='1.5' fill='%23454d45'/%3E%3Crect x='239' y='22' width='20' height='72' rx='1.5' fill='%233b3a36'/%3E%3Crect x='239' y='22' width='2' height='72' fill='%23000' opacity='.2'/%3E%3Crect x='239' y='30' width='20' height='2' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='239' y='35' width='20' height='1' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='241' y='74' width='16' height='12' fill='%23fbf6e6'/%3E%3Crect x='243' y='77' width='12' height='1.5' fill='%23454d45'/%3E%3Crect x='243' y='81' width='9' height='1.5' fill='%23454d45'/%3E%3Crect x='260' y='21' width='13' height='73' rx='1.5' fill='%234d6b3c'/%3E%3Crect x='260' y='21' width='2' height='73' fill='%23000' opacity='.2'/%3E%3Crect x='262' y='74' width='9' height='12' fill='%23fbf6e6'/%3E%3Crect x='264' y='77' width='5' height='1.5' fill='%23454d45'/%3E%3Crect x='264' y='81' width='3' height='1.5' fill='%23454d45'/%3E%3Crect x='274' y='29' width='28' height='65' rx='1.5' fill='%231f4d3f'/%3E%3Crect x='274' y='29' width='2' height='65' fill='%23000' opacity='.2'/%3E%3Crect x='274' y='37' width='28' height='2' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='274' y='42' width='28' height='1' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='276' y='74' width='24' height='12' fill='%23fbf6e6'/%3E%3Crect x='278' y='77' width='20' height='1.5' fill='%23454d45'/%3E%3Crect x='278' y='81' width='17' height='1.5' fill='%23454d45'/%3E%3Crect x='303' y='34' width='26' height='60' rx='1.5' fill='%237b2d26'/%3E%3Crect x='303' y='34' width='2' height='60' fill='%23000' opacity='.2'/%3E%3Crect x='303' y='42' width='26' height='2' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='305' y='74' width='22' height='12' fill='%23fbf6e6'/%3E%3Crect x='307' y='77' width='18' height='1.5' fill='%23454d45'/%3E%3Crect x='307' y='81' width='15' height='1.5' fill='%23454d45'/%3E%3Crect x='330' y='17' width='26' height='77' rx='1.5' fill='%238a5a14'/%3E%3Crect x='330' y='17' width='2' height='77' fill='%23000' opacity='.2'/%3E%3Crect x='330' y='25' width='26' height='2' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='330' y='30' width='26' height='1' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='332' y='74' width='22' height='12' fill='%23fbf6e6'/%3E%3Crect x='334' y='77' width='18' height='1.5' fill='%23454d45'/%3E%3Crect x='334' y='81' width='15' height='1.5' fill='%23454d45'/%3E%3Crect x='357' y='22' width='20' height='72' rx='1.5' fill='%234d6b3c'/%3E%3Crect x='357' y='22' width='2' height='72' fill='%23000' opacity='.2'/%3E%3Crect x='357' y='30' width='20' height='2' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='357' y='35' width='20' height='1' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='359' y='74' width='16' height='12' fill='%23fbf6e6'/%3E%3Crect x='361' y='77' width='12' height='1.5' fill='%23454d45'/%3E%3Crect x='361' y='81' width='9' height='1.5' fill='%23454d45'/%3E%3Crect x='378' y='23' width='28' height='71' rx='1.5' fill='%236d2f45'/%3E%3Crect x='378' y='23' width='2' height='71' fill='%23000' opacity='.2'/%3E%3Crect x='378' y='31' width='28' height='2' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='378' y='36' width='28' height='1' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='380' y='74' width='24' height='12' fill='%23fbf6e6'/%3E%3Crect x='382' y='77' width='20' height='1.5' fill='%23454d45'/%3E%3Crect x='382' y='81' width='17' height='1.5' fill='%23454d45'/%3E%3Crect x='407' y='11' width='17' height='83' rx='1.5' fill='%23c8b891'/%3E%3Crect x='407' y='11' width='2' height='83' fill='%23000' opacity='.2'/%3E%3Crect x='407' y='19' width='17' height='2' fill='%233b2a1a' opacity='.7'/%3E%3Crect x='409' y='74' width='13' height='12' fill='%23fbf6e6'/%3E%3Crect x='411' y='77' width='9' height='1.5' fill='%23454d45'/%3E%3Crect x='411' y='81' width='6' height='1.5' fill='%23454d45'/%3E%3Crect x='429' y='81' width='63' height='13' rx='1.5' fill='%239c4a2f'/%3E%3Crect x='429' y='92' width='63' height='2' fill='%23000' opacity='.2'/%3E%3Crect x='435' y='83' width='10' height='9' fill='%23fbf6e6'/%3E%3Crect x='433' y='68' width='67' height='13' rx='1.5' fill='%23b08d57'/%3E%3Crect x='433' y='79' width='67' height='2' fill='%23000' opacity='.2'/%3E%3Crect x='439' y='70' width='10' height='9' fill='%23fbf6e6'/%3E%3Crect x='429' y='55' width='61' height='13' rx='1.5' fill='%237b2d26'/%3E%3Crect x='429' y='66' width='61' height='2' fill='%23000' opacity='.2'/%3E%3Crect x='435' y='57' width='10' height='9' fill='%23fbf6e6'/%3E%3Crect x='506' y='39' width='16' height='55' rx='1.5' fill='%234d6b3c'/%3E%3Crect x='506' y='39' width='2' height='55' fill='%23000' opacity='.2'/%3E%3Crect x='506' y='47' width='16' height='2' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='506' y='52' width='16' height='1' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='508' y='74' width='12' height='12' fill='%23fbf6e6'/%3E%3Crect x='510' y='77' width='8' height='1.5' fill='%23454d45'/%3E%3Crect x='510' y='81' width='5' height='1.5' fill='%23454d45'/%3E%3Crect x='523' y='28' width='12' height='66' rx='1.5' fill='%23b08d57'/%3E%3Crect x='523' y='28' width='2' height='66' fill='%23000' opacity='.2'/%3E%3Crect x='525' y='74' width='8' height='12' fill='%23fbf6e6'/%3E%3Crect x='527' y='77' width='4' height='1.5' fill='%23454d45'/%3E%3Crect x='527' y='81' width='3' height='1.5' fill='%23454d45'/%3E%3Crect x='536' y='11' width='12' height='83' rx='1.5' fill='%238a5a14'/%3E%3Crect x='536' y='11' width='2' height='83' fill='%23000' opacity='.2'/%3E%3Crect x='538' y='74' width='8' height='12' fill='%23fbf6e6'/%3E%3Crect x='540' y='77' width='4' height='1.5' fill='%23454d45'/%3E%3Crect x='540' y='81' width='3' height='1.5' fill='%23454d45'/%3E%3Crect x='549' y='25' width='22' height='69' rx='1.5' fill='%231c6470'/%3E%3Crect x='549' y='25' width='2' height='69' fill='%23000' opacity='.2'/%3E%3Crect x='549' y='33' width='22' height='2' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='549' y='38' width='22' height='1' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='551' y='74' width='18' height='12' fill='%23fbf6e6'/%3E%3Crect x='553' y='77' width='14' height='1.5' fill='%23454d45'/%3E%3Crect x='553' y='81' width='11' height='1.5' fill='%23454d45'/%3E%3Crect x='572' y='23' width='15' height='71' rx='1.5' fill='%2327497a'/%3E%3Crect x='572' y='23' width='2' height='71' fill='%23000' opacity='.2'/%3E%3Crect x='572' y='31' width='15' height='2' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='572' y='36' width='15' height='1' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='574' y='74' width='11' height='12' fill='%23fbf6e6'/%3E%3Crect x='576' y='77' width='7' height='1.5' fill='%23454d45'/%3E%3Crect x='576' y='81' width='4' height='1.5' fill='%23454d45'/%3E%3Crect x='588' y='25' width='28' height='69' rx='1.5' fill='%234d6b3c'/%3E%3Crect x='588' y='25' width='2' height='69' fill='%23000' opacity='.2'/%3E%3Crect x='588' y='33' width='28' height='2' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='588' y='38' width='28' height='1' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='590' y='74' width='24' height='12' fill='%23fbf6e6'/%3E%3Crect x='592' y='77' width='20' height='1.5' fill='%23454d45'/%3E%3Crect x='592' y='81' width='17' height='1.5' fill='%23454d45'/%3E%3Crect x='0' y='94' width='640' height='18' fill='%238b5e34'/%3E%3Crect x='0' y='94' width='640' height='2' fill='%23b4844c'/%3E%3Crect x='0' y='108' width='640' height='4' fill='%235f3d1f'/%3E%3C/svg%3E");
+  --lib-stack: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='176' height='70' viewBox='0 0 176 70'%3E%3Crect x='4' y='18' width='16' height='52' rx='1.5' fill='%231f4d3f'/%3E%3Crect x='4' y='18' width='2' height='52' fill='%23000' opacity='.2'/%3E%3Crect x='4' y='26' width='16' height='2' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='4' y='31' width='16' height='1' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='6' y='50' width='12' height='12' fill='%23fbf6e6'/%3E%3Crect x='8' y='53' width='8' height='1.5' fill='%23454d45'/%3E%3Crect x='8' y='57' width='5' height='1.5' fill='%23454d45'/%3E%3Crect x='21' y='10' width='13' height='60' rx='1.5' fill='%239c4a2f'/%3E%3Crect x='21' y='10' width='2' height='60' fill='%23000' opacity='.2'/%3E%3Crect x='23' y='50' width='9' height='12' fill='%23fbf6e6'/%3E%3Crect x='25' y='53' width='5' height='1.5' fill='%23454d45'/%3E%3Crect x='25' y='57' width='3' height='1.5' fill='%23454d45'/%3E%3Crect x='35' y='24' width='20' height='46' rx='1.5' fill='%2327497a'/%3E%3Crect x='35' y='24' width='2' height='46' fill='%23000' opacity='.2'/%3E%3Crect x='35' y='32' width='20' height='2' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='35' y='37' width='20' height='1' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='37' y='50' width='16' height='12' fill='%23fbf6e6'/%3E%3Crect x='39' y='53' width='12' height='1.5' fill='%23454d45'/%3E%3Crect x='39' y='57' width='9' height='1.5' fill='%23454d45'/%3E%3Cg transform='rotate(-13 72 70)'%3E%3Crect x='72' y='14' width='14' height='56' rx='1.5' fill='%238a5a14'/%3E%3Crect x='72' y='14' width='2' height='56' fill='%23000' opacity='.2'/%3E%3Crect x='72' y='22' width='14' height='2' fill='%23f3e3b5' opacity='.7'/%3E%3Crect x='74' y='50' width='10' height='12' fill='%23fbf6e6'/%3E%3Crect x='76' y='53' width='6' height='1.5' fill='%23454d45'/%3E%3Crect x='76' y='57' width='3' height='1.5' fill='%23454d45'/%3E%3C/g%3E%3Crect x='96' y='58' width='70' height='12' rx='1.5' fill='%236d2f45'/%3E%3Crect x='96' y='68' width='70' height='2' fill='%23000' opacity='.2'/%3E%3Crect x='102' y='60' width='10' height='8' fill='%23fbf6e6'/%3E%3Crect x='100' y='48' width='62' height='10' rx='1.5' fill='%23c8b891'/%3E%3Crect x='100' y='56' width='62' height='2' fill='%23000' opacity='.2'/%3E%3Crect x='106' y='50' width='10' height='6' fill='%23fbf6e6'/%3E%3Crect x='96' y='37' width='66' height='11' rx='1.5' fill='%231c6470'/%3E%3Crect x='96' y='46' width='66' height='2' fill='%23000' opacity='.2'/%3E%3Crect x='102' y='39' width='10' height='7' fill='%23fbf6e6'/%3E%3C/svg%3E");
+  --lib-books: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='22' viewBox='0 0 24 22'%3E%3Crect x='1' y='3' width='6' height='18' rx='1' fill='%231f4d3f'/%3E%3Crect x='8' y='0' width='5' height='21' rx='1' fill='%23a3301f'/%3E%3Cg transform='rotate(-14 15 21)'%3E%3Crect x='15' y='4' width='6' height='17' rx='1' fill='%2327497a'/%3E%3C/g%3E%3Crect x='0' y='21' width='24' height='1' fill='%235f3d1f'/%3E%3C/svg%3E");
+  --lib-filter: none;
+  --wood: #8b5e34; --wood-dark: #6a4424; --wood-light: #b4844c;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-design="library"]:not([data-theme="light"]) { --lib-filter: brightness(.66) saturate(.85); --wood: #5c3f23; --wood-dark: #3c2814; --wood-light: #7a542e; }
+}
+:root[data-design="library"][data-theme="dark"] { --lib-filter: brightness(.66) saturate(.85); --wood: #5c3f23; --wood-dark: #3c2814; --wood-light: #7a542e; }
+
+/* 머리글 이름 앞의 책 세 권 */
+[data-design="library"] .brand::before { content: ""; display: inline-block; width: 1.05em; height: .96em; margin-right: .38em; vertical-align: -.06em; background: var(--lib-books) center / contain no-repeat; filter: var(--lib-filter); }
+
+/* 첫 화면 아래와 꼬리말 위: 책이 꽂힌 서가 한 단 */
+[data-design="library"] .hero { padding-bottom: 0; }
+[data-design="library"] .hero::after,
+[data-design="library"] .site-footer::before { content: ""; display: block; height: 112px; background: var(--lib-shelf) left bottom / auto 112px repeat-x; filter: var(--lib-filter); }
+[data-design="library"] .hero::after { margin-top: clamp(1.8rem, 4vw, 3rem); }
+[data-design="library"] .site-footer { border-top: 0; padding-top: 0; }
+[data-design="library"] .site-footer::before { margin-bottom: 2.2rem; background-position: right bottom; }
+[data-design="library"] .quick { margin-top: 0; }
+/* 첫 화면이 아닌 쪽: 머리글 바로 아래에 서가 한 단 */
+[data-design="library"] main:not(:has(.hero))::before { content: ""; display: block; height: 96px; background: var(--lib-shelf) center bottom / auto 96px repeat-x; filter: var(--lib-filter); }
+
+/* 절과 절 사이: 나무 선반 널, 그 위 구석에 놓인 책 몇 권 */
+[data-design="library"] .section + .section {
+  background:
+    linear-gradient(var(--wood-light), var(--wood-light)) 0 0 / 100% 2px no-repeat,
+    linear-gradient(var(--wood), var(--wood-dark)) 0 0 / 100% 13px no-repeat,
+    linear-gradient(rgba(0, 0, 0, .18), transparent) 0 13px / 100% 10px no-repeat;
+}
+[data-design="library"] .section:has(+ .section) { position: relative; }
+[data-design="library"] .section:has(+ .section)::after {
+  content: ""; position: absolute; bottom: 0; right: max(20px, calc((100% - var(--wrap)) / 2 + 20px));
+  width: 150px; height: 60px; background: var(--lib-stack) right bottom / contain no-repeat;
+  filter: var(--lib-filter); pointer-events: none;
+}
+[data-design="library"] .section:nth-of-type(even):has(+ .section)::after { right: auto; left: max(20px, calc((100% - var(--wrap)) / 2 + 20px)); transform: scaleX(-1); }
+
+/* 첫 화면의 진입 카드: 나무 책상 위에 놓인 목록 카드 */
+[data-design="library"] .gateway {
+  padding: 1.5rem 1.4rem 1.7rem; border-radius: 6px;
+  background:
+    repeating-linear-gradient(91deg, rgba(0, 0, 0, .06) 0 1px, transparent 1px 7px, rgba(255, 255, 255, .05) 7px 8px, transparent 8px 19px),
+    linear-gradient(180deg, var(--wood-light), var(--wood) 32%, var(--wood-dark));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .2), inset 0 -4px 0 rgba(0, 0, 0, .28), 0 16px 26px -18px rgba(0, 0, 0, .55);
+}
+[data-design="library"] .gateway__card { box-shadow: 0 2px 0 rgba(0, 0, 0, .18), 0 10px 16px -8px rgba(0, 0, 0, .45); }
+[data-design="library"] .gateway__card:nth-child(1) { transform: rotate(-.7deg); }
+[data-design="library"] .gateway__card:nth-child(2) { transform: rotate(.5deg); }
+[data-design="library"] .gateway__card:nth-child(3) { transform: rotate(-.3deg); }
+[data-design="library"] .gateway__card:hover { transform: translateY(-3px) rotate(0deg); }
+@media (max-width: 819px) {
+  [data-design="library"] .hero::after,
+  [data-design="library"] .site-footer::before { height: 84px; background-size: auto 84px; }
+  [data-design="library"] main:not(:has(.hero))::before { height: 72px; background-size: auto 72px; }
+  [data-design="library"] .section:has(+ .section)::after { width: 96px; height: 38px; }
+  [data-design="library"] .gateway { padding: 1rem .8rem 1.2rem; }
+}
+
+/* ===== 독서: 종이 결, 책 한 권처럼 쌓인 종이, 가름끈, 쪽 번호 ===== */
+:root[data-design="reading"] { --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36  0 0 0 0 .28  0 0 0 0 .18  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E"); }
+[data-design="reading"] body { background-image: var(--paper-grain); }
+[data-design="reading"] main { counter-reset: pg; }
+[data-design="reading"] .hero { padding-top: clamp(1.8rem, 5vw, 3.2rem); }
+[data-design="reading"] .hero__grid {
+  position: relative; width: calc(100% - 44px); max-width: calc(var(--wrap) - 40px);
+  padding: clamp(1.7rem, 4.5vw, 3.2rem) clamp(1.5rem, 4.6vw, 3.6rem);
+  background: linear-gradient(90deg, rgba(0, 0, 0, .12), transparent 30px), var(--surface);
+  border: 1px solid var(--line); border-radius: 3px 10px 10px 3px;
+  box-shadow:
+    3px 3px 0 -1px var(--surface), 4px 4px 0 -1px var(--line),
+    7px 7px 0 -2px var(--surface), 8px 8px 0 -2px var(--line),
+    11px 11px 0 -3px var(--surface), 12px 12px 0 -3px var(--line),
+    0 34px 42px -28px rgba(0, 0, 0, .5);
+}
+/* 책 위로 늘어진 가름끈 */
+[data-design="reading"] .hero__grid::before {
+  content: ""; position: absolute; top: -7px; right: 17px; width: 18px; height: 92px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .18), transparent 40%), var(--danger);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 86%, 0 100%);
+}
+/* 쪽 아래 가운데의 쪽 번호 */
+[data-design="reading"] .section { counter-increment: pg; }
+[data-design="reading"] .section::after {
+  content: "\2014\00a0\00a0" counter(pg) "\00a0\00a0\2014"; display: block; text-align: center;
+  margin: 2.4rem 0 -1.4rem; font-family: var(--font-serif); font-size: .82rem; letter-spacing: .18em; color: var(--ink-faint);
+}
+/* 판권면 위의 꾸밈 줄 */
+[data-design="reading"] .site-footer::before { content: "\25C6\00a0\00a0\25C7\00a0\00a0\25C6"; display: block; text-align: center; margin: -1rem 0 1.4rem; font-size: .62rem; letter-spacing: .3em; color: var(--gold); }
+@media (max-width: 819px) {
+  [data-design="reading"] .hero__grid { width: calc(100% - 30px); }
+  [data-design="reading"] .hero__grid::before { right: 5px; width: 13px; height: 64px; }
+}
+
+/* ===== 디지털: 점 격자, 창틀, 번호 표 ===== */
+[data-design="digital"] body { counter-reset: dsec; background-image: radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 1.6px); background-size: 22px 22px; }
+[data-design="digital"] .hero { background: none; border-bottom: 0; padding-top: clamp(1.6rem, 4vw, 2.6rem); }
+[data-design="digital"] .hero__grid {
+  position: relative; width: calc(100% - 48px); max-width: calc(var(--wrap) - 40px);
+  padding: calc(34px + clamp(1.3rem, 3.6vw, 2.3rem)) clamp(1.1rem, 4vw, 2.6rem) clamp(1.3rem, 3.6vw, 2.3rem);
+  background: var(--surface); border: 1px solid var(--ink); box-shadow: 8px 8px 0 var(--navy);
+}
+/* 창의 제목 줄 */
+[data-design="digital"] .hero__grid::before {
+  content: "\25A0\00a0\25A1\00a0\25A1\00a0\00a0\00a0~/profile"; position: absolute; inset: 0 0 auto 0; height: 34px;
+  display: flex; align-items: center; padding: 0 .9rem; background: var(--ink); color: var(--paper);
+  font-family: var(--font-mono); font-size: .8rem; letter-spacing: .04em;
+}
+/* 절 제목 앞의 번호 표 */
+[data-design="digital"] .section-head { counter-increment: dsec; }
+[data-design="digital"] .section-head h2::before {
+  content: counter(dsec, decimal-leading-zero); display: inline-block; margin-right: .6em; padding: .2em .5em;
+  background: var(--navy); color: var(--paper); font-family: var(--font-mono); font-size: .48em; font-weight: 700;
+  letter-spacing: 0; vertical-align: .32em;
+}
+[data-design="digital"] .site-footer__bottom::before { content: "$"; margin-right: -.3rem; color: var(--navy); font-weight: 700; }
+@media (max-width: 819px) {
+  [data-design="digital"] .hero__grid { width: calc(100% - 36px); box-shadow: 5px 5px 0 var(--navy); }
+}
+
+/* ===== 연구: 논문 첫 쪽의 요약 칸 ===== */
+:root:is([data-design="research"], :not([data-design])) .hero__lead { border-left: 3px solid var(--navy); padding-left: 1rem; }
+:root:is([data-design="research"], :not([data-design])) .hero__lead::before { content: "요약"; display: block; margin-bottom: .2rem; font-family: var(--font-sans); font-size: .72rem; font-weight: 700; letter-spacing: .16em; color: var(--navy); }
+:root:is([data-design="research"], :not([data-design])):lang(en) .hero__lead::before { content: "ABSTRACT"; }
 
 /* ---------- 자료실 하위 메뉴(자료 목록, 권장도서목록) ---------- */
 .res-tabs { display: flex; flex-wrap: wrap; gap: .45rem; margin: .4rem 0 1.1rem; }
