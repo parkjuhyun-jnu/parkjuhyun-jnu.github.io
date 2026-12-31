@@ -133,10 +133,13 @@
       "date": "2026-09-20",
       "type": "press",
       "title": "빵에서 나온 책갈피, 다른 이와 나눠요",
-      "outlet": "전대신문(전남대학교 신문방송사)",
+      "outlet": "전대신문 1690호(전남대학교 신문방송사)",
       "role": "기고",
       "subtitle": "텍스트힙 열풍을 '고독한 독서에서 연대의 독서로' 읽고, 천천히 읽기와 함께 나누기를 권한 독서의 달 칼럼",
-      "url": "https://cnumedia.jnu.ac.kr/news/articleView.html?idxno=3985"
+      "url": "https://cnumedia.jnu.ac.kr/news/articleView.html?idxno=3985",
+      "links": [
+        { "label": "전대신문 누리집에서 보기", "url": "https://press.cnumedia.jnu.ac.kr/news/articleView.html?idxno=22929" }
+      ]
     },
     {
       "date": "2024-07-20",
