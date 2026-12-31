@@ -25,6 +25,39 @@
 .ft-steps li::marker { color: var(--gold); font-weight: 700; }
 .ft-note { max-width: 62ch; }
 .ft-tip { font-size: .87rem; color: var(--ink-soft); max-width: 62ch; line-height: 1.75; margin: 1.1rem 0 0; }
+
+/* 이모티콘 꾸밈(2027. 1. 1.). 이모티콘은 모두 꾸밈이라 aria-hidden 으로 읽지 않게 합니다. 밝고 좋은 뜻의 것만 씁니다. */
+.ft-emo { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-style: normal; line-height: 1; }
+.ft-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 340px); gap: 2.4rem; align-items: center; }
+.ft-title .ft-emo { font-size: .9em; margin-right: .15em; }
+/* 한 상: 둥근 상 위에 그릇 여섯 개 */
+.ft-tray {
+  list-style: none; margin: 0; padding: 1.3rem 1.2rem 1.1rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem .5rem;
+  background: var(--navy-wash); border: 1px solid var(--line); border-radius: 28px; position: relative;
+}
+.ft-tray::before { content: "✨"; position: absolute; top: -.75rem; right: 1rem; font-size: 1.5rem; }
+.ft-tray::after { content: "🍀"; position: absolute; bottom: -.7rem; left: 1.1rem; font-size: 1.4rem; }
+.ft-tray li { display: grid; justify-items: center; gap: .35rem; font-size: .8rem; color: var(--ink-soft); text-align: center; }
+.ft-dish {
+  width: 4rem; height: 4rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.9rem;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: 0 2px 0 var(--line);
+}
+.ft-menu li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); column-gap: .7rem; align-items: center; }
+.ft-menu .ft-emo { grid-row: 1 / span 2; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.35rem; background: var(--navy-wash); }
+.ft-menu b, .ft-menu li > span:last-child { grid-column: 2; }
+.ft-h2 .ft-emo { margin-right: .3em; font-size: .95em; }
+.ft-steps { list-style: none; padding-left: 0; }
+.ft-steps li { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); column-gap: .6rem; align-items: start; }
+.ft-steps .ft-emo { font-size: 1.35rem; line-height: 1.5; text-align: center; }
+.ft-cheer { margin: 1.2rem 0 0; font-size: .95rem; color: var(--ink-soft); }
+@media (max-width: 760px) {
+  .ft-hero { grid-template-columns: 1fr; gap: 1.6rem; }
+  .ft-tray { max-width: 340px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ft-dish { transition: transform .2s ease; }
+  .ft-tray li:hover .ft-dish { transform: translateY(-3px) rotate(-4deg); }
+}
 </style>
 </head>
 <body>
@@ -51,49 +84,61 @@
 
 <main>
   <section class="section">
-    <div class="wrap">
-      <p class="eyebrow">FORTUNE</p>
-      <h1 style="font-family:var(--font-serif)">운세 한 상</h1>
-      <p class="ft-lead">
-        손금, 사주, 별자리, MBTI, 혈액형, 생활 운, 타로, 진로, 연애와 결혼, 취향을 한 상에 차려 보는 재미로 보는 운세입니다.
-        코드를 받은 분만 들어갈 수 있고, 들어가면 해마다 받은 풀이와 그날 있었던 일을 기록해 두고 나중에 돌아볼 수 있습니다.
-      </p>
-      <p class="ft-open">
-        <a class="btn" href="https://refcheck.kr/unse/" target="_blank" rel="noopener">운세 한 상 열기</a>
-      </p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <h2 class="ft-h2">상차림</h2>
-      <ul class="ft-menu">
-        <li><b>그해 운세</b><span>내일부터 12월 31일까지 달마다 흐름</span></li>
-        <li><b>앞으로 한 달</b><span>내일부터 30일 날마다 총운과 좋은 날</span></li>
-        <li><b>타고난 나</b><span>사주 네 기둥과 오행, 띠, 별자리, MBTI, 혈액형</span></li>
-        <li><b>생활 운</b><span>지난 일주일, 나를 나타내는 낱말과 별명, 가고 싶은 곳</span></li>
-        <li><b>손금</b><span>한 손을 앞면, 뒷면, 양쪽 옆면 네 장으로</span></li>
-        <li><b>타로 세 장</b><span>과거, 현재, 미래</span></li>
-        <li><b>진로</b><span>타고난 일의 기질과 잘 맞는 일</span></li>
-        <li><b>연애와 결혼</b><span>사랑의 결과 인연</span></li>
-        <li><b>궁합</b><span>두 사람의 띠, 별자리, MBTI</span></li>
-        <li><b>취향</b><span>좋아하는 책, 영화, 노래, 사람</span></li>
-        <li><b>묻기</b><span>고민과 꿈 이야기</span></li>
-        <li><b>기록과 저장</b><span>돌아보기, Word, 한글, PDF</span></li>
+    <div class="wrap ft-hero">
+      <div>
+        <p class="eyebrow">FORTUNE</p>
+        <h1 class="ft-title" style="font-family:var(--font-serif)"><span class="ft-emo" aria-hidden="true">🍀</span>운세 한 상</h1>
+        <p class="ft-lead">
+          손금, 사주, 별자리, MBTI, 혈액형, 생활 운, 타로, 진로, 연애와 결혼, 취향을 한 상에 차려 보는 재미로 보는 운세입니다.
+          코드를 받은 분만 들어갈 수 있고, 들어가면 해마다 받은 풀이와 그날 있었던 일을 기록해 두고 나중에 돌아볼 수 있습니다.
+        </p>
+        <p class="ft-open">
+          <a class="btn" href="https://refcheck.kr/unse/" target="_blank" rel="noopener"><span class="ft-emo" aria-hidden="true">🥢</span> 운세 한 상 열기</a>
+        </p>
+        <p class="ft-cheer"><span class="ft-emo" aria-hidden="true">🌞</span> 오늘도 좋은 일이 찾아오기를 바랍니다.</p>
+      </div>
+      <!-- 꾸밈 그림: 상 위의 그릇 여섯 개(아래 '상차림' 목록에 같은 내용이 글로 있습니다) -->
+      <ul class="ft-tray" aria-hidden="true">
+        <li><span class="ft-dish ft-emo">🌅</span>그해 운세</li>
+        <li><span class="ft-dish ft-emo">🗓️</span>한 달</li>
+        <li><span class="ft-dish ft-emo">🖐️</span>손금</li>
+        <li><span class="ft-dish ft-emo">🃏</span>타로</li>
+        <li><span class="ft-dish ft-emo">🧭</span>진로</li>
+        <li><span class="ft-dish ft-emo">💞</span>인연</li>
       </ul>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap">
-      <h2 class="ft-h2">들어가는 법</h2>
+      <h2 class="ft-h2"><span class="ft-emo" aria-hidden="true">🍚</span>상차림</h2>
+      <ul class="ft-menu">
+        <li><span class="ft-emo" aria-hidden="true">🌅</span><b>그해 운세</b><span>내일부터 12월 31일까지 달마다 흐름</span></li>
+        <li><span class="ft-emo" aria-hidden="true">🗓️</span><b>앞으로 한 달</b><span>내일부터 30일 날마다 총운과 좋은 날</span></li>
+        <li><span class="ft-emo" aria-hidden="true">🌱</span><b>타고난 나</b><span>사주 네 기둥과 오행, 띠, 별자리, MBTI, 혈액형</span></li>
+        <li><span class="ft-emo" aria-hidden="true">☕</span><b>생활 운</b><span>지난 일주일, 나를 나타내는 낱말과 별명, 가고 싶은 곳</span></li>
+        <li><span class="ft-emo" aria-hidden="true">🖐️</span><b>손금</b><span>한 손을 앞면, 뒷면, 양쪽 옆면 네 장으로</span></li>
+        <li><span class="ft-emo" aria-hidden="true">🃏</span><b>타로 세 장</b><span>과거, 현재, 미래</span></li>
+        <li><span class="ft-emo" aria-hidden="true">🧭</span><b>진로</b><span>타고난 일의 기질과 잘 맞는 일</span></li>
+        <li><span class="ft-emo" aria-hidden="true">💞</span><b>연애와 결혼</b><span>사랑의 결과 인연</span></li>
+        <li><span class="ft-emo" aria-hidden="true">🤝</span><b>궁합</b><span>두 사람의 띠, 별자리, MBTI</span></li>
+        <li><span class="ft-emo" aria-hidden="true">🎧</span><b>취향</b><span>좋아하는 책, 영화, 노래, 사람</span></li>
+        <li><span class="ft-emo" aria-hidden="true">💬</span><b>묻기</b><span>고민과 꿈 이야기</span></li>
+        <li><span class="ft-emo" aria-hidden="true">📔</span><b>기록과 저장</b><span>돌아보기, Word, 한글, PDF</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="ft-h2"><span class="ft-emo" aria-hidden="true">🚪</span>들어가는 법</h2>
       <ol class="ft-steps">
-        <li>박주현에게 코드를 받습니다.</li>
-        <li>처음에는 받은 코드를 넣고 내 이름과 내 접근 코드(숫자 여섯 자리 이상)를 정합니다. 다음부터는 이름과 접근 코드로 들어갑니다.</li>
-        <li>내 정보를 적고 상을 받습니다. 이름과 생년월일만 꼭 필요하고 나머지는 답하고 싶은 것만 답합니다.</li>
+        <li><span class="ft-emo" aria-hidden="true">🔑</span><span>박주현에게 코드를 받습니다.</span></li>
+        <li><span class="ft-emo" aria-hidden="true">✍️</span><span>처음에는 받은 코드를 넣고 내 이름과 내 접근 코드(숫자 여섯 자리 이상)를 정합니다. 다음부터는 이름과 접근 코드로 들어갑니다.</span></li>
+        <li><span class="ft-emo" aria-hidden="true">🎁</span><span>내 정보를 적고 상을 받습니다. 이름과 생년월일만 꼭 필요하고 나머지는 답하고 싶은 것만 답합니다.</span></li>
       </ol>
       <p class="ft-tip" style="margin-top:.9rem">
-        휴대폰에서는 브라우저 메뉴의 '홈 화면에 추가'로 앱처럼 쓸 수 있습니다.
+        <span class="ft-emo" aria-hidden="true">📱</span> 휴대폰에서는 브라우저 메뉴의 '홈 화면에 추가'로 앱처럼 쓸 수 있습니다.
       </p>
     </div>
   </section>
@@ -101,7 +146,7 @@
   <section class="section">
     <div class="wrap">
       <p class="notice notice--info ft-note">
-        재미로 보는 운세입니다. 사주, 별자리, MBTI, 혈액형, 손금 풀이는 과학적 근거가 있는 진단이 아니니,
+        <span class="ft-emo" aria-hidden="true">😊</span> 재미로 보는 운세입니다. 사주, 별자리, MBTI, 혈액형, 손금 풀이는 과학적 근거가 있는 진단이 아니니,
         건강, 돈, 법에 관한 결정은 전문가와 상의해 주세요.
       </p>
     </div>
