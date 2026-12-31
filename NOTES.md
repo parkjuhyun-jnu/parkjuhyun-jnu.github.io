@@ -8,6 +8,7 @@
 - `about.html` '현재 직책'의 한국독서교육연구학회 줄을 「이사, 2025 — 현재」에서 「회장, 2027 — 현재」로 고침. CV 페이지(`cv.html`)는 이 목록을 읽어 함께 바뀐다.
 - `data/activities.json` `societies`의 한국독서교육연구학회 연구이사를 「2025 — 2026」 지난 활동으로 고침(`current` 뺌). 회장은 '현재 직책'에만 적었다. 두 곳에 다 적으면 소개 페이지와 CV에 같은 줄이 두 번 나온다.
 - 영어 페이지(`en.html`)와 언론 소개 글(`media.html`)에는 이 학회 직함이 없어 고치지 않았다.
+- 같은 날 사용자가 영어 페이지에도 넣어 달라고 해서 `en.html` 약력 셋째 문단에 「Park is President of the Korean Association of Reading Education Studies (2027–), serves as Vice Dean …」으로 넣음. 영문 학회명은 학회 누리집(https://www.kares.or.kr/)에 적힌 것을 썼다. `media.html`은 그대로다.
 
 ## 2027. 1. 1. 첫 화면 소개 글의 끝을 고침
 
