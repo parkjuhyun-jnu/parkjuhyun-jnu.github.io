@@ -28,6 +28,9 @@
       renderUpcoming();
       buildFilters();
       render();
+      // 칸이 뒤늦게 그려지며 밀려난 자리를 주소에 적힌 칸(예: media.html#youtube)으로 다시 맞춥니다.
+      const target = location.hash && document.getElementById(location.hash.slice(1));
+      if (target) target.scrollIntoView({ behavior: 'instant' });
     })
     .catch(() => {
       archiveEl.innerHTML = '<p class="small muted">기록을 불러오지 못했습니다.</p>';

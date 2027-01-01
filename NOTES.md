@@ -9,6 +9,7 @@
 - **유튜브 채널**: K-Book Pop(https://www.youtube.com/@kbookpop, 채널 ID `UC8U_Sosxo3i69iOSd1YSS9Q`). `media.html`의 대표 출연·강연 다음에 '유튜브 채널' 칸(`#youtube`)을 만들고, 꼬리말 외부 링크(`assets\js\layout.js`)에 '유튜브 K-Book Pop'을 넣어 모든 쪽에서 보이게 함. 소개(`about.html`)와 영어 쪽의 유튜브 링크는 전부터 있었다. 소개 글은 채널 설명에서 가져옴.
 - **새 영상은 저절로 바뀐다**: `assets\js\media.js`가 쪽을 열 때마다 채널의 업로드 목록(채널 ID의 UC를 UU로 바꾼 재생 목록)을 유튜브 oEmbed에 물어 가장 최근 영상의 그림, 제목, 링크를 넣는다. 묻지 못하면 `media.html`에 적어 둔 첫 영상(`RVYnMQkHC8o`)이 보인다. 유튜브 RSS는 503 오류가 나서 쓰지 않음.
 - 그림을 누르면 그 자리에서 재생하고(쿠키를 덜 쓰는 `youtube-nocookie.com`), 누르기 전에는 유튜브 재생기를 불러오지 않는다. 세로 영상(쇼츠)과 가로 영상은 그림 비율로 가려 칸 모양을 바꾼다(`yt--wide`). 모양은 `assets\css\style.css` 18절에 있다.
+- 바로 가는 주소는 https://parkjuhyun-jnu.github.io/media.html#youtube 이다. 대표 카드가 뒤늦게 그려지며 이 칸이 밀려나서, `assets\js\media.js`가 목록을 다 그린 뒤 주소에 적힌 칸으로 자리를 다시 맞춘다(`#contact`, `#archive`도 같다).
 - 확인(로컬, 내장 브라우저): 영상 재생, 네 디자인, 1280px와 375px, 어두운 화면. 새 가로 영상이 올라온 경우, 유튜브 오류, 인터넷 끊김은 답을 흉내 내어 시험함. 업로드 목록의 첫 영상과 oEmbed가 주는 영상이 같은지 다른 채널 3개(TED, KBS News, Kurzgesagt)에서도 맞춰 봄. 이 채널에는 아직 영상이 하나뿐이라 둘째 영상이 올라왔을 때 실제로 바뀌는 것은 보지 못함. `tools/check-site.py` 오류 0건.
 
 ## 2027. 1. 1. 머리 메뉴 자료실 옆에 '문헌검증'(refcheck.kr) 넣음
