@@ -1,6 +1,6 @@
 /* ==========================================================================
    미디어·강연 페이지 — data/media.json 을 읽어 그립니다.
-   대표 카드 → 포스터 모음 → 연재 칼럼 → 예정 → 연도별 전체 목록(구분 필터·검색) 순서입니다.
+   대표 카드 → 유튜브 채널(아래에 따로) → 포스터 모음 → 연재 칼럼 → 예정 → 연도별 전체 목록(구분 필터·검색) 순서입니다.
    ========================================================================== */
 (function () {
   let DATA = null;
@@ -280,6 +280,68 @@
       </section>`).join('');
     revealImageLinks(archiveEl);
   }
+})();
+
+/* 유튜브 채널 — 가장 최근 영상 하나를 보여 주고, 누르면 그 자리에서 재생합니다.
+   채널의 업로드 목록을 유튜브에 물어 최근 영상을 알아내므로, 새 영상을 올려도 이 사이트는 고칠 것이 없습니다.
+   묻지 못하면 media.html 에 적어 둔 영상이 그대로 보입니다. */
+(function () {
+  const box = document.getElementById('yt');
+  if (!box) return;
+  const cover = box.querySelector('.yt__screen');
+  const img = cover.querySelector('img');
+  const list = box.dataset.list;
+  let id = box.dataset.video;
+  let title = box.querySelector('[data-yt-title]').textContent;
+
+  const watchUrl = (v) => `https://www.youtube.com/watch?v=${v}`;
+  const ask = (url) => fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+
+  // 세로 영상(쇼츠)에는 세로 그림(oardefault)이 있습니다. 가로 영상에는 없어서 120px 빈 그림이 오므로 가로 그림으로 바꿉니다.
+  const useWideImage = () => {
+    const wide = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+    if (img.src !== wide) img.src = wide;
+  };
+  const fitImage = () => {
+    if (!img.naturalWidth) return;
+    if (img.naturalWidth <= 120) { useWideImage(); return; }
+    box.classList.toggle('yt--wide', img.naturalWidth > img.naturalHeight);
+  };
+  img.addEventListener('load', fitImage);
+  img.addEventListener('error', useWideImage);
+  if (img.complete) fitImage();
+
+  // 업로드 목록의 대표 그림 주소에 가장 최근 영상의 ID가 들어 있습니다.
+  ask(`https://www.youtube.com/playlist?list=${list}`)
+    .then((d) => {
+      const m = String(d.thumbnail_url || '').match(/\/vi\/([\w-]{11})\//);
+      return m ? ask(watchUrl(m[1])).then((v) => ({ id: m[1], title: v.title })) : null;
+    })
+    .then((latest) => {
+      if (!latest || !latest.title || !cover.isConnected) return; // 이미 재생 중이면 그대로 둡니다
+      title = latest.title;
+      box.querySelectorAll('[data-yt-title]').forEach((el) => { el.textContent = title; });
+      if (latest.id === id) return;
+      id = latest.id;
+      cover.href = watchUrl(id);
+      img.src = `https://i.ytimg.com/vi/${id}/oardefault.jpg`;
+    })
+    .catch(() => { /* 적어 둔 영상을 그대로 보여 줍니다 */ });
+
+  cover.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return; // 새 탭으로 열기는 그대로
+    e.preventDefault();
+    const player = document.createElement('iframe');
+    player.className = 'yt__screen';
+    player.src = `https://www.youtube-nocookie.com/embed/${id}?list=${list}&autoplay=1&playsinline=1&rel=0`;
+    player.title = title;
+    player.allow = 'autoplay; encrypted-media; picture-in-picture; web-share';
+    player.allowFullscreen = true;
+    player.referrerPolicy = 'strict-origin-when-cross-origin';
+    cover.replaceWith(player);
+    player.focus();
+  });
 })();
 
 /* 약력 '복사' 단추 */
