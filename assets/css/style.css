@@ -197,6 +197,12 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
   .nav.is-open { display: flex; }
   .nav a { padding: .72rem .6rem; font-size: 1rem; }
 }
+/* 메뉴가 접히기 바로 위 너비에서는 글자 사이를 좁혀 한 줄에 담는다(메뉴를 더하면 여기부터 다시 잰다) */
+@media (min-width: 881px) and (max-width: 980px) {
+  .nav { gap: 0; }
+  .nav a { padding-inline: .42rem; }
+  .nav .nav-admin, .nav .design-pick { margin-right: .15rem; }
+}
 
 /* ---------- 5. 히어로 ---------- */
 .hero { padding: clamp(2.6rem, 7vw, 5rem) 0 clamp(1.8rem, 4vw, 3rem); }
@@ -1337,8 +1343,8 @@ textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
 [data-design="reading"] .nav a:hover { background: none; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
 [data-design="reading"] .nav a[aria-current="page"] { background: none; color: var(--ink); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 /* 메뉴가 접히기 바로 위 너비에서는 바탕체 메뉴가 머리글 밖으로 넘치지 않게 줄인다 */
-@media (min-width: 881px) and (max-width: 960px) {
-  [data-design="reading"] .nav a { font-size: .88rem; padding-inline: .5rem; }
+@media (min-width: 881px) and (max-width: 1040px) {
+  [data-design="reading"] .nav a { font-size: .86rem; padding-inline: .42rem; }
 }
 [data-design="reading"] .design-pick__btn,
 [data-design="reading"] .theme-toggle,
@@ -1619,8 +1625,8 @@ textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
 [data-design="digital"] .nav a[aria-current="page"]::before { content: "["; }
 [data-design="digital"] .nav a[aria-current="page"]::after { content: "]"; }
 /* 메뉴가 접히기 바로 위 너비에서는 고정폭 글자가 머리글 밖으로 넘치지 않게 줄인다 */
-@media (min-width: 881px) and (max-width: 1000px) {
-  [data-design="digital"] .nav a { font-size: .8rem; padding-inline: .45rem; }
+@media (min-width: 881px) and (max-width: 1020px) {
+  [data-design="digital"] .nav a { font-size: .8rem; padding-inline: .38rem; }
 }
 [data-design="digital"] .design-pick__btn,
 [data-design="digital"] .theme-toggle,
