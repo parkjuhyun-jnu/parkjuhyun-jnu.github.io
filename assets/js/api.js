@@ -906,6 +906,15 @@ const API = (() => {
     if (error) throw error;
   }
 
+  /** (관리자) 개인 메모 읽기. 관리자가 아니면 서버가 빈 목록을 줍니다. */
+  async function listPrivateNotes() {
+    if (MODE === 'demo') return [];
+    const supa = await getClient();
+    const { data, error } = await supa.from('private_notes').select('*').order('updated_at', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  }
+
   /* ---------- 사이트 설정 (관리자가 켜고 끄는 값) ---------- */
 
   /** 읽기는 settings.js 의 readSetting() 이 맡습니다. 여기서는 저장만 합니다. */
@@ -931,7 +940,7 @@ const API = (() => {
     listSubmissions, listPublic, createSubmission, deleteOwn, attachPack,
     signIn, signOut, currentAdmin, changePassword, listAll, setVisibility, setOwnVisibility,
     removeSubmission, restoreSubmission,
-    setSetting,
+    setSetting, listPrivateNotes,
     listMaterials, openMaterial,
     listMaterialGroups, createMaterialGroup, setGroupCode, setGroupOpen,
     listMaterialsAdmin, createMaterial, removeMaterial,

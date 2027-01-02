@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인 메모 | 박주현</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  .pn { padding-block: 1.6rem 4rem; }
+  .pn h1 { font-family: var(--font-serif); font-size: 1.6rem; margin: 0 0 .3rem; }
+  .pn h2 { font-size: 1.15rem; margin: 2.4rem 0 .5rem; }
+  .pn-scroll { overflow-x: auto; }
+  .pn table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  .pn th, .pn td { padding: .5rem .6rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; word-break: keep-all; overflow-wrap: anywhere; }
+  .pn th { font-size: .8rem; color: var(--ink-soft); white-space: nowrap; }
+  .pn-tools { display: flex; gap: .5rem; flex-wrap: wrap; margin: .8rem 0; }
+  .pn-tools input { flex: 1 1 14rem; min-width: 0; padding: .55rem .8rem; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+  .pn details { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); margin: .6rem 0; }
+  .pn summary { cursor: pointer; padding: .8rem 1rem; }
+  .pn summary strong { margin-right: .4rem; }
+  .pn summary .pn-sum { display: block; font-size: .86rem; color: var(--ink-soft); margin-top: .2rem; }
+  .pn-body { padding: 0 1rem 1rem; }
+  .pn-tag { display: inline-block; font-size: .74rem; font-weight: 600; padding: .1rem .5rem; border-radius: 99px; background: var(--navy-wash); color: var(--navy); margin-right: .25rem; }
+  .pn-tag--off { background: var(--surface-2); color: var(--ink-soft); }
+  .pn-tag--warn { background: var(--gold-wash); color: var(--warn); }
+  .pn ul { margin: .5rem 0; padding-left: 1.2rem; font-size: .9rem; }
+  .pn li { margin: .25rem 0; }
+  .pn a { overflow-wrap: anywhere; }
+  @media (max-width: 640px) {
+    .pn thead { display: none; }
+    .pn tr { display: block; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+    .pn td { display: block; border: 0; padding: .1rem 0; }
+    .pn td:first-child { font-weight: 600; }
+    .pn td[data-h]:not(:first-child)::before { content: attr(data-h) ": "; color: var(--ink-faint); font-size: .82em; }
+  }
+</style>
+</head>
+<body>
+
+<!--
+  개인 메모 — 관리자로 로그인했을 때만 내용이 나옵니다.
+  이 파일은 빈 틀입니다. 내용은 Supabase 의 private_notes 표에 있고,
+  서버가 관리자에게만 내줍니다(supabase/9-private-notes.sql).
+  저장소가 공개이므로 메모 내용을 이 파일에 적지 마세요.
+-->
+
+<header class="cv-bar no-print">
+  <div class="wrap cv-bar__inner">
+    <a href="admin.html" class="small">← 관리 페이지</a>
+    <span class="small muted">관리자에게만 보입니다</span>
+  </div>
+</header>
+
+<main class="wrap pn" id="pn"><p class="muted" id="pn-status">확인하는 중…</p></main>
+
+<script src="assets/js/common.js"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/api.js"></script>
+<script>
+/*
+  body 모양: { intro, sections: [ 표, 목록, 펼침 ] }
+    표    { type:'table', title, note, head:[…], rows:[[…], …] }
+    목록  { type:'list',  title, note, items:[…] }
+    펼침  { type:'items', title, note, items:[{ name, tags:[[글, off|warn|'']], summary, head, rows, notes, links:[[이름, 주소]] }] }
+*/
+function renderNote(note) {
+  const b = note.body || {};
+  const table = (head, rows) => !rows?.length ? '' : `<div class="pn-scroll"><table>
+    <thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td data-h="${esc(head[i] || '')}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const list = (items) => !items?.length ? '' : `<ul>${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  const links = (ls) => !ls?.length ? '' : `<p class="small mb-0">근거: ${ls
+    .filter(([, u]) => /^https:\/\//.test(u))
+    .map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join(', ')}</p>`;
+  const tags = (ts) => (ts || []).map(([t, k]) => `<span class="pn-tag${k === 'off' || k === 'warn' ? ` pn-tag--${k}` : ''}">${esc(t)}</span>`).join('');
+  const item = (x) => `<details><summary><strong>${esc(x.name)}</strong>${tags(x.tags)}<span class="pn-sum">${esc(x.summary || '')}</span></summary>
+    <div class="pn-body">${table(x.head || [], x.rows)}${list(x.notes)}${links(x.links)}</div></details>`;
+  const section = (s) => `<section><h2>${esc(s.title)}</h2>${s.note ? `<p class="small muted">${esc(s.note)}</p>` : ''}${
+    s.type === 'table' ? table(s.head, s.rows) : s.type === 'items' ? s.items.map(item).join('') : list(s.items)}</section>`;
+
+  const when = new Date(note.updated_at);
+  return `<h1>${esc(note.title)}</h1>
+    <p class="small muted">${esc(b.intro || '')} 마지막으로 고친 날: ${when.getFullYear()}. ${when.getMonth() + 1}. ${when.getDate()}.</p>
+    <div class="pn-tools no-print"><input type="search" id="pn-q" placeholder="찾을 말" aria-label="메모에서 찾기">
+      <button class="btn btn--ghost btn--sm" type="button" id="pn-open">모두 펼치기</button></div>
+    <div id="pn-sections">${(b.sections || []).map(section).join('')}</div>`;
+}
+
+function wireNote(box) {
+  const q = box.querySelector('#pn-q');
+  const open = box.querySelector('#pn-open');
+  q.addEventListener('input', () => {
+    const k = q.value.trim().toLowerCase();
+    box.querySelectorAll('#pn-sections > section').forEach((s) => {
+      const parts = s.querySelectorAll(':scope > details, :scope > ul > li, :scope > .pn-scroll tbody tr');
+      let any = false;
+      parts.forEach((p) => { const hit = !k || p.textContent.toLowerCase().includes(k); p.style.display = hit ? '' : 'none'; any = any || hit; });
+      s.style.display = any ? '' : 'none';
+    });
+  });
+  open.addEventListener('click', () => {
+    const all = [...box.querySelectorAll('details')];
+    const to = all.some((d) => !d.open);
+    all.forEach((d) => { d.open = to; });
+    open.textContent = to ? '모두 접기' : '모두 펼치기';
+  });
+}
+
+(async function () {
+  const box = document.getElementById('pn');
+  const status = document.getElementById('pn-status');
+  const admin = await API.currentAdmin().catch(() => null);
+  if (!admin) {
+    status.innerHTML = '관리자로 로그인해야 볼 수 있는 페이지입니다. <a href="admin.html">관리 페이지에서 로그인</a>한 뒤 다시 열어 주세요.';
+    return;
+  }
+  try {
+    const notes = await API.listPrivateNotes();
+    if (!notes.length) { status.textContent = '아직 메모가 없습니다.'; return; }
+    const slug = new URLSearchParams(location.search).get('n');
+    const note = notes.find((n) => n.slug === slug) || notes[0];
+    const others = notes.length < 2 ? '' : `<p class="small">${notes.map((n) => n === note ? `<strong>${esc(n.title)}</strong>`
+      : `<a href="private.html?n=${encodeURIComponent(n.slug)}">${esc(n.title)}</a>`).join(' | ')}</p>`;
+    box.innerHTML = others + renderNote(note);
+    wireNote(box);
+  } catch {
+    status.textContent = '메모를 불러오지 못했습니다. 잠시 뒤에 다시 열어 주세요.';
+  }
+})();
+</script>
+</body>
+</html>
